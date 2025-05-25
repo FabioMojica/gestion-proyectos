@@ -1,0 +1,43 @@
+import { EntitySchema } from 'typeorm';
+
+export const User = new EntitySchema({
+  name: 'User',
+  tableName: 'users',
+  columns: {
+    id: {
+      type: Number,
+      primary: true,
+      generated: 'increment', // SERIAL en PostgreSQL
+    },
+    name: {
+      type: String,
+      length: 100,
+      nullable: false,
+    },
+    role: {
+      type: String,
+      length: 50,
+      nullable: false,
+    },
+    email: {
+      type: String,
+      length: 255,
+      unique: true,
+      nullable: false,
+    },
+    password: {
+      type: String,
+      nullable: false,
+    },
+    created_at: {
+      type: 'timestamp',
+      createDate: true, 
+      default: () => 'NOW()',
+    },
+    updated_at: {
+      type: 'timestamp',
+      updateDate: true, 
+      default: () => 'NOW()',
+    },
+  },
+});
