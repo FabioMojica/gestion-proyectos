@@ -7,7 +7,7 @@ export const User = new EntitySchema({
     id: {
       type: Number,
       primary: true,
-      generated: 'increment', // SERIAL en PostgreSQL
+      generated: 'increment',
     },
     name: {
       type: String,
@@ -29,14 +29,23 @@ export const User = new EntitySchema({
       type: String,
       nullable: false,
     },
+    image_url: {
+      type: String,
+      nullable: true,
+    },
+    state: {
+      type: 'enum',
+      enum: ['habilitado', 'deshabilitado', 'eliminado'],
+      default: 'habilitado',
+    },
     created_at: {
       type: 'timestamp',
-      createDate: true, 
+      createDate: true,
       default: () => 'NOW()',
     },
     updated_at: {
       type: 'timestamp',
-      updateDate: true, 
+      updateDate: true,
       default: () => 'NOW()',
     },
   },

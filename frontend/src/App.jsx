@@ -9,7 +9,11 @@ import StrategicPlanningDashboardPage from './pages/planification/StrategicPlann
 import OperationalPlanningDashboardPage from './pages/planification/Operational/OperationalPlanningDashboardPage';
 import { Box } from '@mui/material';
 import Header from './generalcomponents/header/Header';
-// Cambio
+import ProjectDetailsPage from './pages/proyects/ProjectDetailsPage';
+import CreateNewProjectPage from './pages/proyects/CreateNewProjectPage';
+import ProjectCoordinatorsPage from './pages/coordinators/ProjectCoordinatorsPage';
+import CreateNewProjectCoordinatorPage from './pages/coordinators/CreateNewProjectCoordinatorPage';
+import CoordinatorDetailsPage from './pages/coordinators/CoordinatorDetailsPage';
 
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -36,10 +40,15 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
-        <Route path="/proyects" element={<PrivateRoute element={<ProyectsPage />} />} />
         <Route path="/proyects/register" element={<PrivateRoute element={<RegisterProyectPage />} />} />
         <Route path="/planificacion/estrategica" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
         <Route path="/planificacion/operativa" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
+        <Route path="/proyectos" element={<PrivateRoute element={<ProyectsPage />} />} />
+        <Route path="/proyectos/:nombreProyecto" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
+        <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
+        <Route path="/coordinadores" element={<PrivateRoute element={<ProjectCoordinatorsPage />} />} />
+        <Route path="/coordinadores/nuevoCoordinador" element={<PrivateRoute element={<CreateNewProjectCoordinatorPage />} />} />
+        <Route path="/coordinadores/:email" element={<CoordinatorDetailsPage />} />
       </Routes>
     </>
   );

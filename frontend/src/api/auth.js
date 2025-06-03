@@ -20,3 +20,18 @@ export const loginUserApi = async (userData) => {
     throw new Error('Error al intentar iniciar sesión');
   }
 };
+
+export const createCoordinatorApi = async (userData) => {
+  try {
+    const { data } = await axiosInstance.post('/auth-users', userData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return data;
+  } catch (error) {
+    const { response } = error;
+    console.error('Error al crear coordinador:', response?.data || error.message);
+    throw new Error(response?.data?.message || 'No se pudo crear el coordinador');
+  }
+};

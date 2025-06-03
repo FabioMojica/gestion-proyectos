@@ -1,5 +1,4 @@
 // NavBar.js
-import React from "react";
 import { List, ListItemButton, ListItemText, Box, Divider, Typography, IconButton} from "@mui/material";
 import { Link } from "react-router-dom";
 import { IoClose } from "react-icons/io5";
@@ -22,6 +21,12 @@ const NavBar = ({ closeNav }) => {
         </ListItemButton>
         <ListItemButton onClick={closeNav} component={Link} to="/planificacion/operativa">
           <ListItemText primary="Planificación Operativa" />
+        </ListItemButton>
+        <ListItemButton onClick={closeNav} component={Link} to="/proyectos">
+          <ListItemText primary="Proyectos" />
+        </ListItemButton>
+        <ListItemButton onClick={closeNav} component={Link} to="/coordinadores">
+          <ListItemText primary="Coordinadores de Proyectos" />
         </ListItemButton>
       </List>
     </Box>

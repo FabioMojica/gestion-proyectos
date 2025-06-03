@@ -1,0 +1,151 @@
+import { AppDataSource } from '../../data-source.js';
+import { User } from '../entities/User.js';
+import bcrypt from 'bcryptjs';
+import fs from 'fs';
+import path from 'path';
+
+export const createUser = async (req, res) => {
+  try {
+    const { name, email, password, role, state } = req.body;
+
+    if (!name || !email || !password || !role) {
+      return res.status(400).json({ message: 'Faltan datos requeridos' });
+    }
+
+    const userRepository = AppDataSource.getRepository(User);
+
+    const existingUser = await userRepository.findOneBy({ email });
+    if (existingUser) {
+      return res.status(409).json({ message: 'El correo ya está registrado' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    let imageUrl = null;
+    if (req.file) {
+      imageUrl = `/uploads/${req.file.filename}`;
+    }
+    const allowedStates = ['habilitado', 'deshabilitado', 'eliminado'];
+
+    const validatedState = allowedStates.includes(state) ? state : 'deshabilitado';
+
+    const newUser = userRepository.create({
+      name,
+      email,
+      password: hashedPassword,
+      role,
+      state: validatedState,
+      image_url: imageUrl,
+    });
+
+    const savedUser = await userRepository.save(newUser);
+
+    const { password: _, ...userWithoutPassword } = savedUser;
+
+    return res.status(201).json(userWithoutPassword);
+  } catch (error) {
+    console.error('Error al crear usuario:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
+  }
+};
+
+export const getCoordinators = async (req, res) => {
+  try {
+    const userRepository = AppDataSource.getRepository(User);
+    const coordinators = await userRepository.find({ where: { role: 'coordinator' } });
+
+    return res.json(coordinators);
+  } catch (error) {
+    console.error('Error fetching coordinators:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
+  }
+};
+
+export const getCoordinatorByEmail = async (req, res) => {
+  try {
+    const { email } = req.params;
+
+    if (!email) {
+      return res.status(400).json({ message: 'Falta el parámetro email' });
+    }
+
+    const decodedEmail = decodeURIComponent(email);
+    const userRepository = AppDataSource.getRepository(User);
+
+    const coordinator = await userRepository.findOne({
+      where: {
+        email: decodedEmail,
+        role: 'coordinator',
+      },
+    });
+
+    if (!coordinator) {
+      return res.status(404).json({ message: 'Coordinador no encontrado' });
+    }
+
+    const { id, ...coordinatorData } = coordinator;
+
+    console.log(coordinatorData);
+
+    return res.json(coordinatorData);
+  } catch (error) {
+    console.error('Error al obtener el coordinador por email:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
+  }
+};
+
+export const updateCoordinator = async (req, res) => {
+  try {
+    const { email } = req.params;
+    const { name, state, email: newEmail } = req.body;
+
+    const userRepository = AppDataSource.getRepository(User);
+    const user = await userRepository.findOneBy({ email });
+
+    if (!user) {
+      return res.status(404).json({ message: 'Coordinador no encontrado' });
+    }
+
+    if (newEmail && newEmail !== email) {
+      const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
+      if (existingEmailUser) {
+        return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
+      }
+      user.email = newEmail;
+    }
+
+    if (name) user.name = name;
+
+    if (state) {
+      const allowedStates = ['habilitado', 'deshabilitado', 'eliminado'];
+      user.state = allowedStates.includes(state) ? state : user.state;
+    }
+
+    console.log("body", req.body)
+    
+    if (req.file) {
+      if (user.image_url) {
+        console.log("user.image_url", user.image_url)
+        // Quitar '/uploads/' del inicio para formar bien la ruta
+        const oldImage = user.image_url.startsWith('/uploads/')
+          ? user.image_url.slice(9)
+          : user.image_url;
+
+        const oldPath = path.join('uploads', oldImage);
+        fs.unlink(oldPath, (err) => {
+          if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+        });
+      }
+      user.image_url = `/uploads/${req.file.filename}`;
+    }
+
+
+    const updatedUser = await userRepository.save(user);
+    const { password: _, ...userWithoutPassword } = updatedUser;
+
+    return res.json(userWithoutPassword);
+  } catch (error) {
+    console.error('Error actualizando coordinador:', error);
+    return res.status(500).json({ message: 'Error del servidor' });
+  }
+};

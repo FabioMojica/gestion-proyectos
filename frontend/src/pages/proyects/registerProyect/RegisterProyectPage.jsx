@@ -6,7 +6,7 @@ const RegisterProyectPage = () => {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
   
-  const inputRef = useRef(null); // Creamos una referencia para el input de la imagen
+  const inputRef = useRef(null); 
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
