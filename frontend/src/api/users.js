@@ -10,9 +10,9 @@ export const fetchCoordinators = async () => {
   }
 };
 
-export const fetchCoordinatorByEmail = async (email) => {
+export const fetchUserByEmail = async (email) => {
   try {
-    const response = await axiosInstance.get(`/auth-users/coordinators/${encodeURIComponent(email)}`);
+    const response = await axiosInstance.get(`/auth-users/users/${encodeURIComponent(email)}`);
     return response.data;
   } catch (error) {
     console.error('Error al obtener el coordinador por email:', error);
@@ -20,7 +20,7 @@ export const fetchCoordinatorByEmail = async (email) => {
   }
 };
 
-export const updateCoordinator = async (email, data) => {
+export const updateUser = async (email, data) => {
   try {
     const isFormData = data instanceof FormData;
 
@@ -29,7 +29,7 @@ export const updateCoordinator = async (email, data) => {
       : { 'Content-Type': 'application/json' };
 
     const response = await axiosInstance.patch(
-      `/auth-users/coordinators/${encodeURIComponent(email)}`,
+      `/auth-users/users/${encodeURIComponent(email)}`,
       data,
       { headers }
     );

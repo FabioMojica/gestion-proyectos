@@ -4,14 +4,23 @@ export const Objective = new EntitySchema({
   name: 'Objective',
   tableName: 'objectives',
   columns: {
-    id: { type: Number, primary: true, generated: true },
-    title: { type: String },
+    id: {
+      type: Number,
+      primary: true,
+      generated: 'increment',
+    },
+    title: {
+      type: String,
+      nullable: false,
+    },
   },
   relations: {
-    mission: {
+    strategicPlan: {
       type: 'many-to-one',
-      target: 'Mission',
-      inverseSide: 'objectives',
+      target: 'StrategicPlan',
+      joinColumn: { name: 'strategic_plan_id' },
+      nullable: false,
+      onDelete: 'CASCADE',
     },
     indicators: {
       type: 'one-to-many',

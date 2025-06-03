@@ -21,6 +21,9 @@ const Header = () => {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const { logoutUser, user } = useAuth();
+
+  console.log(user);
+  
   const navigate = useNavigate();
 
   const toggleNav = () => setIsNavOpen(!isNavOpen);
@@ -92,9 +95,10 @@ const Header = () => {
             >
               {renderUserAvatar()}
               <Typography variant="body1">{capitalizeFirstLetter(user?.nombre) || "Usuario"}</Typography>
-            </IconButton>
+            </IconButton> 
           </Tooltip>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeUserMenu}>
+            <MenuItem onClick={() => navigate(`/coordinadores/${encodeURIComponent(user?.email)}`)}>Mi perfil</MenuItem>
             <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
           </Menu>
         </Box>

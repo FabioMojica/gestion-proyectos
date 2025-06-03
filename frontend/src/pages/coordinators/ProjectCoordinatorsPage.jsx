@@ -32,7 +32,7 @@ const stateColors = {
 
 const ProjectCoordinatorsPage = () => {
     const [search, setSearch] = useState('');
-    const [stateFilter, setStateFilter] = useState('todos');
+    const [stateFilter, setStateFilter] = useState('habilitado');
     const [sortFilter, setSortFilter] = useState('alphabeticalAsc');
     const [coordinators, setCoordinators] = useState([]);
     const [loading, setLoading] = useState(true);

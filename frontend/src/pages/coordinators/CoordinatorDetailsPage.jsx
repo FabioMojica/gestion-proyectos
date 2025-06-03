@@ -18,7 +18,8 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 
-import { fetchCoordinatorByEmail, updateCoordinator } from '../../api/users';
+import { fetchUserByEmail, updateUser } from '../../api/users';
+import { useAuth } from '../../contexts/AuthProvider';
 
 const stateColors = {
   habilitado: '#4caf50',
@@ -84,6 +85,8 @@ const mapRole = (role) => {
 };
 
 const CoordinatorDetailsPage = () => {
+  const { user } = useAuth();
+  const role = user?.role?.toLowerCase() || 'unknown';
   const navigate = useNavigate();
   const { email } = useParams();
 
@@ -103,7 +106,7 @@ const CoordinatorDetailsPage = () => {
 
   useEffect(() => {
     setLoading(true);
-    fetchCoordinatorByEmail(email)
+    fetchUserByEmail(email)
       .then((data) => {
         setCoordinator(data);
         setEditData({
@@ -232,12 +235,12 @@ const CoordinatorDetailsPage = () => {
         for (const key in changedData) {
           formData.append(key, changedData[key]);
         }
-        await updateCoordinator(coordinator.email, formData);
+        await updateUser(coordinator.email, formData);
       } else {
-        await updateCoordinator(coordinator.email, changedData);
+        await updateUser(coordinator.email, changedData);
       }
 
-      const updatedCoordinator = await fetchCoordinatorByEmail(editData.email); 
+      const updatedCoordinator = await fetchUserByEmail(editData.email); 
       setCoordinator(updatedCoordinator);
       setEditData({
         name: updatedCoordinator.name || '',

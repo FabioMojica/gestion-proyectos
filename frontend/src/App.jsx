@@ -3,14 +3,13 @@ import LoginPage from './pages/auth/login/LoginPage';
 import Dashboard from './pages/dashboard/DashboardPage';
 import { AuthProvider } from './contexts/AuthProvider';
 import { useAuth } from './contexts/AuthProvider';
-import ProyectsPage from './pages/proyects/ProyectsPage';
-import RegisterProyectPage from './pages/proyects/registerProyect/RegisterProyectPage';
+import ProjectsPage from './pages/projects/ProjectsPage';
 import StrategicPlanningDashboardPage from './pages/planification/StrategicPlanningDashboardPage';
 import OperationalPlanningDashboardPage from './pages/planification/Operational/OperationalPlanningDashboardPage';
 import { Box } from '@mui/material';
 import Header from './generalcomponents/header/Header';
-import ProjectDetailsPage from './pages/proyects/ProjectDetailsPage';
-import CreateNewProjectPage from './pages/proyects/CreateNewProjectPage';
+import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
+import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
 import ProjectCoordinatorsPage from './pages/coordinators/ProjectCoordinatorsPage';
 import CreateNewProjectCoordinatorPage from './pages/coordinators/CreateNewProjectCoordinatorPage';
 import CoordinatorDetailsPage from './pages/coordinators/CoordinatorDetailsPage';
@@ -40,10 +39,9 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
-        <Route path="/proyects/register" element={<PrivateRoute element={<RegisterProyectPage />} />} />
         <Route path="/planificacion/estrategica" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
         <Route path="/planificacion/operativa" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
-        <Route path="/proyectos" element={<PrivateRoute element={<ProyectsPage />} />} />
+        <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} />} />
         <Route path="/proyectos/:nombreProyecto" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
         <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
         <Route path="/coordinadores" element={<PrivateRoute element={<ProjectCoordinatorsPage />} />} />

@@ -2,6 +2,15 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { User } from './src/entities/User.js';
+import { StrategicPlan } from './src/entities/StrategicPlan.js';
+import { Objective } from './src/entities/Objetive.js';
+import { Indicator } from './src/entities/Indicator.js';
+import { Program } from './src/entities/Program.js';
+import { OperationalProject } from './src/entities/OperationalProject.js';
+import { OperationalRow } from './src/entities/OperationalRow.js';
+import { ProjectResponsible } from './src/entities/ProjectResponsible.js';
+import { StrategicProject } from './src/entities/StrategicProject.js';
+
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -13,5 +22,15 @@ export const AppDataSource = new DataSource({
 
   synchronize: true,
   logging: false,
-  entities: [User],
+  entities: [
+    User,
+    StrategicPlan,
+    Objective,
+    Indicator,
+    Program,
+    StrategicProject,
+    OperationalProject,
+    OperationalRow,
+    ProjectResponsible,
+  ],
 });

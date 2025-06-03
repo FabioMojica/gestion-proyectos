@@ -1,19 +1,34 @@
-import { EntitySchema } from "typeorm";
+import { EntitySchema } from 'typeorm';
 
 export const StrategicPlan = new EntitySchema({
   name: 'StrategicPlan',
   tableName: 'strategic_plans',
   columns: {
-    id: { type: Number, primary: true, generated: true },
-    year: { type: Number, unique: true },
+    id: {
+      type: Number,
+      primary: true,
+      generated: 'increment',
+    },
+    year: {
+      type: Number,
+      nullable: false,
+    },
+    mission: {
+      type: String,
+      nullable: false,
+    },
+    created_at: {
+      type: 'timestamp',
+      createDate: true,
+      default: () => 'NOW()',
+    },
   },
   relations: {
-    mission: {
-      type: 'one-to-one',
-      target: 'Mission',
-      joinColumn: true,
+    objectives: {
+      type: 'one-to-many',
+      target: 'Objective',
+      inverseSide: 'strategicPlan',
       cascade: true,
-      inverseSide: 'plan',
     },
   },
 });

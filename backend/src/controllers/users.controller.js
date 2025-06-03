@@ -3,6 +3,7 @@ import { User } from '../entities/User.js';
 import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
+import { In } from 'typeorm';
 
 export const createUser = async (req, res) => {
   try {
@@ -49,23 +50,14 @@ export const createUser = async (req, res) => {
   }
 };
 
-export const getCoordinators = async (req, res) => {
-  try {
-    const userRepository = AppDataSource.getRepository(User);
-    const coordinators = await userRepository.find({ where: { role: 'coordinator' } });
-
-    return res.json(coordinators);
-  } catch (error) {
-    console.error('Error fetching coordinators:', error);
-    return res.status(500).json({ message: 'Error interno del servidor' });
-  }
-};
-
-export const getCoordinatorByEmail = async (req, res) => {
+export const getUserByEmail = async (req, res) => {
   try {
     const { email } = req.params;
 
+    console.log(req.params)
+
     if (!email) {
+      console.log("tru")
       return res.status(400).json({ message: 'Falta el parámetro email' });
     }
 
@@ -75,11 +67,12 @@ export const getCoordinatorByEmail = async (req, res) => {
     const coordinator = await userRepository.findOne({
       where: {
         email: decodedEmail,
-        role: 'coordinator',
+        role: In(['coordinator', 'admin']),
       },
     });
 
     if (!coordinator) {
+      console.log("trueeeeeeeee")
       return res.status(404).json({ message: 'Coordinador no encontrado' });
     }
 
@@ -147,5 +140,18 @@ export const updateCoordinator = async (req, res) => {
   } catch (error) {
     console.error('Error actualizando coordinador:', error);
     return res.status(500).json({ message: 'Error del servidor' });
+  }
+};
+ 
+
+export const getCoordinators = async (req, res) => {
+  try {
+    const userRepository = AppDataSource.getRepository(User);
+    const coordinators = await userRepository.find({ where: { role: 'coordinator' } });
+
+    return res.json(coordinators);
+  } catch (error) {
+    console.error('Error fetching coordinators:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
   }
 };

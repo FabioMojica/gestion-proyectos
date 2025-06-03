@@ -62,7 +62,7 @@ const mockProjects = [
     },
 ];
 
-const ProyectsPage = () => {
+const ProjectsPage = () => {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState('alphabetical');
     const navigate = useNavigate();
@@ -172,4 +172,4 @@ const ProyectsPage = () => {
     );
 };
 
-export default ProyectsPage;
+export default ProjectsPage;

@@ -4,21 +4,28 @@ export const Program = new EntitySchema({
   name: 'Program',
   tableName: 'programs',
   columns: {
-    id: { type: Number, primary: true, generated: true },
-    title: { type: String },
-    description: { type: 'text' },
+    id: {
+      type: Number,
+      primary: true,
+      generated: 'increment',
+    },
+    description: {
+      type: String,
+      nullable: false,
+    },
   },
   relations: {
     objective: {
       type: 'many-to-one',
       target: 'Objective',
-      inverseSide: 'programs',
+      joinColumn: { name: 'objective_id' },
+      nullable: false,
+      onDelete: 'CASCADE',
     },
-    projects: {
+    strategicProjects: {
       type: 'one-to-many',
-      target: 'Project',
+      target: 'StrategicProject',
       inverseSide: 'program',
-      cascade: true,
     },
   },
 });
