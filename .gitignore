@@ -35,3 +35,7 @@ backend/dist-ssr/
 *.njsproj
 *.sln
 *.sw?
+
+# Carpeta uploads vacía (subida de archivos en backend)
+backend/uploads/*
+!backend/uploads/.gitkeep
