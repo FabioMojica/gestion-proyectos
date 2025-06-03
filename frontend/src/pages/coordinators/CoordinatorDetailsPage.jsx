@@ -33,7 +33,7 @@ const ToastMessage = ({ type = 'success', message, onClose, children }) => {
     setVisible(true);
     const timer = setTimeout(() => {
       setVisible(false);
-      setTimeout(onClose, 5000); // Dar tiempo para animación antes de cerrar
+      setTimeout(onClose, 5000);
     }, 6000);
     return () => clearTimeout(timer);
   }, [onClose]);
@@ -95,6 +95,9 @@ const CoordinatorDetailsPage = () => {
   const [successMsg, setSuccessMsg] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
 
+  const [emailError, setEmailError] = useState('');
+
+
   const [localImage, setLocalImage] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -149,6 +152,11 @@ const CoordinatorDetailsPage = () => {
     );
   }
 
+  const validateEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+
   const baseUrl = import.meta.env.VITE_API_URL || '';
   const imageUrl = localImage
     ? URL.createObjectURL(localImage)
@@ -163,6 +171,13 @@ const CoordinatorDetailsPage = () => {
     setEditData((prev) => ({ ...prev, [name]: value }));
     setSuccessMsg(null);
     setError(null);
+    if (name === 'email') {
+      if (!validateEmail(value)) {
+        setEmailError('El email no es válido');
+      } else {
+        setEmailError('');
+      }
+    }
   };
 
   const handleImageChange = (e) => {
@@ -190,102 +205,61 @@ const CoordinatorDetailsPage = () => {
     return changed;
   };
 
-  // const handleSave = async () => {
-  //   setSaving(true);
-  //   setError(null);
-  //   setSuccessMsg(null);
-
-  //   if (!editData.name || !editData.email) {
-  //     setError('Los campos Nombre y Email son obligatorios.');
-  //     setSaving(false);
-  //     return;
-  //   }
-
-  //   const changedData = getChangedFields();
-  //   if (Object.keys(changedData).length === 0) {
-  //     setError('No hay cambios para guardar.');
-  //     setSaving(false);
-  //     return;
-  //   }
-
-  //   try {
-  //     if (changedData.file) {
-  //       const formData = new FormData();
-  //       for (const key in changedData) {
-  //         formData.append(key, changedData[key]);
-  //       }
-  //       await updateCoordinator(coordinator.email, formData);
-  //     } else {
-  //       await updateCoordinator(coordinator.email, changedData);
-  //     }
-
-  //     setSuccessMsg('Coordinador actualizado correctamente.');
-  //     setCoordinator((prev) => ({ ...prev, ...changedData }));
-  //     setLocalImage(null);
-  //     setIsEditing(false);
-  //   } catch {
-  //     setError('Error al actualizar el coordinador.');
-  //   } finally {
-  //     setSaving(false);
-  //   }
-  // };
 
 
 
-const handleSave = async () => {
-  setSaving(true);
-  setError(null);
-  setSuccessMsg(null);
+  const handleSave = async () => {
+    setSaving(true);
+    setError(null);
+    setSuccessMsg(null);
 
-  if (!editData.name || !editData.email) {
-    setError('Los campos Nombre y Email son obligatorios.');
-    setSaving(false);
-    return;
-  }
+    if (!editData.name || !editData.email) {
+      setError('Los campos Nombre y Email son obligatorios.');
+      setSaving(false);
+      return;
+    }
 
-  const changedData = getChangedFields();
-  if (Object.keys(changedData).length === 0) {
-    setError('No hay cambios para guardar.');
-    setSaving(false);
-    return;
-  }
+    const changedData = getChangedFields();
+    if (Object.keys(changedData).length === 0) {
+      setError('No hay cambios para guardar.');
+      setSaving(false);
+      return;
+    }
 
-  try {
-    if (changedData.file) {
-      const formData = new FormData();
-      for (const key in changedData) {
-        formData.append(key, changedData[key]);
+    try {
+      if (changedData.file) {
+        const formData = new FormData();
+        for (const key in changedData) {
+          formData.append(key, changedData[key]);
+        }
+        await updateCoordinator(coordinator.email, formData);
+      } else {
+        await updateCoordinator(coordinator.email, changedData);
       }
-      await updateCoordinator(coordinator.email, formData);
-    } else {
-      await updateCoordinator(coordinator.email, changedData);
+
+      const updatedCoordinator = await fetchCoordinatorByEmail(editData.email); 
+      setCoordinator(updatedCoordinator);
+      setEditData({
+        name: updatedCoordinator.name || '',
+        role: updatedCoordinator.role || '',
+        email: updatedCoordinator.email || '',
+        image_url: updatedCoordinator.image_url || '',
+        state: updatedCoordinator.state || 'habilitado',
+      });
+      setLocalImage(null);
+      setIsEditing(false);
+      setSuccessMsg('Coordinador actualizado correctamente.');
+
+      if (editData.email !== email) {
+        navigate(`/coordinadores/${editData.email}`, { replace: true });
+      }
+
+    } catch {
+      setError('Error al actualizar el coordinador.');
+    } finally {
+      setSaving(false);
     }
-
-    // Volver a cargar los datos actualizados
-    const updatedCoordinator = await fetchCoordinatorByEmail(editData.email); // usa el email nuevo, no el viejo
-    setCoordinator(updatedCoordinator);
-    setEditData({
-      name: updatedCoordinator.name || '',
-      role: updatedCoordinator.role || '',
-      email: updatedCoordinator.email || '',
-      image_url: updatedCoordinator.image_url || '',
-      state: updatedCoordinator.state || 'habilitado',
-    });
-    setLocalImage(null);
-    setIsEditing(false);
-    setSuccessMsg('Coordinador actualizado correctamente.');
-
-    // Si cambió el email, actualiza la URL
-    if (editData.email !== email) {
-      navigate(`/coordinadores/${editData.email}`, { replace: true });
-    }
-
-  } catch {
-    setError('Error al actualizar el coordinador.');
-  } finally {
-    setSaving(false);
-  }
-};
+  };
 
 
 
@@ -301,10 +275,12 @@ const handleSave = async () => {
     setError(null);
     setSuccessMsg(null);
     setIsEditing(false);
+    setEmailError('');
   };
 
   const changedFields = getChangedFields();
-  const isSaveDisabled = !isEditing || saving || Object.keys(changedFields).length === 0;
+  const isSaveDisabled = !isEditing || saving || Object.keys(changedFields).length === 0 || !!emailError;
+
 
   return (
     <>
@@ -393,6 +369,18 @@ const handleSave = async () => {
           }}
         />
 
+        {/* <TextField
+          label="Email"
+          name="email"
+          value={editData.email}
+          onChange={handleChange}
+          fullWidth
+          margin="normal"
+          InputProps={{
+            readOnly: !isEditing,
+          }}
+        /> */}
+
         <TextField
           label="Email"
           name="email"
@@ -403,9 +391,12 @@ const handleSave = async () => {
           InputProps={{
             readOnly: !isEditing,
           }}
+          error={!!emailError}
+          helperText={emailError}
         />
 
-        <Box sx={{ display: 'flex', alignItems: 'center', mt: 2 }}>
+
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <TextField
             label="Estado"
             name="state"
@@ -416,7 +407,6 @@ const handleSave = async () => {
             margin="normal"
             disabled={!isEditing}
             sx={{
-              // Cambiar color del texto según estado seleccionado
               '& .MuiSelect-select': {
                 color: stateColors[editData.state] || 'inherit',
               },
@@ -439,6 +429,7 @@ const handleSave = async () => {
               width: 16,
               height: 16,
               borderRadius: '50%',
+              flexShrink: 0,
               bgcolor: stateColors[editData.state] || 'transparent',
               ml: 2,
               mt: '16px',
