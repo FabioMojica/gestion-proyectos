@@ -22,10 +22,11 @@ export const Program = new EntitySchema({
       nullable: false,
       onDelete: 'CASCADE',
     },
-    strategicProjects: {
+    operationalProjects: {
       type: 'one-to-many',
-      target: 'StrategicProject',
+      target: 'OperationalProject',
       inverseSide: 'program',
+      cascade: true,
     },
   },
 });

@@ -93,7 +93,7 @@ const ProjectCoordinatorsPage = () => {
     }, [search, stateFilter, sortFilter, coordinators]);
 
     const handleCoordinatorClick = (email) => {
-        navigate(`/coordinadores/${encodeURIComponent(email)}`);
+        navigate(`/usuario/${encodeURIComponent(email)}`);
     };
 
     const handleCreateCoordinator = () => {

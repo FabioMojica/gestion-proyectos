@@ -50,6 +50,21 @@ export const createUser = async (req, res) => {
   }
 };
 
+export const getAllUsers = async (req, res) => {
+  try {
+    const userRepository = AppDataSource.getRepository(User);
+    const users = await userRepository.find();
+    
+    const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+
+    return res.json(usersWithoutPasswords);
+  } catch (error) {
+    console.error('Error al obtener todos los usuarios:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
+  }
+};
+
+
 export const getUserByEmail = async (req, res) => {
   try {
     const { email } = req.params;
@@ -72,7 +87,6 @@ export const getUserByEmail = async (req, res) => {
     });
 
     if (!coordinator) {
-      console.log("trueeeeeeeee")
       return res.status(404).json({ message: 'Coordinador no encontrado' });
     }
 
@@ -118,8 +132,6 @@ export const updateCoordinator = async (req, res) => {
     
     if (req.file) {
       if (user.image_url) {
-        console.log("user.image_url", user.image_url)
-        // Quitar '/uploads/' del inicio para formar bien la ruta
         const oldImage = user.image_url.startsWith('/uploads/')
           ? user.image_url.slice(9)
           : user.image_url;

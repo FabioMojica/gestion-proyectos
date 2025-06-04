@@ -12,7 +12,7 @@ import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
 import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
 import ProjectCoordinatorsPage from './pages/coordinators/ProjectCoordinatorsPage';
 import CreateNewProjectCoordinatorPage from './pages/coordinators/CreateNewProjectCoordinatorPage';
-import CoordinatorDetailsPage from './pages/coordinators/CoordinatorDetailsPage';
+import UserDetailsPage from './pages/users/UserDetailsPage';
 
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -46,7 +46,7 @@ function AppContent() {
         <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
         <Route path="/coordinadores" element={<PrivateRoute element={<ProjectCoordinatorsPage />} />} />
         <Route path="/coordinadores/nuevoCoordinador" element={<PrivateRoute element={<CreateNewProjectCoordinatorPage />} />} />
-        <Route path="/coordinadores/:email" element={<CoordinatorDetailsPage />} />
+        <Route path="/usuario/:email" element={<UserDetailsPage />} />
       </Routes>
     </>
   );

@@ -98,7 +98,7 @@ const Header = () => {
             </IconButton> 
           </Tooltip>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeUserMenu}>
-            <MenuItem onClick={() => navigate(`/coordinadores/${encodeURIComponent(user?.email)}`)}>Mi perfil</MenuItem>
+            <MenuItem onClick={() => navigate(`/usuario/${encodeURIComponent(user?.email)}`)}>Mi perfil</MenuItem>
             <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
           </Menu>
         </Box>

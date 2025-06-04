@@ -9,7 +9,6 @@ import { Program } from './src/entities/Program.js';
 import { OperationalProject } from './src/entities/OperationalProject.js';
 import { OperationalRow } from './src/entities/OperationalRow.js';
 import { ProjectResponsible } from './src/entities/ProjectResponsible.js';
-import { StrategicProject } from './src/entities/StrategicProject.js';
 
 
 export const AppDataSource = new DataSource({
@@ -28,7 +27,6 @@ export const AppDataSource = new DataSource({
     Objective,
     Indicator,
     Program,
-    StrategicProject,
     OperationalProject,
     OperationalRow,
     ProjectResponsible,

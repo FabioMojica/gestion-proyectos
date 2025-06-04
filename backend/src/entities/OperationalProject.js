@@ -9,19 +9,36 @@ export const OperationalProject = new EntitySchema({
       primary: true,
       generated: 'increment',
     },
+    name: {   
+      type: String,
+      nullable: false,
+    },
+    description: {
+      type: String,
+      nullable: true,
+    },
+    image_url: {
+      type: String,
+      nullable: true,
+    },
     created_at: {
       type: 'timestamp',
       createDate: true,
       default: () => 'NOW()',
     },
+    updated_at: {
+      type: 'timestamp',
+      updateDate: true,
+      default: () => 'NOW()',
+    },
   },
   relations: {
-    strategicProject: {
+    program: {
       type: 'many-to-one',
-      target: 'StrategicProject',
-      joinColumn: { name: 'strategic_project_id' },
-      nullable: false,
-      onDelete: 'CASCADE',
+      target: 'Program',
+      joinColumn: { name: 'program_id' },
+      nullable: true, 
+      onDelete: 'SET NULL', 
     },
     operationalRows: {
       type: 'one-to-many',

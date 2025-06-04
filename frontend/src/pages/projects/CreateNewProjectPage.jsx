@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Box,
     Button,
@@ -13,27 +13,29 @@ import {
     Popover,
     IconButton,
     MenuItem,
+    RadioGroup,
+    FormControlLabel,
+    Radio,
+    Select,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import { confirm } from 'material-ui-confirm';
 
-const mockResponsables = [
-    { id: 1, name: 'Juan' },
-    { id: 2, name: 'María' },
-    { id: 3, name: 'Pedro' },
-    { id: 4, name: 'Laura' },
-    { id: 5, name: 'Sofía' },
-    { id: 6, name: 'Carlos' },
-    { id: 7, name: 'Juan' },
-    { id: 8, name: 'Akie' },
-    { id: 9, name: 'Ake' },
-    { id: 10, name: 'Aka' },
-];
+import { fetchAllUsers } from '../../api/users';
+import { createOperationalProject } from '../../api/operationalProjects';
+
+const stateColors = {
+    habilitado: '#4caf50',
+    deshabilitado: '#f44336',
+    eliminado: '#9e9e9e',
+};
 
 const CreateNewProjectPage = () => {
     const navigate = useNavigate();
+    const [allUsers, setAllUsers] = useState([]);
+    const [loadingUsers, setLoadingUsers] = useState(false);
 
     const [image, setImage] = useState(null);
     const [name, setName] = useState('');
@@ -41,13 +43,31 @@ const CreateNewProjectPage = () => {
     const [responsables, setResponsables] = useState([]);
     const [search, setSearch] = useState('');
     const [anchorEl, setAnchorEl] = useState(null);
+    const [filterState, setFilterState] = useState('todos');
 
     const isFormValid = name.trim() !== '' && description.trim() !== '';
+
+    useEffect(() => {
+        const loadUsers = async () => {
+            setLoadingUsers(true);
+            try {
+                const data = await fetchAllUsers();
+                console.log(data)
+                setAllUsers(data);
+            } catch (error) {
+                console.error('Error cargando usuarios:', error);
+            } finally {
+                setLoadingUsers(false);
+            }
+        };
+
+        loadUsers();
+    }, []);
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            setImage(URL.createObjectURL(file));
+            setImage(file);
         }
     };
 
@@ -66,15 +86,31 @@ const CreateNewProjectPage = () => {
             .catch(() => { });
     };
 
-    const handleCreateProject = () => {
-        console.log({
-            image,
-            name,
-            description,
-            responsables
-        });
-        navigate('/proyectos');
+    const handleCreateProject = async () => {
+        try {
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('description', description);
+            if (responsables.length > 0) {
+                responsables.forEach((r, index) => {
+                    formData.append(`responsibles[${index}]`, r.id);
+                });
+            }
+            if (image) {
+                formData.append('file', image);
+            }
+
+            const newProject = await createOperationalProject(formData);
+
+            console.log(newProject);
+
+            navigate('/proyectos');
+        } catch (error) {
+            console.error('Error al crear proyecto:', error);
+        }
     };
+
+
 
     const handleOpenSelect = (event) => {
         setAnchorEl(event.currentTarget);
@@ -87,11 +123,17 @@ const CreateNewProjectPage = () => {
 
     const open = Boolean(anchorEl);
 
-    const filteredResponsables = mockResponsables.filter((res) =>
-        res.name.toLowerCase().includes(search.toLowerCase())
-    );
+    const filteredResponsables = allUsers.filter((res) => {
+        const matchesSearch = res.name.toLowerCase().includes(search.toLowerCase());
+        const matchesState =
+            filterState === 'todos' ? true : res.state === filterState;
+
+        return matchesSearch && matchesState;
+    });
 
     const handleToggleResponsable = (res) => {
+        if (res.state === 'eliminado') return;
+
         const exists = responsables.some(r => r.id === res.id);
         if (exists) {
             setResponsables(prev => prev.filter(r => r.id !== res.id));
@@ -105,7 +147,8 @@ const CreateNewProjectPage = () => {
             <Typography variant="h4" align="center">Crear Nuevo Proyecto</Typography>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Avatar src={image} sx={{ width: 64, height: 64 }} />
+
+                <Avatar src={image ? URL.createObjectURL(image) : ''} sx={{ width: 64, height: 64 }} />
                 <label htmlFor="upload-image">
                     <Input
                         accept="image/*"
@@ -194,7 +237,6 @@ const CreateNewProjectPage = () => {
                         <AddIcon />
                     </IconButton>
                 </Box>
-
                 <Popover
                     open={open}
                     anchorEl={anchorEl}
@@ -207,18 +249,31 @@ const CreateNewProjectPage = () => {
                         vertical: 'top',
                         horizontal: 'left',
                     }}
-                    PaperProps={{ sx: { width: 300, p: 2 } }}
+                    PaperProps={{ sx: { width: 350, p: 2 } }}
                 >
-                    <Box sx={{ display: 'flex', mb: 1, alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', mb: 1, alignItems: 'center', gap: 1 }}>
                         <TextField
                             size="small"
                             autoFocus
                             placeholder="Buscar responsables"
-                            fullWidth
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
+                            sx={{ flexGrow: 1 }}
                         />
-                        <IconButton onClick={handleCloseSelect} sx={{ ml: 1 }}>
+
+                        <Select
+                            size="small"
+                            value={filterState}
+                            onChange={(e) => setFilterState(e.target.value)}
+                            sx={{ minWidth: 130 }}
+                        >
+                            <MenuItem value="todos">Todos</MenuItem>
+                            <MenuItem value="habilitado">Habilitados</MenuItem>
+                            <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
+                            <MenuItem value="eliminado">Eliminados</MenuItem>
+                        </Select>
+
+                        <IconButton onClick={handleCloseSelect}>
                             <CloseIcon />
                         </IconButton>
                     </Box>
@@ -239,10 +294,22 @@ const CreateNewProjectPage = () => {
                             filteredResponsables.map((res) => (
                                 <MenuItem
                                     key={res.id}
-                                    onClick={() => handleToggleResponsable(res)}
-                                    sx={{ userSelect: 'none' }}
+                                    onClick={() => {
+                                        if (res.state !== 'eliminado') handleToggleResponsable(res);
+                                    }}
+                                    sx={{ userSelect: 'none', cursor: res.state === 'eliminado' ? 'default' : 'pointer' }}
+                                    disabled={res.state === 'eliminado'}
                                 >
-                                    <Checkbox checked={responsables.some(r => r.id === res.id)} />
+                                    <Box
+                                        sx={{
+                                            width: 12,
+                                            height: 12,
+                                            borderRadius: '50%',
+                                            bgcolor: stateColors[res.state],
+                                            mr: 1.5,
+                                        }}
+                                    />
+                                    <Checkbox checked={responsables.some(r => r.id === res.id)} disabled={res.state === 'eliminado'} />
                                     <ListItemText primary={res.name} />
                                 </MenuItem>
                             ))

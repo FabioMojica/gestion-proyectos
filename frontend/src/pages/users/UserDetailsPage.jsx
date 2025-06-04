@@ -84,7 +84,7 @@ const mapRole = (role) => {
   return 'Desconocido';
 };
 
-const CoordinatorDetailsPage = () => {
+const UserDetailsPage = () => {
   const { user } = useAuth();
   const role = user?.role?.toLowerCase() || 'unknown';
   const navigate = useNavigate();
@@ -254,7 +254,7 @@ const CoordinatorDetailsPage = () => {
       setSuccessMsg('Coordinador actualizado correctamente.');
 
       if (editData.email !== email) {
-        navigate(`/coordinadores/${editData.email}`, { replace: true });
+        navigate(`/usuario/${encodeURIComponent(editData.email)}`, { replace: true });
       }
 
     } catch {
@@ -495,4 +495,4 @@ const CoordinatorDetailsPage = () => {
   );
 };
 
-export default CoordinatorDetailsPage;
+export default UserDetailsPage;

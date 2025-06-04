@@ -6,6 +6,7 @@ import path from 'path';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
+import operationalProjectRoutes from './routes/operationalProject.routes.js';
 
 const app = express();
 
@@ -19,13 +20,12 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/auth-users', userRoutes);
+app.use('/api/operational-projects', operationalProjectRoutes);
 
-// Conectar a la base de datos antes de iniciar el servidor
 AppDataSource.initialize()
   .then(() => {
     console.log('Conectado a la base de datos PostgreSQL');
 
-    // Iniciar el servidor Express
     app.listen(5000, () => {
       console.log('Servidor Express escuchando en el puerto 5000');
     });

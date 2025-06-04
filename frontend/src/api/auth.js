@@ -23,11 +23,7 @@ export const loginUserApi = async (userData) => {
 
 export const createCoordinatorApi = async (userData) => {
   try {
-    const { data } = await axiosInstance.post('/auth-users', userData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const { data } = await axiosInstance.post('/auth-users', userData)
     return data;
   } catch (error) {
     const { response } = error;
