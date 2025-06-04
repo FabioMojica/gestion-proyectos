@@ -49,4 +49,11 @@ export const User = new EntitySchema({
       default: () => 'NOW()',
     },
   },
+  relations: {
+    projectResponsibles: {
+      type: 'one-to-many',
+      target: 'ProjectResponsible',
+      inverseSide: 'user',
+    },
+  },
 });

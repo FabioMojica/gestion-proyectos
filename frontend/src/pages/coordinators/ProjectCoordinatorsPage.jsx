@@ -32,7 +32,7 @@ const stateColors = {
 
 const ProjectCoordinatorsPage = () => {
     const [search, setSearch] = useState('');
-    const [stateFilter, setStateFilter] = useState('habilitado');
+    const [stateFilter, setStateFilter] = useState('todos');
     const [sortFilter, setSortFilter] = useState('alphabeticalAsc');
     const [coordinators, setCoordinators] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -41,6 +41,7 @@ const ProjectCoordinatorsPage = () => {
     useEffect(() => {
         fetchCoordinators()
             .then(data => {
+                console.log(data)
                 setCoordinators(data);
             })
             .catch(err => console.error('Error fetching coordinators:', err))
@@ -52,7 +53,7 @@ const ProjectCoordinatorsPage = () => {
             ...coordinator,
             fullName: coordinator.name,
             image: coordinator.image_url || placeholderImages[i % placeholderImages.length],
-            assignedProjects: coordinator.assignedProjects || 0,
+            assignedProjects: coordinator.projectCount || 0,
             createdAt: coordinator.createdAt || coordinator.created_at,
             updatedAt: coordinator.updatedAt || coordinator.updated_at,
             state: coordinator.state || 'habilitado',

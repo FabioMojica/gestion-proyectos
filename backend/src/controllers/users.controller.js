@@ -54,7 +54,7 @@ export const getAllUsers = async (req, res) => {
   try {
     const userRepository = AppDataSource.getRepository(User);
     const users = await userRepository.find();
-    
+
     const usersWithoutPasswords = users.map(({ password, ...user }) => user);
 
     return res.json(usersWithoutPasswords);
@@ -129,7 +129,7 @@ export const updateCoordinator = async (req, res) => {
     }
 
     console.log("body", req.body)
-    
+
     if (req.file) {
       if (user.image_url) {
         const oldImage = user.image_url.startsWith('/uploads/')
@@ -144,7 +144,6 @@ export const updateCoordinator = async (req, res) => {
       user.image_url = `/uploads/${req.file.filename}`;
     }
 
-
     const updatedUser = await userRepository.save(user);
     const { password: _, ...userWithoutPassword } = updatedUser;
 
@@ -154,16 +153,57 @@ export const updateCoordinator = async (req, res) => {
     return res.status(500).json({ message: 'Error del servidor' });
   }
 };
- 
 
 export const getCoordinators = async (req, res) => {
   try {
     const userRepository = AppDataSource.getRepository(User);
-    const coordinators = await userRepository.find({ where: { role: 'coordinator' } });
 
-    return res.json(coordinators);
+    const query = userRepository
+      .createQueryBuilder('user')
+      .leftJoin('user.projectResponsibles', 'pr')
+      .where('user.role = :role', { role: 'coordinator' })
+      .select([
+        'user.id',
+        'user.name',
+        'user.email',
+        'user.role',
+        'user.state',
+        'user.image_url',
+        'user.created_at',
+        'user.updated_at',
+      ])
+      .addSelect('COUNT(pr.id)', 'project_count')
+      .groupBy('user.id')
+      .addGroupBy('user.name')
+      .addGroupBy('user.email')
+      .addGroupBy('user.role')
+      .addGroupBy('user.state')
+      .addGroupBy('user.image_url')
+      .addGroupBy('user.created_at')
+      .addGroupBy('user.updated_at');
+
+    console.log(query.getQuery());
+
+    const coordinators = await query.getRawMany();
+
+    const result = coordinators.map((c) => ({
+      id: c.user_id,  
+      name: c.user_name,
+      email: c.user_email,
+      role: c.user_role,
+      state: c.user_state,
+      image_url: c.user_image_url,
+      created_at: c.user_created_at,
+      updated_at: c.user_updated_at,
+      projectCount: parseInt(c.project_count, 10) || 0,
+    }));
+
+
+    console.log("resultttt", result)
+
+    return res.json(result);
   } catch (error) {
-    console.error('Error fetching coordinators:', error);
+    console.error('Error fetching coordinators with project counts:', error);
     return res.status(500).json({ message: 'Error interno del servidor' });
   }
 };

@@ -14,14 +14,17 @@ export const ProjectResponsible = new EntitySchema({
     user: {
       type: 'many-to-one',
       target: 'User',
+      inverseSide: 'projectResponsibles',
       joinColumn: { name: 'user_id' },
       nullable: false,
+      onDelete: 'CASCADE',
     },
     operationalProject: {
       type: 'many-to-one',
       target: 'OperationalProject',
       joinColumn: { name: 'operational_project_id' },
       nullable: false,
+      onDelete: 'CASCADE',
     },
   },
 });
