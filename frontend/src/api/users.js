@@ -33,17 +33,7 @@ export const fetchUserByEmail = async (email) => {
 export const updateUser = async (email, data) => {
   try {
     const isFormData = data instanceof FormData;
-
-    // const headers = isFormData
-    //   ? { 'Content-Type': 'multipart/form-data' }
-    //   : { 'Content-Type': 'application/json' };
-
-    // const response = await axiosInstance.patch(
-    //   `/auth-users/users/${encodeURIComponent(email)}`,
-    //   data,
-    //   { headers }
-    // );
-
+    
     const response = await axiosInstance.patch(
       `/auth-users/users/${encodeURIComponent(email)}`, data);
 

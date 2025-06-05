@@ -20,43 +20,67 @@ export const fetchAllOperationalProjects = async () => {
   }
 };
 
-
-export const assignProjectResponsibles = async (req, res) => {
+export const fetchProjectById = async (id) => {
+  console.log(id)
   try {
-    const { projectId } = req.params;
-    const { responsibles } = req.body; 
-
-    if (!responsibles || !Array.isArray(responsibles) || responsibles.length === 0) {
-      return res.status(400).json({ message: 'Debe enviar un array de IDs de responsables' });
-    }
-
-    const projectRepository = AppDataSource.getRepository(OperationalProject);
-    const responsibleRepository = AppDataSource.getRepository(ProjectResponsible);
-    const userRepository = AppDataSource.getRepository('User');
-
-    // Verificar que el proyecto exista
-    const project = await projectRepository.findOneBy({ id: parseInt(projectId) });
-    if (!project) {
-      return res.status(404).json({ message: 'Proyecto operativo no encontrado' });
-    }
-
-    const users = await userRepository.findByIds(responsibles);
-    if (users.length !== responsibles.length) {
-      return res.status(404).json({ message: 'Uno o más usuarios no encontrados' });
-    }
-
-    const newResponsibles = responsibles.map(userId =>
-      responsibleRepository.create({
-        user: { id: userId },
-        operationalProject: { id: project.id },
-      })
-    );
-
-    await responsibleRepository.save(newResponsibles);
-
-    return res.status(201).json({ message: 'Responsables asignados correctamente' });
+    const response = await axiosInstance.get(`/operational-projects/${id}`);
+    return response.data;
   } catch (error) {
-    console.error('Error al asignar responsables:', error);
-    return res.status(500).json({ message: 'Error interno del servidor' });
+    console.error('Error al obtener el proyecto por ID:', error);
+    throw error;
   }
 };
+
+// export const updateProject = async (id, updatedData) => {
+//   try {
+//     const response = await axiosInstance.patch(`/operational-projects/${id}`, updatedData);
+//     return response.data;
+//   } catch (error) {
+//     console.error('Error al actualizar el proyecto:', error);
+//     throw error;
+//   }
+// };
+
+export const updateProject = async (id, updatedData, file = null) => {
+  try {
+    const formData = new FormData();
+    formData.append('name', updatedData.name);
+    formData.append('description', updatedData.description);
+
+    if (file) {
+      formData.append('file', file); 
+    }
+
+    const response = await axiosInstance.patch(`/operational-projects/${id}`, formData);
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar el proyecto:', error);
+    throw error;
+  }
+};
+
+
+export const removeResponsible = async (projectId, responsibleId) => {
+  try {
+    const response = await axiosInstance.delete(`/operational-projects/delete-responsible/${projectId}/responsibles/${responsibleId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error al eliminar responsable:', error);
+    throw error;
+  }
+};
+
+export const assignProjectResponsibles = async ({ projectId, responsibles }) => {
+  try {
+    const response = await axiosInstance.post(
+      `/operational-projects/assign-responsible/${projectId}`,
+      { responsibles }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al asignar responsables:', error);
+    throw error;
+  }
+};
+

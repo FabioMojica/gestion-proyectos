@@ -20,6 +20,8 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 
 import { fetchUserByEmail, updateUser } from '../../api/users';
 import { useAuth } from '../../contexts/AuthProvider';
+import { formatDateTime } from '../../utils/formatDateTime';
+import { getImageUrl } from '../../utils/getImageUrl';
 
 const stateColors = {
   habilitado: '#4caf50',
@@ -159,15 +161,9 @@ const UserDetailsPage = () => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
-
-  const baseUrl = import.meta.env.VITE_API_URL || '';
   const imageUrl = localImage
     ? URL.createObjectURL(localImage)
-    : coordinator.image_url
-      ? coordinator.image_url.startsWith('http')
-        ? coordinator.image_url
-        : baseUrl + coordinator.image_url
-      : null;
+    : getImageUrl(coordinator.image_url);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -208,9 +204,6 @@ const UserDetailsPage = () => {
     return changed;
   };
 
-
-
-
   const handleSave = async () => {
     setSaving(true);
     setError(null);
@@ -240,7 +233,7 @@ const UserDetailsPage = () => {
         await updateUser(coordinator.email, changedData);
       }
 
-      const updatedCoordinator = await fetchUserByEmail(editData.email); 
+      const updatedCoordinator = await fetchUserByEmail(editData.email);
       setCoordinator(updatedCoordinator);
       setEditData({
         name: updatedCoordinator.name || '',
@@ -263,8 +256,6 @@ const UserDetailsPage = () => {
       setSaving(false);
     }
   };
-
-
 
   const handleCancel = () => {
     setEditData({
@@ -353,10 +344,10 @@ const UserDetailsPage = () => {
             <strong>Rol: </strong> {mapRole(coordinator.role)}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            Creado el: {new Date(coordinator.created_at).toLocaleString()}
+            <strong>Creado el: </strong> {formatDateTime(coordinator.created_at)}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            Última actualización: {new Date(coordinator.updated_at).toLocaleString()}
+            <strong>Última actualización: </strong>{formatDateTime(coordinator.updated_at)}
           </Typography>
         </Box>
 

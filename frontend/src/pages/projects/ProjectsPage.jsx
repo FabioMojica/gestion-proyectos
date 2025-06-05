@@ -16,6 +16,8 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchAllOperationalProjects } from '../../api/operationalProjects';
+import { formatDateTime } from '../../utils/formatDateTime';
+import { getImageUrl } from '../../utils/getImageUrl';
 
 const ProjectsPage = () => {
     const [search, setSearch] = useState('');
@@ -28,6 +30,7 @@ const ProjectsPage = () => {
         const fetchProjects = async () => {
             try {
                 const data = await fetchAllOperationalProjects();
+                console.log(data);
                 setProjects(data);
             } catch (error) {
                 console.error('Error al cargar los proyectos:', error);
@@ -73,23 +76,15 @@ const ProjectsPage = () => {
         return result;
     }, [search, filter, projects]);
 
-    const handleProjectClick = (projectName) => {
-        navigate(`/proyectos/${encodeURIComponent(projectName)}`);
+    const handleProjectClick = (id) => {
+        console.log(id)
+        navigate(`/proyectos/${id}`);
     };
 
     const handleCreateProject = () => {
         navigate('/proyectos/nuevoProyecto');
     };
 
-    const formatDateTime = (dateString) => {
-        console.log(dateString);
-
-        const d = new Date(dateString);
-        const pad = (n) => n.toString().padStart(2, '0');
-        const date = d.toLocaleDateString();
-        const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-        return `${date} ${time}`;
-    };
 
     const placeholderImages = [
         'https://source.unsplash.com/random/100x100?sig=21',
@@ -99,13 +94,9 @@ const ProjectsPage = () => {
     ];
 
     const renderProjectAvatar = (project, index) => {
-        const baseUrl = import.meta.env.VITE_API_URL || "";
-        const hasImage = project.image && project.image !== "";
+        const fullImageUrl = getImageUrl(project?.image);
 
-        if (hasImage) {
-            const isAbsoluteUrl = project.image.startsWith('http');
-            const fullImageUrl = isAbsoluteUrl ? project.image : baseUrl + project.image;
-
+        if (fullImageUrl) {
             return (
                 <Avatar
                     src={fullImageUrl}
@@ -116,7 +107,13 @@ const ProjectsPage = () => {
         } else {
             return (
                 <Avatar
-                    sx={{ width: 56, height: 56, bgcolor: "#455a64", fontSize: 24, fontWeight: "bold" }}
+                    sx={{
+                        width: 56,
+                        height: 56,
+                        bgcolor: "#455a64",
+                        fontSize: 24,
+                        fontWeight: "bold"
+                    }}
                 >
                     {project.name?.charAt(0).toUpperCase() || "P"}
                 </Avatar>
@@ -174,12 +171,8 @@ const ProjectsPage = () => {
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
                     {filteredProjects.map((project, index) => (
                         <Card key={index} variant="outlined">
-                            <CardActionArea onClick={() => handleProjectClick(project.name)}>
+                            <CardActionArea onClick={() => handleProjectClick(project.id)}>
                                 <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                        <Avatar src={project.image} alt={project.name} sx={{ width: 56, height: 56 }} />
-                                        <Typography variant="h6">{project.name}</Typography>
-                                    </Box> */}
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '40%' }}>
                                         {renderProjectAvatar(project, index)}
                                         <Box>

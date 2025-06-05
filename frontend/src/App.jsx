@@ -42,7 +42,7 @@ function AppContent() {
         <Route path="/planificacion/estrategica" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
         <Route path="/planificacion/operativa" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
         <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} />} />
-        <Route path="/proyectos/:nombreProyecto" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
+        <Route path="/proyectos/:id" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
         <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
         <Route path="/coordinadores" element={<PrivateRoute element={<ProjectCoordinatorsPage />} />} />
         <Route path="/coordinadores/nuevoCoordinador" element={<PrivateRoute element={<CreateNewProjectCoordinatorPage />} />} />

@@ -1,12 +1,15 @@
 import { Router } from 'express';
-import { createOperationalProject, getAllOperationalProjects, assignProjectResponsibles} from '../controllers/operationalProjects.controller.js';
+import { createOperationalProject, getAllOperationalProjects, assignProjectResponsibles, updateOperationalProject, getProjectById, removeProjectResponsible} from '../controllers/operationalProjects.controller.js';
 import { upload } from '../middlewares/uploads.js';
 
 const operationalProjectRoutes = Router();
 
 operationalProjectRoutes.post('/create', upload.single('file'), createOperationalProject);
 operationalProjectRoutes.get('/', getAllOperationalProjects);
-operationalProjectRoutes.post('/assign-responsible', upload.single('file'), assignProjectResponsibles);
+operationalProjectRoutes.post('/assign-responsible/:projectId', assignProjectResponsibles);
+operationalProjectRoutes.delete('/delete-responsible/:projectId/responsibles/:responsibleId', removeProjectResponsible);
+operationalProjectRoutes.patch('/:id', upload.single('file'), updateOperationalProject);
+operationalProjectRoutes.get('/:id', getProjectById);
 
 
 export default operationalProjectRoutes;

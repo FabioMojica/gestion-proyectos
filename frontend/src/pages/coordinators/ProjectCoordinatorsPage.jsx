@@ -16,6 +16,8 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchCoordinators } from '../../api/users';
+import { formatDateTime } from '../../utils/formatDateTime';
+import { getImageUrl } from '../../utils/getImageUrl';
 
 const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=11',
@@ -101,22 +103,10 @@ const ProjectCoordinatorsPage = () => {
         navigate('/coordinadores/nuevoCoordinador');
     };
 
-    const formatDateTime = (dateString) => {
-        const d = new Date(dateString);
-        const pad = (n) => n.toString().padStart(2, '0');
-        const date = d.toLocaleDateString();
-        const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-        return `${date} ${time}`;
-    };
-
     const renderCoordinatorAvatar = (coordinator, index) => {
-        const baseUrl = import.meta.env.VITE_API_URL || "";
-        const hasImage = coordinator.image && coordinator.image !== "";
+        const fullImageUrl = getImageUrl(coordinator.image);
 
-        if (hasImage) {
-            const isAbsoluteUrl = coordinator.image.startsWith('http');
-            const fullImageUrl = isAbsoluteUrl ? coordinator.image : baseUrl + coordinator.image;
-
+        if (fullImageUrl) {
             return (
                 <Avatar
                     src={fullImageUrl}
@@ -127,13 +117,20 @@ const ProjectCoordinatorsPage = () => {
         } else {
             return (
                 <Avatar
-                    sx={{ width: 56, height: 56, bgcolor: "#455a64", fontSize: 24, fontWeight: "bold" }}
+                    sx={{
+                        width: 56,
+                        height: 56,
+                        bgcolor: "#455a64",
+                        fontSize: 24,
+                        fontWeight: "bold"
+                    }}
                 >
                     {coordinator.fullName?.charAt(0).toUpperCase() || "U"}
                 </Avatar>
             );
         }
     };
+
 
     return (
         <Box sx={{ p: 4 }}>

@@ -16,6 +16,7 @@ import { IoClose } from "react-icons/io5";
 import { useAuth } from "../../contexts/AuthProvider";
 import NavBar from "../navbar/NavBar";
 import { useNavigate } from "react-router-dom";
+import { getImageUrl } from "../../utils/getImageUrl";
 
 const Header = () => {
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -23,14 +24,13 @@ const Header = () => {
   const { logoutUser, user } = useAuth();
 
   console.log(user);
-  
+
   const navigate = useNavigate();
 
   const toggleNav = () => setIsNavOpen(!isNavOpen);
   const openUserMenu = (event) => setAnchorEl(event.currentTarget);
   const closeUserMenu = () => setAnchorEl(null);
 
-  const baseUrl = import.meta.env.VITE_API_URL;
 
   const capitalizeFirstLetter = (str) => {
     if (!str) return "";
@@ -43,12 +43,10 @@ const Header = () => {
     navigate("/");
   };
 
-
   const renderUserAvatar = () => {
-    if (user?.image_url) {
-      // si image_url empieza con 'http' o 'https' no concatenamos baseUrl
-      const isAbsoluteUrl = user.image_url.startsWith('http');
-      const fullImageUrl = isAbsoluteUrl ? user.image_url : baseUrl + user.image_url;
+    const fullImageUrl = getImageUrl(user?.image_url);
+
+    if (fullImageUrl) {
       return (
         <Avatar
           src={fullImageUrl}
@@ -57,6 +55,7 @@ const Header = () => {
         />
       );
     }
+
     return (
       <Avatar sx={{ width: 32, height: 32, bgcolor: "#455a64", fontSize: 14 }}>
         {user?.nombre?.[0]?.toUpperCase() || "U"}
@@ -95,7 +94,7 @@ const Header = () => {
             >
               {renderUserAvatar()}
               <Typography variant="body1">{capitalizeFirstLetter(user?.nombre) || "Usuario"}</Typography>
-            </IconButton> 
+            </IconButton>
           </Tooltip>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeUserMenu}>
             <MenuItem onClick={() => navigate(`/usuario/${encodeURIComponent(user?.email)}`)}>Mi perfil</MenuItem>
