@@ -72,20 +72,40 @@ export const createOperationalProject = async (req, res) => {
 
 export const getAllOperationalProjects = async (req, res) => {
   try {
+    const { role, id: userId } = req.user;
+
     const projectRepository = AppDataSource.getRepository(OperationalProject);
 
-    const projects = await projectRepository.find({
-      relations: {
-        program: true,
-        projectResponsibles: {
-          user: true,
-        },
-      },
-      order: {
-        created_at: 'DESC',
-      },
-    });
+    let projects;
 
+    if (role === 'admin') {
+      projects = await projectRepository.find({
+        relations: {
+          program: true,
+          projectResponsibles: { user: true },
+        },
+        order: { created_at: 'DESC' },
+      });
+    } else {
+      projects = await projectRepository
+        .createQueryBuilder('project')
+        .leftJoinAndSelect('project.program', 'program')
+        .leftJoinAndSelect('project.projectResponsibles', 'projectResponsibles')
+        .leftJoinAndSelect('projectResponsibles.user', 'user')
+        .where(qb => {
+          const subQuery = qb.subQuery()
+            .select('pr.operational_project_id')
+            .from('project_responsibles', 'pr')
+            .where('pr.user_id = :userId')
+
+            .getQuery();
+          return 'project.id IN ' + subQuery;
+        })
+        .setParameter('userId', userId)
+        .orderBy('project.created_at', 'DESC')
+        .getMany();
+
+    }
     const formattedProjects = projects.map((project) => ({
       id: project.id,
       name: project.name,
@@ -109,6 +129,8 @@ export const getAllOperationalProjects = async (req, res) => {
     res.status(500).json({ message: 'Error al obtener los proyectos operativos' });
   }
 };
+
+
 
 export const assignProjectResponsibles = async (req, res) => {
   try {
@@ -375,7 +397,6 @@ export const saveOperationalRowsOfProject = async (req, res) => {
         return res.status(404).json({ message: `Fila con id ${rowData.id} no encontrada` });
       }
 
-      // Actualización directa, permitiendo null
       existingRow.objective = rowData.objective;
       existingRow.indicator_amount = rowData.indicator_amount;
       existingRow.indicator_concept = rowData.indicator_concept;
@@ -389,7 +410,6 @@ export const saveOperationalRowsOfProject = async (req, res) => {
       await rowRepository.save(existingRow);
     }
 
-    // Crear nuevas filas
     for (const rowData of create) {
       const newRow = rowRepository.create({
         objective: rowData.objective,
@@ -408,7 +428,6 @@ export const saveOperationalRowsOfProject = async (req, res) => {
 
     await queryRunner.commitTransaction();
 
-    // Traer todas las filas actualizadas para devolverlas al cliente
     const savedRows = await rowRepository.find({
       where: { operationalProject: { id: parseInt(projectId) } },
     });

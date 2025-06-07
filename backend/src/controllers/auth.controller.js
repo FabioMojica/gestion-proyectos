@@ -20,7 +20,7 @@ export const login = async (req, res) => {
       return res.status(401).json({ message: 'Credenciales incorrectas' });
     }
 
-    if (user.state === 'eliminado') {
+    if (user.state === 'eliminado' && user.role !== 'admin') {
       return res.status(403).json({ message: 'Este usuario ha sido eliminado y no puede iniciar sesión.' });
     }
 
@@ -29,7 +29,7 @@ export const login = async (req, res) => {
       return res.status(401).json({ message: 'Credenciales incorrectas' });
     }
 
-    const token = jwt.sign({ email: user.email, id: user.id }, SECRET_KEY, { expiresIn: '1h' });
+    const token = jwt.sign({ email: user.email, id: user.id, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
 
     return res.status(200).json({
       message: 'Login exitoso',

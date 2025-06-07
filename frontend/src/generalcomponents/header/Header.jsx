@@ -16,8 +16,8 @@ import { IoClose } from "react-icons/io5";
 import { useAuth } from "../../contexts/AuthProvider";
 import NavBar from "../navbar/NavBar";
 import { useNavigate } from "react-router-dom";
-import { getImageUrl } from "../../utils/getImageUrl";
 import RenderAvatar from "../RenderAvatar";
+import { stateColors } from "../../utils/stateColors";
 
 const Header = () => {
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -43,32 +43,6 @@ const Header = () => {
     closeUserMenu();
     navigate("/");
   };
-
-  const renderUserAvatar = () => {
-    const [imgError, setImgError] = useState(false);
-    const fullImageUrl = getImageUrl(user?.image_url);
-
-    if (fullImageUrl && !imgError) {
-      return (
-        <Avatar
-          src={fullImageUrl}
-          alt="avatar"
-          sx={{ width: 32, height: 32 }}
-          onError={() => setImgError(true)}
-        />
-      );
-    }
-
-    const fallbackLetter = user?.nombre?.[0]?.toUpperCase() || "U";
-
-    return (
-      <Avatar sx={{ width: 32, height: 32, bgcolor: "#455a64", fontSize: 14 }}>
-        {fallbackLetter}
-      </Avatar>
-    );
-  };
-
-
 
   return (
     <AppBar
@@ -96,15 +70,43 @@ const Header = () => {
                 "&:hover": {
                   backgroundColor: "transparent",
                 },
+                position: 'relative'
               }}
             >
               <RenderAvatar
                 image={user?.image_url}
-                fallbackText={user?.nombre || "Usuario"}
+                fallbackText={user?.name || "Usuario"}
                 size={32}
-                alt={user?.nombre || "avatar"}
+                alt={user?.name || "avatar"}
               />
-              <Typography variant="body1">{capitalizeFirstLetter(user?.nombre) || "Usuario"}</Typography>
+              {/* Punto de estado */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  bottom: 8, 
+                  left: 8,
+                  width: 10,
+                  height: 10,
+                  borderRadius: '50%',
+                  backgroundColor: stateColors[user?.state] || '#bdbdbd',
+                  border: '1px solid white',
+                  pointerEvents: 'none', // para que no interfiera con clicks
+                }}
+              />
+
+              <Typography
+                variant="body1"
+                noWrap
+                sx={{
+                  maxWidth: 150,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {capitalizeFirstLetter(user?.name?.split(" ")[0]) || "Usuario"}
+              </Typography>
+
             </IconButton>
 
           </Tooltip>

@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { createUser, getCoordinators, getUserByEmail, updateUser, getAllUsers } from '../controllers/users.controller.js';
 import { upload } from '../middlewares/uploads.js';
+import { verifyJwt } from '../middlewares/verifyJwt.js';
 
 const userRoutes = Router();
+
+userRoutes.use(verifyJwt);
 
 userRoutes.post('/', upload.single('file'), createUser);
 userRoutes.get('/coordinators', getCoordinators);

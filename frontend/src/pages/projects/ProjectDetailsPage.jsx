@@ -18,8 +18,6 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 
 import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible } from '../../api/operationalProjects';
@@ -30,41 +28,12 @@ import { stateColors } from '../../utils/stateColors';
 
 import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
-
-const ToastMessage = ({ type = 'success', message, onClose }) => {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    setVisible(true);
-    const timer = setTimeout(() => {
-      setVisible(false);
-      setTimeout(onClose, 5000);
-    }, 6000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  const bgColor = type === 'success' ? '#1f8733' : '#d13212';
-  const Icon = type === 'success' ? CheckCircleOutlineIcon : ErrorOutlineIcon;
-
-  return (
-    <Box sx={{
-      position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)',
-      zIndex: 1300, bgcolor: bgColor, color: '#fff', px: 3, py: 2, borderRadius: 2,
-      display: visible ? 'flex' : 'none', alignItems: 'center', boxShadow: 3,
-      minWidth: 300, maxWidth: '80%', opacity: visible ? 1 : 0,
-    }}>
-      <Icon sx={{ mr: 1 }} />
-      <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="body1">{message}</Typography>
-      </Box>
-      <IconButton onClick={onClose} sx={{ color: '#fff', ml: 1 }}>
-        <CloseIcon />
-      </IconButton>
-    </Box>
-  );
-};
+import { useAuth } from '../../contexts/AuthProvider.jsx';
 
 const ProjectDetailsPage = () => {
   const { id } = useParams();
+  const { user } = useAuth();
+  console.log(user)
   const addToast = useToast();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
@@ -191,59 +160,59 @@ const ProjectDetailsPage = () => {
   };
 
   const handleSave = async () => {
-  setSaving(true);
-  try {
-    await updateProject(id, editData, localImage);
+    setSaving(true);
+    try {
+      await updateProject(id, editData, localImage);
 
-    const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
+      const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
 
-    if (newResponsibleIds.length > 0) {
-      await assignProjectResponsibles({
-        projectId: id,
-        responsibles: newResponsibleIds,
+      if (newResponsibleIds.length > 0) {
+        await assignProjectResponsibles({
+          projectId: id,
+          responsibles: newResponsibleIds,
+        });
+      }
+      const removedResponsibleIds = originalResponsibles
+        .map(r => r.id)
+        .filter(id => !responsibles.some(r => r.id === id));
+
+      for (const removedId of removedResponsibleIds) {
+        await removeResponsible(id, removedId);
+      }
+
+      const updatedProject = await fetchProjectById(id);
+
+      setProject(updatedProject);
+      setEditData({
+        name: updatedProject.name || '',
+        description: updatedProject.description || '',
+        image_url: updatedProject.image_url || '',
       });
+      setResponsibles(updatedProject.projectResponsibles || []);
+      setOriginalResponsibles(updatedProject.projectResponsibles || []); // actualizar originales
+      setIsEditing(false);
+
+      addToast({
+        type: 'success', message: 'Proyecto actualizado correctamente.', action: (
+          <Button
+            onClick={() => navigate('/proyectos')}
+            sx={{
+              color: '#fff',
+              textDecoration: 'underline',
+              textTransform: 'none',
+            }}
+          >
+            Ir a proyectos
+          </Button>
+        ),
+      });
+    } catch (err) {
+      console.error(err);
+      addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
+    } finally {
+      setSaving(false);
     }
-    const removedResponsibleIds = originalResponsibles
-      .map(r => r.id)
-      .filter(id => !responsibles.some(r => r.id === id));
-
-    for (const removedId of removedResponsibleIds) {
-      await removeResponsible(id, removedId);
-    }
-
-    const updatedProject = await fetchProjectById(id);
-
-    setProject(updatedProject);
-    setEditData({
-      name: updatedProject.name || '',
-      description: updatedProject.description || '',
-      image_url: updatedProject.image_url || '',
-    });
-    setResponsibles(updatedProject.projectResponsibles || []);
-    setOriginalResponsibles(updatedProject.projectResponsibles || []); // actualizar originales
-    setIsEditing(false);
-    addToast({
-      type: 'success', message: 'Proyecto actualizado correctamente.', action: (
-        <a
-          href="/proyectos"
-          style={{
-            marginLeft: '8px',
-            color: '#fff',
-            textDecoration: 'underline',
-            cursor: 'pointer'
-          }}
-        >
-          Ir a proyectos
-        </a>
-      ),
-    });
-  } catch (err) {
-    console.error(err);
-    addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
-  } finally {
-    setSaving(false);
-  }
-};
+  };
 
 
   const handleCancel = () => {
@@ -383,6 +352,7 @@ const ProjectDetailsPage = () => {
           value={editData.name}
           onChange={handleChange}
           disabled={!isEditing}
+          inputProps={{ maxLength: 50 }}
         />
 
         <TextField
@@ -395,36 +365,39 @@ const ProjectDetailsPage = () => {
           value={editData.description}
           onChange={handleChange}
           disabled={!isEditing}
+          inputProps={{ maxLength: 200 }}
         />
 
         <Box sx={{ mt: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1 }}>
             <Typography variant="h6">Responsables</Typography>
-            <Tooltip title={isEditing ? 'Añadir responsables' : 'Añade más responsables solo en modo edición'}>
-              <span>
-                <IconButton
-                  size="small"
-                  color="primary"
-                  onClick={handleOpenPopover}
-                  disabled={!isEditing}
-                  sx={{
-                    ml: 1,
-                    bgcolor: 'background.paper',
-                    width: 28,
-                    height: 28,
-                    padding: 0,
-                    boxShadow: 1,
-                    borderRadius: '50%',
-                    '&:hover': {
-                      bgcolor: isEditing ? 'primary.main' : 'background.paper',
-                      color: isEditing ? '#fff' : 'inherit',
-                    },
-                  }}
-                >
-                  <AddIcon fontSize="small" />
-                </IconButton>
-              </span>
-            </Tooltip>
+            {isEditing && user?.role !== 'coordinator' && (
+              <Tooltip title={isEditing ? 'Añadir responsables' : 'Añade más responsables solo en modo edición'}>
+                <span>
+                  <IconButton
+                    size="small"
+                    color="primary"
+                    onClick={handleOpenPopover}
+                    disabled={!isEditing}
+                    sx={{
+                      ml: 1,
+                      bgcolor: 'background.paper',
+                      width: 28,
+                      height: 28,
+                      padding: 0,
+                      boxShadow: 1,
+                      borderRadius: '50%',
+                      '&:hover': {
+                        bgcolor: isEditing ? 'primary.main' : 'background.paper',
+                        color: isEditing ? '#fff' : 'inherit',
+                      },
+                    }}
+                  >
+                    <AddIcon fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            )}
           </Box>
 
           <Stack direction="row" spacing={2} sx={{ mt: 1, flexWrap: 'wrap' }}>
@@ -501,8 +474,6 @@ const ProjectDetailsPage = () => {
                 >
                   {resp?.name || 'Sin Nombre'}
                 </Typography>
-
-
 
                 {isEditing && (
                   <Tooltip title="Eliminar responsable">
@@ -626,9 +597,12 @@ const ProjectDetailsPage = () => {
               </Button>
             </>
           ) : (
-            <Button variant="outlined" startIcon={<EditIcon />} onClick={() => setIsEditing(true)}>
-              Editar
-            </Button>
+            user?.role !== 'coordinator' && (
+              <Button variant="outlined" startIcon={<EditIcon />} onClick={() => setIsEditing(true)}>
+                Editar
+              </Button>
+            )
+
           )}
         </Box>
       </Box>

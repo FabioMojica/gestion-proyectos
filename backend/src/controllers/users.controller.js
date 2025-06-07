@@ -112,44 +112,6 @@ export const getUserByEmail = async (req, res) => {
   }
 };
 
-
-
-// export const getUserByEmail = async (req, res) => {
-//   try {
-//     const { email } = req.params;
-
-//     console.log(req.params)
-
-//     if (!email) {
-//       console.log("tru")
-//       return res.status(400).json({ message: 'Falta el parámetro email' });
-//     }
-
-//     const decodedEmail = decodeURIComponent(email);
-//     const userRepository = AppDataSource.getRepository(User);
-
-//     const coordinator = await userRepository.findOne({
-//       where: {
-//         email: decodedEmail,
-//         role: In(['coordinator', 'admin']),
-//       },
-//     });
-
-//     if (!coordinator) {
-//       return res.status(404).json({ message: 'Coordinador no encontrado' });
-//     }
-
-//     const { id, ...coordinatorData } = coordinator;
-
-//     console.log(coordinatorData);
-
-//     return res.json(coordinatorData);
-//   } catch (error) {
-//     console.error('Error al obtener el coordinador por email:', error);
-//     return res.status(500).json({ message: 'Error interno del servidor' });
-//   }
-// };
-
 export const updateUser = async (req, res) => {
   try {
     const { email } = req.params;

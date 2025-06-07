@@ -18,8 +18,12 @@ import { ToastProvider } from './contexts/ToastContext';
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
 
+  // if (loading) {
+  //   return null;
+  // }
+
   if (loading) {
-    return null;
+    return <div>Cargando sesión...</div>; // Spinner o similar
   }
 
   if (!isAuthenticated) {

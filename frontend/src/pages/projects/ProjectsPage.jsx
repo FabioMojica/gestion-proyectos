@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { fetchAllOperationalProjects } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { getImageUrl } from '../../utils/getImageUrl';
+import { useAuth } from '../../contexts/AuthProvider';
 
 const ProjectsPage = () => {
     const [search, setSearch] = useState('');
@@ -25,6 +26,8 @@ const ProjectsPage = () => {
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+
+    const { user } = useAuth();
 
     useEffect(() => {
         const fetchProjects = async () => {
@@ -118,9 +121,11 @@ const ProjectsPage = () => {
         <Box sx={{ p: 4 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h4">Proyectos</Typography>
-                <Button variant="contained" color="primary" onClick={handleCreateProject}>
-                    Crear nuevo proyecto
-                </Button>
+                {user?.role === 'admin' && (
+                    <Button variant="contained" color="primary" onClick={handleCreateProject}>
+                        Crear nuevo proyecto
+                    </Button>
+                )}
             </Box>
 
             <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>

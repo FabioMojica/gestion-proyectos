@@ -8,6 +8,7 @@ const VIEW_MODE_KEY = "operationalPlanningViewMode";
 
 const OperationalPlanningDashboardPage = () => {
   const { id } = useParams();
+  
   const navigate = useNavigate();
 
   const [selectedProjectId, setSelectedProjectId] = useState(id || "");
@@ -26,7 +27,6 @@ const OperationalPlanningDashboardPage = () => {
     }
   }, [id]);
 
-  // Leer el modo de vista desde localStorage en la inicialización del estado
   const [viewMode, setViewMode] = useState(() => {
     return localStorage.getItem(VIEW_MODE_KEY) || "editable";
   });

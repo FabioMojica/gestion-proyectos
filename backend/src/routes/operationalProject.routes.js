@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { createOperationalProject, getAllOperationalProjects, assignProjectResponsibles, updateOperationalProject, getProjectById, removeProjectResponsible, getOperationalProjectRows, saveOperationalRowsOfProject} from '../controllers/operationalProjects.controller.js';
 import { upload } from '../middlewares/uploads.js';
+import { verifyJwt } from '../middlewares/verifyJwt.js';
 
 const operationalProjectRoutes = Router();
+
+operationalProjectRoutes.use(verifyJwt);
 
 operationalProjectRoutes.post('/create', upload.single('file'), createOperationalProject);
 operationalProjectRoutes.get('/', getAllOperationalProjects);

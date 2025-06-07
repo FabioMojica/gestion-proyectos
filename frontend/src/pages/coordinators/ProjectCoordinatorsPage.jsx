@@ -10,16 +10,15 @@ import {
     InputLabel,
     FormControl,
     CardActionArea,
-    Avatar,
     Button,
     CircularProgress,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchCoordinators } from '../../api/users';
 import { formatDateTime } from '../../utils/formatDateTime';
-import { getImageUrl } from '../../utils/getImageUrl';
 import { stateColors } from '../../utils/stateColors';
 import RenderAvatar from '../../generalcomponents/RenderAvatar';
+import { useAuth } from '../../contexts/AuthProvider';
 
 const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=11',
@@ -28,6 +27,7 @@ const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=14',
 ];
 
+
 const ProjectCoordinatorsPage = () => {
     const [search, setSearch] = useState('');
     const [stateFilter, setStateFilter] = useState('todos');
@@ -35,6 +35,7 @@ const ProjectCoordinatorsPage = () => {
     const [coordinators, setCoordinators] = useState([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     useEffect(() => {
         fetchCoordinators()
@@ -108,22 +109,23 @@ const ProjectCoordinatorsPage = () => {
         />
     );
 
-
     return (
         <Box sx={{ p: 4 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h4">Coordinadores de Proyecto</Typography>
 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleCreateCoordinator}
-                        sx={{ whiteSpace: 'nowrap' }}
-                    >
-                        Añadir nuevo coordinador
-                    </Button>
-                </Box>
+                {user?.role === 'admin' && (
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={handleCreateCoordinator}
+                            sx={{ whiteSpace: 'nowrap' }}
+                        >
+                            Añadir nuevo coordinador
+                        </Button>
+                    </Box>
+                )}
             </Box>
 
 
@@ -135,15 +137,23 @@ const ProjectCoordinatorsPage = () => {
                     onChange={e => setSearch(e.target.value)}
                     sx={{ flexGrow: 1, minWidth: 240 }}
                 />
-                <FormControl sx={{ minWidth: 180 }}>
-                    <InputLabel>Filtrar por estado</InputLabel>
-                    <Select value={stateFilter} label="Filtrar por estado" onChange={e => setStateFilter(e.target.value)}>
-                        <MenuItem value="todos">Todos</MenuItem>
-                        <MenuItem value="habilitado">Habilitados</MenuItem>
-                        <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
-                        <MenuItem value="eliminado">Eliminados</MenuItem>
-                    </Select>
-                </FormControl>
+
+                {user?.role === 'admin' && (
+                    <FormControl sx={{ minWidth: 180 }}>
+                        <InputLabel>Filtrar por estado</InputLabel>
+                        <Select
+                            value={stateFilter}
+                            label="Filtrar por estado"
+                            onChange={e => setStateFilter(e.target.value)}
+                        >
+                            <MenuItem value="todos">Todos</MenuItem>
+                            <MenuItem value="habilitado">Habilitados</MenuItem>
+                            <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
+                            <MenuItem value="eliminado">Eliminados</MenuItem>
+                        </Select>
+                    </FormControl>
+                )}
+
                 <FormControl sx={{ minWidth: 220 }}>
                     <InputLabel>Ordenar por</InputLabel>
                     <Select value={sortFilter} label="Ordenar por" onChange={e => setSortFilter(e.target.value)}>

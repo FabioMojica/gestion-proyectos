@@ -21,8 +21,11 @@ import { validateEmail } from '../../utils/vallidateEmail.js';
 import { stateColors } from '../../utils/stateColors.js';
 import { mapRole } from '../../utils/mapRole.js';
 import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
+import { useAuth } from '../../contexts/AuthProvider.jsx';
 
 const UserDetailsPage = () => {
+  const { user: authUser, updateUserContext } = useAuth();
+
   const addToast = useToast();
   const navigate = useNavigate();
   const { email } = useParams();
@@ -54,7 +57,7 @@ const UserDetailsPage = () => {
         setIsEditing(false);
       })
       .catch(() => {
-        addToast({ type: 'error', message: 'Error al cargar el coordinador.' });
+        addToast({ type: 'error', message: 'Error al cargar el usuario.' });
       })
       .finally(() => setLoading(false));
   }, [email]);
@@ -71,15 +74,44 @@ const UserDetailsPage = () => {
     return (
       <Box sx={{ textAlign: 'center', mt: 10 }}>
         <Typography variant="h6" color="error">
-          Coordinador no encontrado
+          Usuario no encontrado
         </Typography>
       </Box>
     );
   }
 
+  // Condiciones para permisos de edición:
+  // ¿Es el usuario autenticado viendo SU perfil?
+  const isOwnProfile = authUser?.email === user.email;
+
+  console.log("emailllllll", authUser.email, user.email)
+
+  // Rol autenticado
+  const authRole = authUser?.role;
+
+  console.log(authRole);
+
+  // Coordinador solo puede editar imagen si es su perfil
+  // Coordinador fuera de su perfil no puede editar nada (no muestra botón editar)
+  // Admin puede editar todo y botón editar visible
+
+  const canEditFields =
+    authRole === 'admin';
+
+  const canEditImage =
+    (authRole === 'admin') || (authRole === 'coordinator' && isOwnProfile);
+
+  // Para coordinador fuera de su perfil: no mostrar botón editar
+  const showEditButton = authRole === 'admin' || (authRole === 'coordinator' && isOwnProfile);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Si no puede editar campos excepto imagen, bloquear cambios en campos diferentes a image_url
+    if (!canEditFields && name !== 'image_url') return;
+
     setEditData((prev) => ({ ...prev, [name]: value }));
+
     if (name === 'email') {
       if (!validateEmail(value)) {
         setEmailError('El email no es válido');
@@ -90,6 +122,8 @@ const UserDetailsPage = () => {
   };
 
   const handleImageChange = (e) => {
+    if (!canEditImage) return; // Protegemos para no cambiar imagen si no puede
+
     const file = e.target.files[0];
     if (file) {
       setLocalImage(file);
@@ -98,6 +132,7 @@ const UserDetailsPage = () => {
   };
 
   const handleRemoveImage = () => {
+    if (!canEditImage) return;
     setLocalImage(null);
     setEditData((prev) => ({ ...prev, image_url: '' }));
   };
@@ -143,40 +178,44 @@ const UserDetailsPage = () => {
         await updateUser(user.email, changedData);
       }
 
-      const updatedCoordinator = await fetchUserByEmail(editData.email);
-      setUser(updatedCoordinator);
+      const updatedUser = await fetchUserByEmail(editData.email);
+      setUser(updatedUser);
+      if (authUser?.email === user.email) {
+        updateUserContext(updatedUser);
+      }
       setEditData({
-        name: updatedCoordinator.name || '',
-        role: updatedCoordinator.role || '',
-        email: updatedCoordinator.email || '',
-        image_url: updatedCoordinator.image_url || '',
-        state: updatedCoordinator.state || 'habilitado',
+        name: updatedUser.name || '',
+        role: updatedUser.role || '',
+        email: updatedUser.email || '',
+        image_url: updatedUser.image_url || '',
+        state: updatedUser.state || 'habilitado',
       });
       setLocalImage(null);
       setIsEditing(false);
       addToast({
         type: 'success',
-        message: 'Coordinador actualizado correctamente.',
-        action: (
-          <a
-            href="/coordinadores"
-            style={{
-              marginLeft: '8px',
-              color: '#fff',
-              textDecoration: 'underline',
-              cursor: 'pointer'
-            }}
-          >
-            Ir a coordinadores de proyectos
-          </a>
-        ),
+        message: 'Usuario actualizado correctamente.',
+        ...(authUser?.email !== user.email && {
+          action: (
+            <Button
+              onClick={() => navigate('/coordinadores')}
+              sx={{
+                color: '#fff',
+                textDecoration: 'underline',
+                textTransform: 'none',
+              }}
+            >
+              Ir a coordinadores de proyectos
+            </Button>
+          ),
+        }),
       });
+
       if (editData.email !== email) {
         navigate(`/usuario/${encodeURIComponent(editData.email)}`, { replace: true });
       }
-
     } catch {
-      addToast({ type: 'error', message: 'Error al actualizar el coordinador.' });
+      addToast({ type: 'error', message: 'Error al actualizar el usuario.' });
     } finally {
       setSaving(false);
     }
@@ -196,7 +235,8 @@ const UserDetailsPage = () => {
   };
 
   const changedFields = getChangedFields();
-  const isSaveDisabled = !isEditing || saving || Object.keys(changedFields).length === 0 || !!emailError;
+  const isSaveDisabled =
+    !isEditing || saving || Object.keys(changedFields).length === 0 || !!emailError;
 
   return (
     <>
@@ -209,9 +249,10 @@ const UserDetailsPage = () => {
             size={120}
             alt={user.name}
           />
-          {isEditing && (
+
+          {/* Solo mostrar controles imagen si puede editar imagen */}
+          {canEditImage && isEditing && (
             <>
-              {/* Botón X para borrar imagen */}
               {(localImage || editData.image_url) && (
                 <IconButton
                   onClick={handleRemoveImage}
@@ -272,18 +313,15 @@ const UserDetailsPage = () => {
             <strong>Creado el: </strong> {formatDateTime(user.created_at)}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            <strong>Última actualización: </strong>{formatDateTime(user.updated_at)}
+            <strong>Última actualización: </strong> {formatDateTime(user.updated_at)}
           </Typography>
         </Box>
-
 
         <Box sx={{ textAlign: 'center', mb: 3 }}>
           {user.projects && user.projects.length > 0 ? (
             <>
               <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-                <strong>
-                  Proyectos asignados:
-                </strong>
+                <strong>Proyectos asignados:</strong>
               </Typography>
               <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
                 {user.projects.map((project) => (
@@ -293,15 +331,11 @@ const UserDetailsPage = () => {
                         cursor: 'pointer',
                         border: '2px solid #ccc',
                         borderRadius: '50%',
-                        display: 'inline-block', 
-                        p: '2px', 
-                      }}>
-                      <RenderAvatar
-                        image={project.image_url}
-                        fallbackText={project.name}
-                        size={32}
-                        alt={project.name}
-                      />
+                        display: 'inline-block',
+                        p: '2px',
+                      }}
+                    >
+                      <RenderAvatar image={project.image_url} fallbackText={project.name} size={32} alt={project.name} />
                     </Box>
                   </Tooltip>
                 ))}
@@ -314,7 +348,6 @@ const UserDetailsPage = () => {
           )}
         </Box>
 
-
         <TextField
           label="Nombre"
           name="name"
@@ -323,8 +356,9 @@ const UserDetailsPage = () => {
           fullWidth
           margin="normal"
           InputProps={{
-            readOnly: !isEditing,
+            readOnly: !canEditFields || !isEditing,
           }}
+          inputProps={{ maxLength: 30 }}
         />
 
         <TextField
@@ -335,8 +369,9 @@ const UserDetailsPage = () => {
           fullWidth
           margin="normal"
           InputProps={{
-            readOnly: !isEditing,
+            readOnly: !canEditFields || !isEditing,
           }}
+          inputProps={{ maxLength: 30 }}
           error={!!emailError}
           helperText={emailError}
         />
@@ -350,7 +385,7 @@ const UserDetailsPage = () => {
             onChange={handleChange}
             fullWidth
             margin="normal"
-            disabled={!isEditing}
+            disabled={!canEditFields || !isEditing}
             sx={{
               '& .MuiSelect-select': {
                 color: stateColors[editData.state] || 'inherit',
@@ -358,11 +393,7 @@ const UserDetailsPage = () => {
             }}
           >
             {Object.entries(stateColors).map(([key, color]) => (
-              <MenuItem
-                key={key}
-                value={key}
-                sx={{ color }}
-              >
+              <MenuItem key={key} value={key} sx={{ color }}>
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </MenuItem>
             ))}
@@ -385,15 +416,42 @@ const UserDetailsPage = () => {
             title={
               <Box sx={{ p: 1, fontSize: '0.9rem' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                  <Box sx={{ width: 12, height: 12, flexShrink: 0, bgcolor: stateColors.habilitado, borderRadius: '50%', mr: 1 }} />
+                  <Box
+                    sx={{
+                      width: 12,
+                      height: 12,
+                      flexShrink: 0,
+                      bgcolor: stateColors.habilitado,
+                      borderRadius: '50%',
+                      mr: 1,
+                    }}
+                  />
                   Habilitado: Acceso a lectura y edición de proyectos asignados
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                  <Box sx={{ width: 12, height: 12, flexShrink: 0, bgcolor: stateColors.deshabilitado, borderRadius: '50%', mr: 1 }} />
+                  <Box
+                    sx={{
+                      width: 12,
+                      height: 12,
+                      flexShrink: 0,
+                      bgcolor: stateColors.deshabilitado,
+                      borderRadius: '50%',
+                      mr: 1,
+                    }}
+                  />
                   Deshabilitado: Solo acceso a proyectos en modo lectura
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <Box sx={{ width: 12, height: 12, flexShrink: 0, bgcolor: stateColors.eliminado, borderRadius: '50%', mr: 1 }} />
+                  <Box
+                    sx={{
+                      width: 12,
+                      height: 12,
+                      flexShrink: 0,
+                      bgcolor: stateColors.eliminado,
+                      borderRadius: '50%',
+                      mr: 1,
+                    }}
+                  />
                   Eliminado: Sin acceso al sistema (continúa en la base de datos)
                 </Box>
               </Box>
@@ -405,26 +463,18 @@ const UserDetailsPage = () => {
         </Box>
 
         <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center', gap: 2 }}>
-          {!isEditing ? (
+          {!isEditing && showEditButton && (
             <Button variant="contained" onClick={() => setIsEditing(true)}>
               Editar
             </Button>
-          ) : (
+          )}
+
+          {isEditing && (canEditFields || canEditImage) && (
             <>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSave}
-                disabled={isSaveDisabled}
-              >
+              <Button variant="contained" color="primary" onClick={handleSave} disabled={isSaveDisabled}>
                 {saving ? 'Guardando...' : 'Guardar'}
               </Button>
-              <Button
-                variant="outlined"
-                color="secondary"
-                onClick={handleCancel}
-                disabled={saving}
-              >
+              <Button variant="outlined" color="secondary" onClick={handleCancel} disabled={saving}>
                 Cancelar
               </Button>
             </>
