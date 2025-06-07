@@ -15,8 +15,10 @@ import { fetchAllOperationalProjects, fetchOperationalPlanOfProject, saveOperati
 import { isRowEmpty, toNullableNumber } from '../../../utils/rowsFuncions';
 import { useToast } from '../../../contexts/ToastContext';
 import RenderAvatar from '../../../generalcomponents/RenderAvatar';
+import { useNavigate } from 'react-router-dom';
 
 const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
+    const navigate = useNavigate();
     const confirm = useConfirm();
     const addToast = useToast();
     const [rows, setRows] = useState([]);
@@ -500,12 +502,8 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
             <Box sx={{ width: '100%', overflowX: 'auto', padding: 1, border: 1, borderColor: "rgba(0, 0, 0, 0.12)", padding: 1, borderRadius: 2 }}>
                 <Box sx={{ display: 'flex', flex: 'row', justifyContent: 'space-between', gap: 2, marginBottom: 2 }}>
                     <Box sx={{ display: 'flex', flex: 'row', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="h5" >
-                            Planificación Operativa
-                        </Typography>
-                        
                         <FormControl sx={{ minWidth: 250 }}>
-                            {(!loadingProjectsList && projects.length > 0 ) ? (
+                            {(!loadingProjectsList && projects.length > 0) ? (
                                 <Autocomplete
                                     options={projects}
                                     getOptionLabel={(option) => option.name || ""}
@@ -526,11 +524,15 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                             const selectedProject = projects.find(p => p.id === Number(projectId));
                             if (!selectedProject) return null;
                             return (
-                                <RenderAvatar
-                                    image={selectedProject.image}
-                                    fallbackText={selectedProject.name}
-                                    size={56}
-                                />
+                                <Tooltip title="Ir a la vista del proyecto" arrow>
+                                    <IconButton onClick={() => navigate(`/proyectos/${projectId}`)}>
+                                        <RenderAvatar
+                                            image={selectedProject.image}
+                                            fallbackText={selectedProject.name}
+                                            size={56}
+                                        />
+                                    </IconButton>
+                                </Tooltip>
                             );
                         })()}
                     </Box>

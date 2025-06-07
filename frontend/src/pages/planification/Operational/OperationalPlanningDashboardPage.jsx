@@ -1,10 +1,13 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Container, Typography } from "@mui/material";
+import { Container, Box, Typography, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import OperationalPlanningTable from "./OperationalPlannigTable";
+import OperationalPlanningReadOnlyTable from "./OperationalPlanningReadOnlyTable";
+
+const VIEW_MODE_KEY = "operationalPlanningViewMode";
 
 const OperationalPlanningDashboardPage = () => {
-  const { id } = useParams(); 
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [selectedProjectId, setSelectedProjectId] = useState(id || "");
@@ -23,12 +26,50 @@ const OperationalPlanningDashboardPage = () => {
     }
   }, [id]);
 
+  // Leer el modo de vista desde localStorage en la inicialización del estado
+  const [viewMode, setViewMode] = useState(() => {
+    return localStorage.getItem(VIEW_MODE_KEY) || "editable";
+  });
+
+  
+  useEffect(() => {
+    localStorage.setItem(VIEW_MODE_KEY, viewMode);
+  }, [viewMode]);
+
   return (
     <Container maxWidth={false} sx={{ padding: 1 }}>
-      <OperationalPlanningTable 
-        projectId={selectedProjectId} 
-        onProjectIdChange={setSelectedProjectId} 
-      />
+      <Box sx={{ display: 'flex', flexDirection: 'row', gap: 2, alignItems: 'center', justifyContent: 'center', marginY: 3}}>
+        <Typography variant="h4" >
+          Planificación Operativa
+        </Typography>
+        <FormControl sx={{ minWidth: 150 }} size="small">
+          <InputLabel id="view-mode-label">Modo de vista</InputLabel>
+          <Select
+            labelId="view-mode-label"
+            value={viewMode}
+            label="Modo de vista"
+            onChange={(e) => setViewMode(e.target.value)}
+          >
+            <MenuItem value="editable">Editable</MenuItem>
+            <MenuItem value="readonly">Solo lectura</MenuItem>
+          </Select>
+        </FormControl>
+      </Box>
+
+      {
+        viewMode === 'editable' ? (
+          <OperationalPlanningTable
+            projectId={selectedProjectId}
+            onProjectIdChange={setSelectedProjectId}
+          />
+        ) : (
+          <OperationalPlanningReadOnlyTable 
+            projectId={selectedProjectId}
+            onProjectIdChange={setSelectedProjectId}
+          />
+        )
+      }
+
       {!selectedProjectId && (
         <Typography
           variant="h6"
