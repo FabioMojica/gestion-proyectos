@@ -1,9 +1,9 @@
 import { AppDataSource } from '../../data-source.js';
 import { User } from '../entities/User.js';
+import { In } from 'typeorm';
 import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
-import { In } from 'typeorm';
 
 export const createUser = async (req, res) => {
   try {
@@ -64,44 +64,93 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
-
 export const getUserByEmail = async (req, res) => {
   try {
     const { email } = req.params;
 
-    console.log(req.params)
-
     if (!email) {
-      console.log("tru")
       return res.status(400).json({ message: 'Falta el parámetro email' });
     }
 
     const decodedEmail = decodeURIComponent(email);
+
     const userRepository = AppDataSource.getRepository(User);
 
-    const coordinator = await userRepository.findOne({
+    // Buscar usuario junto con los proyectos donde es responsable
+    const user = await userRepository.findOne({
       where: {
         email: decodedEmail,
         role: In(['coordinator', 'admin']),
       },
+      relations: {
+        projectResponsibles: {
+          operationalProject: true,  // traer datos del proyecto relacionado
+        },
+      },
     });
 
-    if (!coordinator) {
-      return res.status(404).json({ message: 'Coordinador no encontrado' });
+    if (!user) {
+      return res.status(404).json({ message: 'Usuario no encontrado' });
     }
 
-    const { id, ...coordinatorData } = coordinator;
+    const { password, id, projectResponsibles, ...userData } = user;
 
-    console.log(coordinatorData);
+    // Extraer solo los proyectos asignados del arreglo projectResponsibles
+    const assignedProjects = projectResponsibles.map(pr => {
+      const { id, ...projectData } = pr.operationalProject;
+      return projectData;
+    });
 
-    return res.json(coordinatorData);
+    return res.json({
+      ...userData,
+      projects: assignedProjects,
+    });
+
   } catch (error) {
-    console.error('Error al obtener el coordinador por email:', error);
+    console.error('Error al obtener el usuario por email:', error);
     return res.status(500).json({ message: 'Error interno del servidor' });
   }
 };
 
-export const updateCoordinator = async (req, res) => {
+
+
+// export const getUserByEmail = async (req, res) => {
+//   try {
+//     const { email } = req.params;
+
+//     console.log(req.params)
+
+//     if (!email) {
+//       console.log("tru")
+//       return res.status(400).json({ message: 'Falta el parámetro email' });
+//     }
+
+//     const decodedEmail = decodeURIComponent(email);
+//     const userRepository = AppDataSource.getRepository(User);
+
+//     const coordinator = await userRepository.findOne({
+//       where: {
+//         email: decodedEmail,
+//         role: In(['coordinator', 'admin']),
+//       },
+//     });
+
+//     if (!coordinator) {
+//       return res.status(404).json({ message: 'Coordinador no encontrado' });
+//     }
+
+//     const { id, ...coordinatorData } = coordinator;
+
+//     console.log(coordinatorData);
+
+//     return res.json(coordinatorData);
+//   } catch (error) {
+//     console.error('Error al obtener el coordinador por email:', error);
+//     return res.status(500).json({ message: 'Error interno del servidor' });
+//   }
+// };
+
+export const updateUser = async (req, res) => {
   try {
     const { email } = req.params;
     const { name, state, email: newEmail } = req.body;
@@ -142,6 +191,17 @@ export const updateCoordinator = async (req, res) => {
         });
       }
       user.image_url = `/uploads/${req.file.filename}`;
+    } else if (req.body.image_url === '') {
+      if (user.image_url) {
+        const oldImage = user.image_url.startsWith('/uploads/')
+          ? user.image_url.slice(9)
+          : user.image_url;
+        const oldPath = path.join('uploads', oldImage);
+        fs.unlink(oldPath, (err) => {
+          if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+        });
+      }
+      user.image_url = null;
     }
 
     const updatedUser = await userRepository.save(user);

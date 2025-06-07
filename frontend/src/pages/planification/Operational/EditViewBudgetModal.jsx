@@ -21,7 +21,9 @@ const EditViewBudgetModal = ({ open, onClose, value, onSave }) => {
   }, [value]);
 
   const handleSave = () => {
-    onSave({ amount, description });
+    // Eliminar espacios innecesarios de la descripción
+    const trimmedDescription = description.trim();
+    onSave({ amount, description: trimmedDescription });
     onClose();
   };
 
@@ -30,6 +32,9 @@ const EditViewBudgetModal = ({ open, onClose, value, onSave }) => {
     setDescription(value?.description || '');
     onClose();
   };
+
+  // Validación: ambos campos deben estar completos
+  const isSaveDisabled = amount === '' || description.trim() === '';
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
@@ -58,7 +63,7 @@ const EditViewBudgetModal = ({ open, onClose, value, onSave }) => {
         <Button onClick={handleCancel} color="secondary">
           Cancelar
         </Button>
-        <Button onClick={handleSave} variant="contained">
+        <Button onClick={handleSave} variant="contained" disabled={isSaveDisabled}>
           Guardar
         </Button>
       </DialogActions>

@@ -85,14 +85,6 @@ const ProjectsPage = () => {
         navigate('/proyectos/nuevoProyecto');
     };
 
-
-    const placeholderImages = [
-        'https://source.unsplash.com/random/100x100?sig=21',
-        'https://source.unsplash.com/random/100x100?sig=22',
-        'https://source.unsplash.com/random/100x100?sig=23',
-        'https://source.unsplash.com/random/100x100?sig=24',
-    ];
-
     const renderProjectAvatar = (project, index) => {
         const fullImageUrl = getImageUrl(project?.image);
 

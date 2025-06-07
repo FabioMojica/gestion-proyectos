@@ -18,12 +18,16 @@ const EditViewIndicatorModal = ({ open, onClose, value, onSave }) => {
   const originalValues = useRef({ quantity: '', concept: '' });
 
   useEffect(() => {
-    const initial = value || { quantity: '', concept: '' };
+    const initial = {
+      quantity: value?.quantity ?? '',
+      concept: value?.concept ?? '',
+    };
     setQuantity(initial.quantity);
     setConcept(initial.concept);
     originalValues.current = initial;
     setIsEditing(false);
   }, [value, open]);
+
 
   useEffect(() => {
     // Validar si ambos campos tienen contenido

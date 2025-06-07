@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Box, List, Typography } from "@mui/material";
 import ParentItem from "./ParentItem";
 import MenuContext from "./MenuContext";
-import defaultData from "../default.data.json"; // Importa el JSON
+import defaultData from "../default.data.json"; 
 
 const StrategicPlanningTable = ({ year }) => {
   const [columns, setColumns] = useState([]);

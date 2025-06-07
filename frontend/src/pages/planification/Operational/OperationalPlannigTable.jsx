@@ -1,22 +1,88 @@
-import React, { useState } from 'react';
-import { Box, Divider, Paper, Typography, IconButton } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Box, Divider, Paper, Typography, IconButton, TextField, Avatar, CircularProgress } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useConfirm } from 'material-ui-confirm';
-import { Select, Menu, MenuItem, FormControl, InputLabel, Tooltip } from '@mui/material';
-
+import { Menu, MenuItem, FormControl, Autocomplete, Tooltip } from '@mui/material';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import { LoadingButton } from '@mui/lab';
 import ObjectiveItem from './ObjetiveItem';
 import IndicatorItem from './IndicatorItem';
 import TeamItem from './TeamItem';
 import ResourceItem from './ResourceItem';
 import BudgetItem from './BudgetItem';
 import PeriodItem from './PeriodItem';
+import { fetchAllOperationalProjects, fetchOperationalPlanOfProject, saveOperationalRowsApi } from '../../../api/operationalProjects';
+import { getImageUrl } from '../../../utils/getImageUrl';
+import { isRowEmpty, toNullableNumber } from '../../../utils/rowsFuncions';
 
-const OperationalPlanningTable = () => {
+
+const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     const confirm = useConfirm();
     const [rows, setRows] = useState([]);
     const [hoveredRow, setHoveredRow] = useState(null);
     const [contextMenu, setContextMenu] = useState(null);
-    const [selectedProject, setSelectedProject] = useState('');
+
+    const [selectedProjectId, setSelectedProjectId] = useState(projectId || "");
+    const [loadingProject, setLoadingProject] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [projects, setProjects] = useState([]);
+
+    const [initialRows, setInitialRows] = useState([]);
+
+    useEffect(() => {
+        if (!selectedProjectId) return;
+
+        const fetchProjectDetails = async () => {
+            setLoadingProject(true);
+            try {
+                const res = await fetchOperationalPlanOfProject(selectedProjectId);
+                console.log("respuesta ------", res);
+                const transformedRows = res.map(row => ({
+                    id: row.id,
+                    objective: row.objective || '',
+                    indicator: {
+                        quantity: row.indicator_amount || '',
+                        concept: row.indicator_concept || ''
+                    },
+                    team: row.team || [],
+                    resource: row.resources || [],
+                    budget: {
+                        amount: row.budget_amount || '',
+                        description: row.budget_description || ''
+                    },
+                    period: {
+                        start: row.period_start || '',
+                        end: row.period_end || ''
+                    },
+                }));
+                console.log("trerrrrrrrrr", transformedRows);
+                setRows(transformedRows);
+                setInitialRows(transformedRows);
+            } catch (error) {
+                console.error("Error al cargar proyecto", error);
+            } finally {
+                setLoadingProject(false);
+            }
+        };
+        fetchProjectDetails();
+    }, [selectedProjectId]);
+
+
+
+    useEffect(() => {
+        const fetchProjects = async () => {
+            setLoadingProject(true);
+            try {
+                const res = await fetchAllOperationalProjects();
+                setProjects(res);
+            } catch (error) {
+                console.error("Error al cargar proyectos", error);
+            } finally {
+                setLoadingProject(false);
+            }
+        };
+        fetchProjects();
+    }, []);
 
     // Objetivos oooooooooooooooooooooooooooooooooooooooooooooooooo
     const handleUpdateObjetiveItem = (index, key, newText) => {
@@ -50,8 +116,7 @@ const OperationalPlanningTable = () => {
     // ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
     // Indicadores iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
     const handleUpdateIndicatorItem = (index, key, newText) => {
-
-        console.log(newText);
+        console.log("xxxxxxxxxxxxxxxxxxxxxxxxxx", newText);
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, [key]: newText } : row
@@ -99,7 +164,7 @@ const OperationalPlanningTable = () => {
                 if (result.confirmed === true) {
                     setRows(prev =>
                         prev.map((row, i) =>
-                            i === index ? { ...row, [key]: '' } : row
+                            i === index ? { ...row, [key]: [] } : row
                         )
                     );
                 }
@@ -127,7 +192,7 @@ const OperationalPlanningTable = () => {
                 if (result.confirmed === true) {
                     setRows(prev =>
                         prev.map((row, i) =>
-                            i === index ? { ...row, [key]: '' } : row
+                            i === index ? { ...row, [key]: [] } : row
                         )
                     );
                 }
@@ -163,7 +228,7 @@ const OperationalPlanningTable = () => {
             })
             .catch(() => { });
     };
-    // ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+    // ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
     // Periodo ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
     const handleUpdatePeriodItem = (index, newPeriod) => {
         console.log(index, newPeriod);
@@ -212,7 +277,7 @@ const OperationalPlanningTable = () => {
     const handleDeleteRow = () => {
         confirm({
             title: "Eliminar fila",
-            description: "¿Estás seguro que deseas borrar esta fila? Esta acción es irreversible.",
+            description: "¿Estás seguro que deseas borrar esta fila? Si la elimina y NO presiona guardar tabla podrá recuperar la fila resfrescando la página. Pero si presiona guardar tabla borrará la fila permanentemente",
             confirmationText: "Sí, borrar",
             cancellationText: "Cancelar",
         })
@@ -337,64 +402,169 @@ const OperationalPlanningTable = () => {
         },
     ];
 
+    const hasChanges = () => {
+        // Podés usar JSON.stringify para comparación simple,
+        // aunque no es la forma más eficiente
+        return JSON.stringify(rows) !== JSON.stringify(initialRows);
+    };
+
+
+    const handleSave = async () => {
+        if (rows.some(row => isRowEmpty(row))) {
+            alert('No se puede guardar: hay filas vacías.');
+            return;
+        }
+
+        const formatRow = (row) => ({
+            id: row.id || null,
+            objective: row.objective || null,
+            indicator_amount: toNullableNumber(row.indicator.quantity),
+            indicator_concept: row.indicator.concept ? row.indicator.concept.trim() : null,
+            team: Array.isArray(row.team) ? row.team : [],
+            resources: Array.isArray(row.resource) ? row.resource : [],
+            budget_amount: toNullableNumber(row.budget.amount),
+            budget_description: row.budget.description || null,
+            period_start: row.period.start || null,
+            period_end: row.period.end || null,
+        });
+
+        const formattedRows = rows.map(formatRow);
+        const formattedInitialRows = initialRows.map(formatRow);
+
+        const initialMap = new Map(formattedInitialRows.map(row => [row.id, row]));
+        const currentMap = new Map(formattedRows.map(row => [row.id, row]));
+
+        const rowsToCreate = formattedRows.filter(row => !row.id);
+        const rowsToUpdate = formattedRows.filter(row => {
+            if (!row.id) return false;
+            const initial = initialMap.get(row.id);
+            return JSON.stringify(initial) !== JSON.stringify(row);
+        });
+        const rowsToDelete = formattedInitialRows.filter(row => !currentMap.has(row.id));
+
+        setSaving(true);
+        try {
+            const response = await saveOperationalRowsApi(selectedProjectId, {
+                create: rowsToCreate,
+                update: rowsToUpdate,
+                delete: rowsToDelete.map(r => r.id),
+            });
+
+            const updatedRows = response.map(row => ({
+                id: row.id,
+                objective: row.objective,
+                indicator: {
+                    quantity: row.indicator_amount,
+                    concept: row.indicator_concept,
+                },
+                team: row.team,
+                resource: row.resources,
+                budget: {
+                    amount: row.budget_amount,
+                    description: row.budget_description,
+                },
+                period: {
+                    start: row.period_start,
+                    end: row.period_end,
+                },
+            }));
+
+            setInitialRows(updatedRows);
+            setRows(updatedRows);
+            alert('Filas guardadas correctamente.');
+        } catch (error) {
+            console.error("Error al guardar filas", error);
+            alert("Ocurrió un error al guardar.");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+
+
+    if (loadingProject) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 300 }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
     return (
         <>
             <Box sx={{ width: '100%', overflowX: 'auto', padding: 1, border: 1, borderColor: "rgba(0, 0, 0, 0.12)", padding: 1, borderRadius: 2 }}>
                 <Box sx={{ display: 'flex', flex: 'row', justifyContent: 'space-between', gap: 2, marginBottom: 2 }}>
-                    <Box sx={{ display: 'flex', flex: 'row', justifyContent: 'center', alignItems: 'center', gap: 1}}>
+                    <Box sx={{ display: 'flex', flex: 'row', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
                         <Typography variant="h5" >
                             Planificación Operativa
                         </Typography>
                         <FormControl sx={{ minWidth: 250 }}>
-                            <InputLabel id="project-select-label">Proyecto</InputLabel>
-                            <Select
-                                labelId="project-select-label"
-                                value={selectedProject}
-                                label="Proyecto"
-                                onChange={(e) => setSelectedProject(e.target.value)}
-                            >
-                                <MenuItem value=""><em>No se eligió ningún proyecto</em></MenuItem>
-                                <MenuItem value="proyecto1">Proyecto 1</MenuItem>
-                                <MenuItem value="proyecto2">Proyecto 2</MenuItem>
-                                <MenuItem value="proyecto3">Proyecto 3</MenuItem>
-                            </Select>
+                            <Autocomplete
+                                options={projects}
+                                getOptionLabel={(option) => option.name}
+                                value={projects.find(p => p.id === selectedProjectId) || null}
+
+                                onChange={(event, newValue) => {
+                                    const newId = newValue ? newValue.id : '';
+                                    setSelectedProjectId(newId);
+                                    onProjectIdChange && onProjectIdChange(newId);
+                                }}
+
+                                renderInput={(params) => (
+                                    <TextField {...params} label="Proyecto" placeholder="Buscar proyecto..." />
+                                )}
+                            />
                         </FormControl>
+                        {selectedProjectId && (() => {
+                            const selectedProject = projects.find(p => p.id === selectedProjectId);
+
+                            console.log(selectedProject)
+
+                            if (!selectedProject) return null;
+
+                            const imageUrl = selectedProject.image ? getImageUrl(selectedProject.image) : null;
+
+                            return (
+                                <Avatar
+                                    src={imageUrl}
+                                    alt={selectedProject.name || 'Proyecto'}
+                                    sx={{ bgcolor: '#bbb', width: 56, height: 56 }}
+                                >
+                                    {!imageUrl && selectedProject.name ? selectedProject.name.charAt(0).toUpperCase() : null}
+                                </Avatar>
+                            );
+                        })()}
                     </Box>
 
-
-                    <Tooltip
-                        title="Añadir fila"
-                        arrow
-                        componentsProps={{
-                            tooltip: {
-                                sx: {
-                                    fontSize: '0.8rem',
-                                    backgroundColor: 'rgba(0,0,0,0.75)',
-                                    color: 'white',
-                                    px: 2,
-                                    py: 0.5
-                                },
-                            },
-                        }}
-                    >
-                        <IconButton
-                            onClick={handleAddRow}
-                            color="primary"
-                            sx={{
-                                borderRadius: '50%',   
-                                width: 50,             
-                                height: 50,            
-                                padding: 0,            
-                                '&:hover': {
-                                    backgroundColor: 'rgba(25, 118, 210, 0.15)',
-                                    borderRadius: '50%',
-                                },
-                            }}
-                        >
-                            <AddIcon />
-                        </IconButton>
-                    </Tooltip>
-
+                    {selectedProjectId && hasChanges() && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mt: 2, mr: 1, gap: 1 }}>
+                            <Tooltip title="Tiene cambios no guardados pendientes...">
+                                <WarningAmberIcon
+                                    sx={{ color: 'orange', fontSize: 20, cursor: 'default' }}
+                                    aria-label="Advertencia: Cambios no guardados"
+                                />
+                            </Tooltip>
+                            <LoadingButton
+                                onClick={handleSave}
+                                loading={saving}
+                                variant="contained"
+                                color="primary"
+                                size="large"
+                                sx={{
+                                    borderRadius: 2,
+                                    textTransform: 'none',
+                                    fontWeight: 'bold',
+                                    px: 4,
+                                    boxShadow: '0 4px 10px rgba(25, 118, 210, 0.3)',
+                                    '&:hover': {
+                                        boxShadow: '0 6px 14px rgba(25, 118, 210, 0.5)',
+                                    }
+                                }}
+                            >
+                                Guardar tabla
+                            </LoadingButton>
+                        </Box>
+                    )}
                 </Box>
                 <Divider sx={{ mb: 1 }} />
                 <Box sx={{ display: 'flex', gap: 2 }}>
@@ -423,14 +593,14 @@ const OperationalPlanningTable = () => {
                                         padding: 0.5,
                                         transition: 'background-color 0.2s',
                                         cursor: 'pointer',
-                                        height: 180,          
+                                        height: 180,
                                         marginBottom: 1
                                     }}
                                 >
                                     <Component
                                         value={row[key]}
                                         index={index}
-                                        sx={{height: "100%", overflow: 'auto' }}
+                                        sx={{ height: "100%", overflow: 'auto' }}
                                     />
                                 </Box>
                             ))}
@@ -438,6 +608,43 @@ const OperationalPlanningTable = () => {
                     ))}
                 </Box>
             </Box>
+            {selectedProjectId && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+                    <Tooltip
+                        title="Añadir fila"
+                        arrow
+                        componentsProps={{
+                            tooltip: {
+                                sx: {
+                                    fontSize: '0.8rem',
+                                    backgroundColor: 'rgba(0,0,0,0.75)',
+                                    color: 'white',
+                                    px: 2,
+                                    py: 0.5
+                                },
+                            },
+                        }}
+                    >
+                        <IconButton
+                            onClick={handleAddRow}
+                            color="primary"
+                            sx={{
+                                borderRadius: '50%',
+                                width: 50,
+                                height: 50,
+                                padding: 0,
+                                '&:hover': {
+                                    backgroundColor: 'rgba(25, 118, 210, 0.15)',
+                                    borderRadius: '50%',
+                                },
+                            }}
+                        >
+                            <AddIcon />
+                        </IconButton>
+                    </Tooltip>
+                </Box>
+            )}
+
             <Menu
                 open={contextMenu !== null}
                 onClose={() => setContextMenu(null)}

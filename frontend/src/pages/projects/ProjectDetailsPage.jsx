@@ -7,7 +7,6 @@ import {
   TextField,
   Button,
   IconButton,
-  Avatar,
   Stack,
   Tooltip,
   Popover,
@@ -25,10 +24,12 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 
 import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
-import { getImageUrl } from '../../utils/getImageUrl';
 import { confirm } from 'material-ui-confirm';
 import { fetchAllUsers } from '../../api/users';
 import { stateColors } from '../../utils/stateColors';
+
+import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
+import { useToast } from '../../contexts/ToastContext.jsx';
 
 const ToastMessage = ({ type = 'success', message, onClose }) => {
   const [visible, setVisible] = useState(false);
@@ -64,6 +65,7 @@ const ToastMessage = ({ type = 'success', message, onClose }) => {
 
 const ProjectDetailsPage = () => {
   const { id } = useParams();
+  const addToast = useToast();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -75,8 +77,6 @@ const ProjectDetailsPage = () => {
   });
   const [responsibles, setResponsibles] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
-  const [successMsg, setSuccessMsg] = useState(null);
   const fileInputRef = useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [search, setSearch] = useState('');
@@ -84,7 +84,6 @@ const ProjectDetailsPage = () => {
   const [responsables, setResponsables] = useState([]);
   const [localImage, setLocalImage] = useState(null);
   const [originalResponsibles, setOriginalResponsibles] = useState([]);
-
 
   const open = Boolean(anchorEl);
 
@@ -94,6 +93,7 @@ const ProjectDetailsPage = () => {
         const data = await fetchAllUsers();
         setResponsables(data);
       } catch (err) {
+        addToast({ type: 'error', message: 'Error al cargar usuarios' });
         console.error('Error al cargar usuarios:', err);
       }
     };
@@ -151,16 +151,13 @@ const ProjectDetailsPage = () => {
         setResponsibles(data.projectResponsibles || []);
         setOriginalResponsibles(data.projectResponsibles || []);
       })
-      .catch(() => setError('Error al cargar el proyecto'))
+      .catch(() => addToast({ type: 'error', message: 'Error al cargar el proyecto.' }))
       .finally(() => setLoading(false));
   }, [id]);
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditData(prev => ({ ...prev, [name]: value }));
-    setError(null);
-    setSuccessMsg(null);
   };
 
   const handleRemoveResponsible = async (respId, respName) => {
@@ -175,52 +172,78 @@ const ProjectDetailsPage = () => {
       });
 
       if (result.confirmed) {
-        setResponsibles(prev => prev.filter(r => r.id !== respId));
+        if (result.confirmed) {
+          setResponsibles(prev => prev.filter(r => r.id !== respId));
 
-        if (isOriginal) {
-          await removeResponsible(id, respId);
-          setSuccessMsg('Responsable eliminado.');
-        } else {
-          setSuccessMsg('Responsable eliminado.');
+          if (isOriginal) {
+            await removeResponsible(id, respId);
+
+            // También actualizamos los originales
+            setOriginalResponsibles(prev => prev.filter(r => r.id !== respId));
+          }
+
+          addToast({ type: 'success', message: 'Responsable eliminado.' });
         }
       }
     } catch (error) {
-      setError('Error al eliminar responsable.');
+      addToast({ type: 'error', message: 'Error al eliminar responsable.' });
     }
   };
 
   const handleSave = async () => {
-    setSaving(true);
-    try {
-      await updateProject(id, editData, localImage);
+  setSaving(true);
+  try {
+    await updateProject(id, editData, localImage);
 
-      const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
+    const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
 
-      if (newResponsibleIds.length > 0) {
-        await assignProjectResponsibles({
-          projectId: id,
-          responsibles: newResponsibleIds,
-        });
-      }
-
-      const updatedProject = await fetchProjectById(id);
-
-      setProject(updatedProject);
-      setEditData({
-        name: updatedProject.name || '',
-        description: updatedProject.description || '',
-        image_url: updatedProject.image_url || '',
+    if (newResponsibleIds.length > 0) {
+      await assignProjectResponsibles({
+        projectId: id,
+        responsibles: newResponsibleIds,
       });
-      setResponsibles(updatedProject.projectResponsibles || []);
-      setIsEditing(false);
-      setSuccessMsg('Proyecto actualizado correctamente.');
-    } catch (err) {
-      console.error(err);
-      setError('Error al actualizar el proyecto.');
-    } finally {
-      setSaving(false);
     }
-  };
+    const removedResponsibleIds = originalResponsibles
+      .map(r => r.id)
+      .filter(id => !responsibles.some(r => r.id === id));
+
+    for (const removedId of removedResponsibleIds) {
+      await removeResponsible(id, removedId);
+    }
+
+    const updatedProject = await fetchProjectById(id);
+
+    setProject(updatedProject);
+    setEditData({
+      name: updatedProject.name || '',
+      description: updatedProject.description || '',
+      image_url: updatedProject.image_url || '',
+    });
+    setResponsibles(updatedProject.projectResponsibles || []);
+    setOriginalResponsibles(updatedProject.projectResponsibles || []); // actualizar originales
+    setIsEditing(false);
+    addToast({
+      type: 'success', message: 'Proyecto actualizado correctamente.', action: (
+        <a
+          href="/proyectos"
+          style={{
+            marginLeft: '8px',
+            color: '#fff',
+            textDecoration: 'underline',
+            cursor: 'pointer'
+          }}
+        >
+          Ir a proyectos
+        </a>
+      ),
+    });
+  } catch (err) {
+    console.error(err);
+    addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
+  } finally {
+    setSaving(false);
+  }
+};
 
 
   const handleCancel = () => {
@@ -229,9 +252,8 @@ const ProjectDetailsPage = () => {
       description: project.description || '',
       image_url: project.image_url || '',
     });
+    setResponsibles(originalResponsibles);
     setIsEditing(false);
-    setError(null);
-    setSuccessMsg(null);
   };
 
   if (loading) {
@@ -247,16 +269,16 @@ const ProjectDetailsPage = () => {
     if (file) {
       setLocalImage(file);
       setEditData((prev) => ({ ...prev, image_url: '' }));
-      setSuccessMsg(null);
-      setError(null);
     }
+  };
+
+  const handleRemoveImage = () => {
+    setLocalImage(null);
+    setEditData((prev) => ({ ...prev, image_url: '' }));
   };
 
   return (
     <>
-      {successMsg && <ToastMessage type="success" message={successMsg} onClose={() => setSuccessMsg(null)} />}
-      {error && <ToastMessage type="error" message={error} onClose={() => setError(null)} />}
-
       {!isEditing && (
         <Box
           sx={{
@@ -267,10 +289,10 @@ const ProjectDetailsPage = () => {
             flexDirection: 'column',
             alignItems: 'center',
             cursor: 'pointer',
-            zIndex: 1400,
+            zIndex: 500,
             userSelect: 'none',
           }}
-          onClick={() => navigate(`/plan-operativo/${id}`)}
+          onClick={() => navigate(`/planificacion/operativa/${id}`)}
           aria-label="Ver plan operativo"
           title="Ver plan operativo"
         >
@@ -283,25 +305,43 @@ const ProjectDetailsPage = () => {
 
       <Box sx={{ p: 4, maxWidth: 700, mx: 'auto' }}>
         <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
-          <Avatar
-            src={localImage ? URL.createObjectURL(localImage) : getImageUrl(project.image_url)}
-            alt={project?.name || 'Proyecto'}
-            sx={{
-              width: 120,
-              height: 120,
-              fontSize: 48,
-              margin: '0 auto',
-              bgcolor: project?.image_url ? 'transparent' : '#1976d2',
-            }}
+          <RenderAvatar
+            image={editData.image_url}
+            localImage={localImage}
+            fallbackText={project.name}
+            size={120}
+            alt={project.name}
           />
           {isEditing && (
             <>
+              {(localImage || editData.image_url) && (
+                <IconButton
+                  onClick={handleRemoveImage}
+                  sx={{
+                    position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    backgroundColor: 'white',
+                    border: '1px solid #ccc',
+                    boxShadow: 1,
+                    ':hover': {
+                      backgroundColor: '#e0e0e0',
+                    },
+                  }}
+                  size="small"
+                  aria-label="borrar imagen"
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              )}
+
               <IconButton
                 onClick={() => fileInputRef.current.click()}
                 sx={{
                   position: 'absolute',
                   bottom: 0,
-                  right: 0,
+                  mr: 0.5,
+                  right: localImage || editData.image_url ? 30 : 0,
                   backgroundColor: 'white',
                   border: '1px solid #ccc',
                   boxShadow: 1,
@@ -310,9 +350,11 @@ const ProjectDetailsPage = () => {
                   },
                 }}
                 size="small"
+                aria-label="editar imagen"
               >
                 <EditIcon fontSize="small" />
               </IconButton>
+
               <input
                 type="file"
                 accept="image/*"
@@ -405,7 +447,14 @@ const ProjectDetailsPage = () => {
                 }}
               >
                 <Tooltip
-                  title={resp?.email || 'Sin email'}
+
+                  title={
+                    <>
+                      <strong>{resp?.name || 'Sin Nombre'}</strong>
+                      <br />
+                      {resp?.email || 'Sin email'}
+                    </>
+                  }
                   placement="bottom"
                   PopperProps={{
                     modifiers: [
@@ -418,17 +467,42 @@ const ProjectDetailsPage = () => {
                     ],
                   }}
                 >
-                  <Avatar
-                    src={getImageUrl(resp?.image_url)}
-                    alt={resp?.name || 'Responsable'}
-                    sx={{ bgcolor: '#bbb', width: 56, height: 56 }}
-                  >
-                    {(!resp?.image_url && (resp?.name || resp?.name)) ? (resp?.name || resp.name).charAt(0).toUpperCase() : null}
-                  </Avatar>
+                  <RenderAvatar
+                    image={resp?.image_url}
+                    fallbackText={resp?.name}
+                    size={56}
+                    alt={resp?.name}
+                  />
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      bottom: 30,
+                      left: 10,
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      backgroundColor: stateColors[resp?.state] || '#bdbdbd',
+                      border: '1px solid white',
+                    }}
+                  />
                 </Tooltip>
-                <Typography variant="caption" align="center" noWrap sx={{ mt: 0.5 }}>
+                <Typography
+                  variant="caption"
+                  align="center"
+                  noWrap
+                  sx={{
+                    mt: 0.5,
+                    maxWidth: 56,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    display: 'block',
+                  }}
+                >
                   {resp?.name || 'Sin Nombre'}
                 </Typography>
+
+
 
                 {isEditing && (
                   <Tooltip title="Eliminar responsable">

@@ -13,12 +13,13 @@ import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
 import ProjectCoordinatorsPage from './pages/coordinators/ProjectCoordinatorsPage';
 import CreateNewProjectCoordinatorPage from './pages/coordinators/CreateNewProjectCoordinatorPage';
 import UserDetailsPage from './pages/users/UserDetailsPage';
+import { ToastProvider } from './contexts/ToastContext';
 
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
-    return null; 
+    return null;
   }
 
   if (!isAuthenticated) {
@@ -40,7 +41,7 @@ function AppContent() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
         <Route path="/planificacion/estrategica" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
-        <Route path="/planificacion/operativa" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
+        <Route path="/planificacion/operativa/:id?" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
         <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} />} />
         <Route path="/proyectos/:id" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
         <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
@@ -53,11 +54,13 @@ function AppContent() {
 }
 
 function App() {
-  return (  
+  return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

@@ -17,6 +17,7 @@ import { useAuth } from "../../contexts/AuthProvider";
 import NavBar from "../navbar/NavBar";
 import { useNavigate } from "react-router-dom";
 import { getImageUrl } from "../../utils/getImageUrl";
+import RenderAvatar from "../RenderAvatar";
 
 const Header = () => {
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -44,24 +45,29 @@ const Header = () => {
   };
 
   const renderUserAvatar = () => {
+    const [imgError, setImgError] = useState(false);
     const fullImageUrl = getImageUrl(user?.image_url);
 
-    if (fullImageUrl) {
+    if (fullImageUrl && !imgError) {
       return (
         <Avatar
           src={fullImageUrl}
           alt="avatar"
           sx={{ width: 32, height: 32 }}
+          onError={() => setImgError(true)}
         />
       );
     }
 
+    const fallbackLetter = user?.nombre?.[0]?.toUpperCase() || "U";
+
     return (
       <Avatar sx={{ width: 32, height: 32, bgcolor: "#455a64", fontSize: 14 }}>
-        {user?.nombre?.[0]?.toUpperCase() || "U"}
+        {fallbackLetter}
       </Avatar>
     );
   };
+
 
 
   return (
@@ -92,9 +98,15 @@ const Header = () => {
                 },
               }}
             >
-              {renderUserAvatar()}
+              <RenderAvatar
+                image={user?.image_url}
+                fallbackText={user?.nombre || "Usuario"}
+                size={32}
+                alt={user?.nombre || "avatar"}
+              />
               <Typography variant="body1">{capitalizeFirstLetter(user?.nombre) || "Usuario"}</Typography>
             </IconButton>
+
           </Tooltip>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeUserMenu}>
             <MenuItem onClick={() => navigate(`/usuario/${encodeURIComponent(user?.email)}`)}>Mi perfil</MenuItem>

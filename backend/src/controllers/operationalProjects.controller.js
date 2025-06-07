@@ -4,12 +4,15 @@ import { User } from '../entities/User.js';
 import { ProjectResponsible } from '../entities/ProjectResponsible.js';
 import { Program } from '../entities/Program.js';
 import { assignResponsibles } from '../utils/assignResponsibles.js';
+import { OperationalRow } from '../entities/OperationalRow.js';
+import fs from 'fs';
+import path from 'path';
 
 export const createOperationalProject = async (req, res) => {
   const queryRunner = AppDataSource.createQueryRunner();
 
   try {
-    const { name, description,  program_id, responsibles } = req.body;
+    const { name, description, program_id, responsibles } = req.body;
 
     if (!name) {
       return res.status(400).json({ message: 'Faltan datos requeridos: name es obligatorio' });
@@ -128,6 +131,10 @@ export const assignProjectResponsibles = async (req, res) => {
 
     try {
       await assignResponsibles(responsibles, project.id, userRepository, responsibleRepository);
+
+      project.updated_at = new Date();
+      await projectRepository.save(project);
+
     } catch (error) {
       return res.status(404).json({ message: error.message });
     }
@@ -169,7 +176,8 @@ export const getProjectById = async (req, res) => {
         id: r.user.id,
         name: r.user.name,
         email: r.user.email,
-        image_url: r.user.image_url
+        image_url: r.user.image_url,
+        state: r.user.state,
       })),
       program: project.program
         ? { id: project.program.id, name: project.program.name }
@@ -222,8 +230,31 @@ export const updateOperationalProject = async (req, res) => {
     }
 
     if (req.file) {
+      // Eliminar imagen anterior si existe
+      if (project.image_url) {
+        const oldImage = project.image_url.startsWith('/uploads/')
+          ? project.image_url.slice(9)
+          : project.image_url;
+        const oldPath = path.join('uploads', oldImage);
+        fs.unlink(oldPath, (err) => {
+          if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+        });
+      }
       project.image_url = `/uploads/${req.file.filename}`;
+    } else if (req.body.image_url === '' || req.body.image_url === null) {
+      // Borrar imagen si se manda vacío o null
+      if (project.image_url) {
+        const oldImage = project.image_url.startsWith('/uploads/')
+          ? project.image_url.slice(9)
+          : project.image_url;
+        const oldPath = path.join('uploads', oldImage);
+        fs.unlink(oldPath, (err) => {
+          if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+        });
+      }
+      project.image_url = null;
     }
+
 
     project.name = name || project.name;
     project.description = description || project.description;
@@ -276,9 +307,118 @@ export const removeProjectResponsible = async (req, res) => {
 
     await responsibleRepository.remove(projectResponsible);
 
+    const projectRepository = AppDataSource.getRepository(OperationalProject);
+    const project = await projectRepository.findOneBy({ id: parseInt(projectId) });
+    if (project) {
+      project.updated_at = new Date();
+      await projectRepository.save(project);
+    }
+
     return res.status(200).json({ message: 'Responsable eliminado correctamente' });
   } catch (error) {
     console.error('Error al eliminar responsable:', error);
     return res.status(500).json({ message: 'Error interno del servidor' });
+  }
+};
+
+export const getOperationalProjectRows = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const rowRepository = AppDataSource.getRepository(OperationalRow);
+
+    const rows = await rowRepository.find({
+      where: {
+        operationalProject: { id: parseInt(id) }
+      },
+      order: {
+        id: 'ASC'
+      }
+    });
+
+    return res.status(200).json(rows);
+  } catch (error) {
+    console.error('Error al obtener filas operativas del proyecto:', error);
+    return res.status(500).json({ message: 'Error al obtener las filas operativas del proyecto' });
+  }
+};
+
+export const saveOperationalRowsOfProject = async (req, res) => {
+  const queryRunner = AppDataSource.createQueryRunner();
+
+  try {
+    const { id: projectId } = req.params;
+    const { create = [], update = [], delete: deleteIds = [] } = req.body;
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    const rowRepository = queryRunner.manager.getRepository(OperationalRow);
+    const projectRepository = queryRunner.manager.getRepository(OperationalProject);
+
+    const project = await projectRepository.findOneBy({ id: parseInt(projectId) });
+    if (!project) {
+      await queryRunner.rollbackTransaction();
+      return res.status(404).json({ message: 'Proyecto operativo no encontrado' });
+    }
+
+    // Eliminar filas
+    if (deleteIds.length > 0) {
+      await rowRepository.delete(deleteIds);
+    }
+
+    // Actualizar filas
+    for (const rowData of update) {
+      const existingRow = await rowRepository.findOneBy({ id: rowData.id });
+      if (!existingRow) {
+        await queryRunner.rollbackTransaction();
+        return res.status(404).json({ message: `Fila con id ${rowData.id} no encontrada` });
+      }
+
+      // Actualización directa, permitiendo null
+      existingRow.objective = rowData.objective;
+      existingRow.indicator_amount = rowData.indicator_amount;
+      existingRow.indicator_concept = rowData.indicator_concept;
+      existingRow.team = rowData.team;
+      existingRow.resources = rowData.resources;
+      existingRow.budget_amount = rowData.budget_amount;
+      existingRow.budget_description = rowData.budget_description;
+      existingRow.period_start = rowData.period_start;
+      existingRow.period_end = rowData.period_end;
+
+      await rowRepository.save(existingRow);
+    }
+
+    // Crear nuevas filas
+    for (const rowData of create) {
+      const newRow = rowRepository.create({
+        objective: rowData.objective,
+        indicator_amount: rowData.indicator_amount,
+        indicator_concept: rowData.indicator_concept,
+        team: rowData.team,
+        resources: rowData.resources,
+        budget_amount: rowData.budget_amount,
+        budget_description: rowData.budget_description,
+        period_start: rowData.period_start,
+        period_end: rowData.period_end,
+        operationalProject: project,
+      });
+      await rowRepository.save(newRow);
+    }
+
+    await queryRunner.commitTransaction();
+
+    // Traer todas las filas actualizadas para devolverlas al cliente
+    const savedRows = await rowRepository.find({
+      where: { operationalProject: { id: parseInt(projectId) } },
+    });
+
+    return res.status(200).json(savedRows);
+  } catch (error) {
+    await queryRunner.rollbackTransaction();
+    console.error('Error al guardar filas operativas:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
+  } finally {
+    await queryRunner.release();
   }
 };

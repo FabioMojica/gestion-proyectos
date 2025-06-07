@@ -47,7 +47,7 @@ const BudgetItem = ({ value, onUpdate, onDelete }) => {
                 borderRadius: 1,
                 overflowWrap: 'break-word',
               }}>
-                ${parseFloat(value.amount).toFixed(2)}
+                {value.amount}
               </Box>
             </Box>
             <Box>

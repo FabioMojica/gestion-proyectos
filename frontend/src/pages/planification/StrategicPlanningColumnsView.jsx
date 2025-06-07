@@ -88,9 +88,6 @@ const StrategicPlanningColumnsView = ({ data }) => {
   const handleDeleteTarget = (targetId) => {
 
     setSelectedTarget(targets.find(target => target.id === targetId));
-
-    console.log(selectedTarget);
-
     setIsDeleteTargetModalOpen(true);
   };
 

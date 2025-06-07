@@ -11,6 +11,13 @@ import EditIcon from '@mui/icons-material/Edit';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import EditViewPeriodModal from './EditViewPeriodModal';
 
+// Función para formatear fecha ISO yyyy-mm-dd a dd/mm/aaaa
+const formatDate = (isoDate) => {
+  if (!isoDate) return '';
+  const [year, month, day] = isoDate.split('-');
+  return `${day}/${month}/${year}`;
+};
+
 const PeriodItem = ({ value, onUpdate, onDelete }) => {
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -47,7 +54,7 @@ const PeriodItem = ({ value, onUpdate, onDelete }) => {
                 borderRadius: 1,
                 overflowWrap: 'break-word',
               }}>
-                {value.start}
+                {formatDate(value.start)}
               </Box>
             </Box>
             <Box>
@@ -56,9 +63,9 @@ const PeriodItem = ({ value, onUpdate, onDelete }) => {
                 padding: '4px',
                 backgroundColor: '#f5f5f5',
                 borderRadius: 1,
-                overflowWrap: 'break-word'
+                overflowWrap: 'break-word',
               }}>
-                {value.end}
+                {formatDate(value.end)}
               </Box>
             </Box>
           </Box>

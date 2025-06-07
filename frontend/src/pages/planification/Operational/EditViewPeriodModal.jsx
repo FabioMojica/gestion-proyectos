@@ -12,15 +12,37 @@ import {
 const EditViewPeriodModal = ({ open, onClose, value, onSave }) => {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
+  const [errorStart, setErrorStart] = useState('');
+  const [errorEnd, setErrorEnd] = useState('');
 
   useEffect(() => {
     if (value) {
       setStart(value.start || '');
       setEnd(value.end || '');
+      setErrorStart('');
+      setErrorEnd('');
     }
   }, [value]);
 
   const handleSave = () => {
+    setErrorStart('');
+    setErrorEnd('');
+
+    if (!start) {
+      setErrorStart('La fecha de inicio es requerida');
+      return;
+    }
+
+    if (!end) {
+      setErrorEnd('La fecha de fin es requerida');
+      return;
+    }
+
+    if (end < start) {
+      setErrorEnd('La fecha de fin no puede ser anterior a la de inicio');
+      return;
+    }
+
     onSave({ start, end });
     onClose();
   };
@@ -37,6 +59,8 @@ const EditViewPeriodModal = ({ open, onClose, value, onSave }) => {
             onChange={(e) => setStart(e.target.value)}
             InputLabelProps={{ shrink: true }}
             fullWidth
+            error={!!errorStart}
+            helperText={errorStart}
           />
           <TextField
             label="Fecha de fin"
@@ -45,6 +69,8 @@ const EditViewPeriodModal = ({ open, onClose, value, onSave }) => {
             onChange={(e) => setEnd(e.target.value)}
             InputLabelProps={{ shrink: true }}
             fullWidth
+            error={!!errorEnd}
+            helperText={errorEnd}
           />
         </Stack>
       </DialogContent>

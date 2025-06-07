@@ -31,24 +31,44 @@ export const fetchProjectById = async (id) => {
   }
 };
 
-// export const updateProject = async (id, updatedData) => {
-//   try {
-//     const response = await axiosInstance.patch(`/operational-projects/${id}`, updatedData);
-//     return response.data;
-//   } catch (error) {
-//     console.error('Error al actualizar el proyecto:', error);
-//     throw error;
-//   }
-// };
+export const fetchOperationalPlanOfProject = async (id) => {
+  console.log(id)
+  try {
+    const response = await axiosInstance.get(`/operational-projects/complete-project/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener el proyecto por ID:', error);
+    throw error;
+  }
+};
+
+export const saveOperationalRowsApi = async (projectId, rowsPayload) => {
+  try {
+    // rowsPayload es un objeto { create: [], update: [], delete: [] }
+    const response = await axiosInstance.post(
+      `/operational-projects/complete-project/save-rows/${projectId}`,
+      rowsPayload
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error al guardar filas operativas:", error);
+    throw error;
+  }
+};
+
+
 
 export const updateProject = async (id, updatedData, file = null) => {
   try {
     const formData = new FormData();
     formData.append('name', updatedData.name);
     formData.append('description', updatedData.description);
+    formData.append('image_url', updatedData.image_url || '');
 
     if (file) {
-      formData.append('file', file); 
+      formData.append('file', file);
+    } else if (updatedData.image_url === '') {
+      formData.append('remove_image', 'true');
     }
 
     const response = await axiosInstance.patch(`/operational-projects/${id}`, formData);
@@ -83,4 +103,5 @@ export const assignProjectResponsibles = async ({ projectId, responsibles }) => 
     throw error;
   }
 };
+
 

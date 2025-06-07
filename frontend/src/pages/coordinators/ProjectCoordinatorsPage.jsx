@@ -18,6 +18,8 @@ import { useNavigate } from 'react-router-dom';
 import { fetchCoordinators } from '../../api/users';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { getImageUrl } from '../../utils/getImageUrl';
+import { stateColors } from '../../utils/stateColors';
+import RenderAvatar from '../../generalcomponents/RenderAvatar';
 
 const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=11',
@@ -25,12 +27,6 @@ const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=13',
     'https://source.unsplash.com/random/100x100?sig=14',
 ];
-
-const stateColors = {
-    habilitado: '#4caf50',
-    deshabilitado: '#f44336',
-    eliminado: '#9e9e9e',
-};
 
 const ProjectCoordinatorsPage = () => {
     const [search, setSearch] = useState('');
@@ -103,33 +99,14 @@ const ProjectCoordinatorsPage = () => {
         navigate('/coordinadores/nuevoCoordinador');
     };
 
-    const renderCoordinatorAvatar = (coordinator, index) => {
-        const fullImageUrl = getImageUrl(coordinator.image);
-
-        if (fullImageUrl) {
-            return (
-                <Avatar
-                    src={fullImageUrl}
-                    alt={coordinator.fullName}
-                    sx={{ width: 56, height: 56 }}
-                />
-            );
-        } else {
-            return (
-                <Avatar
-                    sx={{
-                        width: 56,
-                        height: 56,
-                        bgcolor: "#455a64",
-                        fontSize: 24,
-                        fontWeight: "bold"
-                    }}
-                >
-                    {coordinator.fullName?.charAt(0).toUpperCase() || "U"}
-                </Avatar>
-            );
-        }
-    };
+    const renderCoordinatorAvatar = (coordinator) => (
+        <RenderAvatar
+            image={coordinator.image}
+            fallbackText={coordinator.fullName || "Usuario"}
+            size={56}
+            alt={coordinator.fullName || "avatar"}
+        />
+    );
 
 
     return (

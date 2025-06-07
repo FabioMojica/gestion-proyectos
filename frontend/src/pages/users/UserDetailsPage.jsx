@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   Typography,
   Box,
@@ -9,99 +9,31 @@ import {
   Button,
   MenuItem,
   IconButton,
-  Link,
   Tooltip,
 } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
 import EditIcon from '@mui/icons-material/Edit';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import CloseIcon from '@mui/icons-material/Close';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-
 import { fetchUserByEmail, updateUser } from '../../api/users';
-import { useAuth } from '../../contexts/AuthProvider';
 import { formatDateTime } from '../../utils/formatDateTime';
-import { getImageUrl } from '../../utils/getImageUrl';
-
-const stateColors = {
-  habilitado: '#4caf50',
-  deshabilitado: '#f44336',
-  eliminado: '#9e9e9e',
-};
-
-const ToastMessage = ({ type = 'success', message, onClose, children }) => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(true);
-    const timer = setTimeout(() => {
-      setVisible(false);
-      setTimeout(onClose, 5000);
-    }, 6000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  const bgColor = type === 'success' ? '#1f8733' : '#d13212';
-  const Icon = type === 'success' ? CheckCircleOutlineIcon : ErrorOutlineIcon;
-
-  return (
-    <Box
-      sx={{
-        position: 'fixed',
-        top: 20,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 1300,
-        bgcolor: bgColor,
-        color: '#fff',
-        px: 3,
-        py: 2,
-        borderRadius: 2,
-        display: visible ? 'flex' : 'none',
-        alignItems: 'center',
-        boxShadow: 3,
-        minWidth: 300,
-        maxWidth: '80%',
-        transition: 'opacity 0.5s ease',
-        opacity: visible ? 1 : 0,
-      }}
-    >
-      <Icon sx={{ mr: 1 }} />
-      <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="body1">{message}</Typography>
-        {children && <Box mt={0.5}>{children}</Box>}
-      </Box>
-      <IconButton onClick={onClose} sx={{ color: '#fff', ml: 1 }}>
-        <CloseIcon />
-      </IconButton>
-    </Box>
-  );
-};
-
-const mapRole = (role) => {
-  if (!role) return 'Desconocido';
-  const r = role.toLowerCase();
-  if (r === 'coordinator') return 'Coordinador';
-  if (r === 'admin') return 'Administrador';
-  return 'Desconocido';
-};
+import { useToast } from '../../contexts/ToastContext';
+import { validateEmail } from '../../utils/vallidateEmail.js';
+import { stateColors } from '../../utils/stateColors.js';
+import { mapRole } from '../../utils/mapRole.js';
+import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 
 const UserDetailsPage = () => {
-  const { user } = useAuth();
-  const role = user?.role?.toLowerCase() || 'unknown';
+  const addToast = useToast();
   const navigate = useNavigate();
   const { email } = useParams();
 
-  const [coordinator, setCoordinator] = useState(null);
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
-  const [successMsg, setSuccessMsg] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
 
   const [emailError, setEmailError] = useState('');
-
 
   const [localImage, setLocalImage] = useState(null);
   const fileInputRef = useRef(null);
@@ -110,7 +42,7 @@ const UserDetailsPage = () => {
     setLoading(true);
     fetchUserByEmail(email)
       .then((data) => {
-        setCoordinator(data);
+        setUser(data);
         setEditData({
           name: data.name || '',
           role: data.role || '',
@@ -121,23 +53,11 @@ const UserDetailsPage = () => {
         setLocalImage(null);
         setIsEditing(false);
       })
-      .catch(() => setError('Error al cargar el coordinador'))
+      .catch(() => {
+        addToast({ type: 'error', message: 'Error al cargar el coordinador.' });
+      })
       .finally(() => setLoading(false));
   }, [email]);
-
-  useEffect(() => {
-    if (successMsg) {
-      const timer = setTimeout(() => setSuccessMsg(null), 6000);
-      return () => clearTimeout(timer);
-    }
-  }, [successMsg]);
-
-  useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => setError(null), 6000);
-      return () => clearTimeout(timer);
-    }
-  }, [error]);
 
   if (loading) {
     return (
@@ -147,7 +67,7 @@ const UserDetailsPage = () => {
     );
   }
 
-  if (!coordinator) {
+  if (!user) {
     return (
       <Box sx={{ textAlign: 'center', mt: 10 }}>
         <Typography variant="h6" color="error">
@@ -157,19 +77,9 @@ const UserDetailsPage = () => {
     );
   }
 
-  const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
-
-  const imageUrl = localImage
-    ? URL.createObjectURL(localImage)
-    : getImageUrl(coordinator.image_url);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditData((prev) => ({ ...prev, [name]: value }));
-    setSuccessMsg(null);
-    setError(null);
     if (name === 'email') {
       if (!validateEmail(value)) {
         setEmailError('El email no es válido');
@@ -184,20 +94,22 @@ const UserDetailsPage = () => {
     if (file) {
       setLocalImage(file);
       setEditData((prev) => ({ ...prev, image_url: '' }));
-      setSuccessMsg(null);
-      setError(null);
     }
+  };
+
+  const handleRemoveImage = () => {
+    setLocalImage(null);
+    setEditData((prev) => ({ ...prev, image_url: '' }));
   };
 
   const getChangedFields = () => {
     const changed = {};
     for (const key in editData) {
       if (key === 'image_url' && localImage) {
-        console.log("true", localImage)
         changed['file'] = localImage;
         continue;
       }
-      if (editData[key] !== coordinator[key]) {
+      if (editData[key] !== user[key]) {
         changed[key] = editData[key];
       }
     }
@@ -206,18 +118,16 @@ const UserDetailsPage = () => {
 
   const handleSave = async () => {
     setSaving(true);
-    setError(null);
-    setSuccessMsg(null);
 
     if (!editData.name || !editData.email) {
-      setError('Los campos Nombre y Email son obligatorios.');
+      addToast({ type: 'error', message: 'Los campos Nombre y Email son obligatorios.' });
       setSaving(false);
       return;
     }
 
     const changedData = getChangedFields();
     if (Object.keys(changedData).length === 0) {
-      setError('No hay cambios para guardar.');
+      addToast({ type: 'error', message: 'No hay cambios para guardar.' });
       setSaving(false);
       return;
     }
@@ -228,13 +138,13 @@ const UserDetailsPage = () => {
         for (const key in changedData) {
           formData.append(key, changedData[key]);
         }
-        await updateUser(coordinator.email, formData);
+        await updateUser(user.email, formData);
       } else {
-        await updateUser(coordinator.email, changedData);
+        await updateUser(user.email, changedData);
       }
 
       const updatedCoordinator = await fetchUserByEmail(editData.email);
-      setCoordinator(updatedCoordinator);
+      setUser(updatedCoordinator);
       setEditData({
         name: updatedCoordinator.name || '',
         role: updatedCoordinator.role || '',
@@ -244,14 +154,29 @@ const UserDetailsPage = () => {
       });
       setLocalImage(null);
       setIsEditing(false);
-      setSuccessMsg('Coordinador actualizado correctamente.');
-
+      addToast({
+        type: 'success',
+        message: 'Coordinador actualizado correctamente.',
+        action: (
+          <a
+            href="/coordinadores"
+            style={{
+              marginLeft: '8px',
+              color: '#fff',
+              textDecoration: 'underline',
+              cursor: 'pointer'
+            }}
+          >
+            Ir a coordinadores de proyectos
+          </a>
+        ),
+      });
       if (editData.email !== email) {
         navigate(`/usuario/${encodeURIComponent(editData.email)}`, { replace: true });
       }
 
     } catch {
-      setError('Error al actualizar el coordinador.');
+      addToast({ type: 'error', message: 'Error al actualizar el coordinador.' });
     } finally {
       setSaving(false);
     }
@@ -259,15 +184,13 @@ const UserDetailsPage = () => {
 
   const handleCancel = () => {
     setEditData({
-      name: coordinator.name || '',
-      role: coordinator.role || '',
-      email: coordinator.email || '',
-      image_url: coordinator.image_url || '',
-      state: coordinator.state || 'habilitado',
+      name: user.name || '',
+      role: user.role || '',
+      email: user.email || '',
+      image_url: user.image_url || '',
+      state: user.state || 'habilitado',
     });
     setLocalImage(null);
-    setError(null);
-    setSuccessMsg(null);
     setIsEditing(false);
     setEmailError('');
   };
@@ -275,48 +198,48 @@ const UserDetailsPage = () => {
   const changedFields = getChangedFields();
   const isSaveDisabled = !isEditing || saving || Object.keys(changedFields).length === 0 || !!emailError;
 
-
   return (
     <>
-      {successMsg && (
-        <ToastMessage
-          type="success"
-          message={successMsg}
-          onClose={() => setSuccessMsg(null)}
-        >
-          <Link
-            component={RouterLink}
-            to="/coordinadores"
-            sx={{ ml: 1, color: '#fff', textDecoration: 'underline', cursor: 'pointer' }}
-          >
-            Ir a coordinadores de proyectos
-          </Link>
-        </ToastMessage>
-      )}
-
-      {error && (
-        <ToastMessage
-          type="error"
-          message={error}
-          onClose={() => setError(null)}
-        />
-      )}
-
       <Box sx={{ p: 4, maxWidth: 600, mx: 'auto' }}>
         <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
-          <Avatar
-            src={imageUrl}
-            alt={coordinator.name}
-            sx={{ width: 120, height: 120 }}
+          <RenderAvatar
+            image={editData.image_url}
+            localImage={localImage}
+            fallbackText={user.name}
+            size={120}
+            alt={user.name}
           />
           {isEditing && (
             <>
+              {/* Botón X para borrar imagen */}
+              {(localImage || editData.image_url) && (
+                <IconButton
+                  onClick={handleRemoveImage}
+                  sx={{
+                    position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    backgroundColor: 'white',
+                    border: '1px solid #ccc',
+                    boxShadow: 1,
+                    ':hover': {
+                      backgroundColor: '#e0e0e0',
+                    },
+                  }}
+                  size="small"
+                  aria-label="borrar imagen"
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              )}
+
               <IconButton
                 onClick={() => fileInputRef.current.click()}
                 sx={{
                   position: 'absolute',
                   bottom: 0,
-                  right: 0,
+                  mr: 0.5,
+                  right: localImage || editData.image_url ? 30 : 0,
                   backgroundColor: 'white',
                   border: '1px solid #ccc',
                   boxShadow: 1,
@@ -325,9 +248,11 @@ const UserDetailsPage = () => {
                   },
                 }}
                 size="small"
+                aria-label="editar imagen"
               >
                 <EditIcon fontSize="small" />
               </IconButton>
+
               <input
                 type="file"
                 accept="image/*"
@@ -341,15 +266,54 @@ const UserDetailsPage = () => {
 
         <Box sx={{ textAlign: 'center', mb: 1 }}>
           <Typography variant="body1">
-            <strong>Rol: </strong> {mapRole(coordinator.role)}
+            <strong>Rol: </strong> {mapRole(user.role)}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            <strong>Creado el: </strong> {formatDateTime(coordinator.created_at)}
+            <strong>Creado el: </strong> {formatDateTime(user.created_at)}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            <strong>Última actualización: </strong>{formatDateTime(coordinator.updated_at)}
+            <strong>Última actualización: </strong>{formatDateTime(user.updated_at)}
           </Typography>
         </Box>
+
+
+        <Box sx={{ textAlign: 'center', mb: 3 }}>
+          {user.projects && user.projects.length > 0 ? (
+            <>
+              <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+                <strong>
+                  Proyectos asignados:
+                </strong>
+              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
+                {user.projects.map((project) => (
+                  <Tooltip key={project.name} title={project.name} arrow>
+                    <Box
+                      sx={{
+                        cursor: 'pointer',
+                        border: '2px solid #ccc',
+                        borderRadius: '50%',
+                        display: 'inline-block', 
+                        p: '2px', 
+                      }}>
+                      <RenderAvatar
+                        image={project.image_url}
+                        fallbackText={project.name}
+                        size={32}
+                        alt={project.name}
+                      />
+                    </Box>
+                  </Tooltip>
+                ))}
+              </Box>
+            </>
+          ) : (
+            <Typography variant="body2" color="textSecondary">
+              Este usuario no tiene proyectos asignados
+            </Typography>
+          )}
+        </Box>
+
 
         <TextField
           label="Nombre"
@@ -362,18 +326,6 @@ const UserDetailsPage = () => {
             readOnly: !isEditing,
           }}
         />
-
-        {/* <TextField
-          label="Email"
-          name="email"
-          value={editData.email}
-          onChange={handleChange}
-          fullWidth
-          margin="normal"
-          InputProps={{
-            readOnly: !isEditing,
-          }}
-        /> */}
 
         <TextField
           label="Email"
@@ -388,7 +340,6 @@ const UserDetailsPage = () => {
           error={!!emailError}
           helperText={emailError}
         />
-
 
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <TextField
@@ -417,7 +368,6 @@ const UserDetailsPage = () => {
             ))}
           </TextField>
 
-          {/* Círculo de color */}
           <Box
             sx={{
               width: 16,
@@ -431,7 +381,6 @@ const UserDetailsPage = () => {
             }}
           />
 
-          {/* Tooltip con explicación */}
           <Tooltip
             title={
               <Box sx={{ p: 1, fontSize: '0.9rem' }}>
