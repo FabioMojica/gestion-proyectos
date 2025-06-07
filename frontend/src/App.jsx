@@ -6,7 +6,7 @@ import { useAuth } from './contexts/AuthProvider';
 import ProjectsPage from './pages/projects/ProjectsPage';
 import StrategicPlanningDashboardPage from './pages/planification/StrategicPlanningDashboardPage';
 import OperationalPlanningDashboardPage from './pages/planification/Operational/OperationalPlanningDashboardPage';
-import { Box } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import Header from './generalcomponents/header/Header';
 import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
 import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
@@ -18,12 +18,19 @@ import { ToastProvider } from './contexts/ToastContext';
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
 
-  // if (loading) {
-  //   return null;
-  // }
-
   if (loading) {
-    return <div>Cargando sesión...</div>; // Spinner o similar
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
   }
 
   if (!isAuthenticated) {
