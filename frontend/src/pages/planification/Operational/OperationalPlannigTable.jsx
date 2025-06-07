@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Divider, Paper, Typography, IconButton, TextField, Avatar, CircularProgress } from '@mui/material';
+import { Box, Divider, Paper, Typography, IconButton, TextField, CircularProgress } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useConfirm } from 'material-ui-confirm';
 import { Menu, MenuItem, FormControl, Autocomplete, Tooltip } from '@mui/material';
@@ -12,31 +12,45 @@ import ResourceItem from './ResourceItem';
 import BudgetItem from './BudgetItem';
 import PeriodItem from './PeriodItem';
 import { fetchAllOperationalProjects, fetchOperationalPlanOfProject, saveOperationalRowsApi } from '../../../api/operationalProjects';
-import { getImageUrl } from '../../../utils/getImageUrl';
 import { isRowEmpty, toNullableNumber } from '../../../utils/rowsFuncions';
-
+import { useToast } from '../../../contexts/ToastContext';
+import RenderAvatar from '../../../generalcomponents/RenderAvatar';
 
 const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     const confirm = useConfirm();
+    const addToast = useToast();
     const [rows, setRows] = useState([]);
     const [hoveredRow, setHoveredRow] = useState(null);
     const [contextMenu, setContextMenu] = useState(null);
 
-    const [selectedProjectId, setSelectedProjectId] = useState(projectId || "");
-    const [loadingProject, setLoadingProject] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [projects, setProjects] = useState([]);
+    const handleProjectChange = (newId) => {
+        if (onProjectIdChange) {
+            onProjectIdChange(Number(newId));
+        }
 
+        if (!newId) {
+            setRows([]);
+            setInitialRows([]);
+        }
+    };
+
+    const [loadingProjectsList, setLoadingProjectsList] = useState(false);
+    const [loadingProjectDetails, setLoadingProjectDetails] = useState(false);
+    const [projects, setProjects] = useState([]);
+    const [saving, setSaving] = useState(false);
     const [initialRows, setInitialRows] = useState([]);
 
     useEffect(() => {
-        if (!selectedProjectId) return;
+        if (!projectId) {
+            setRows([]);
+            setInitialRows([]);
+            return;
+        }
 
         const fetchProjectDetails = async () => {
-            setLoadingProject(true);
+            setLoadingProjectDetails(true);
             try {
-                const res = await fetchOperationalPlanOfProject(selectedProjectId);
-                console.log("respuesta ------", res);
+                const res = await fetchOperationalPlanOfProject(projectId);
                 const transformedRows = res.map(row => ({
                     id: row.id,
                     objective: row.objective || '',
@@ -55,30 +69,28 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                         end: row.period_end || ''
                     },
                 }));
-                console.log("trerrrrrrrrr", transformedRows);
                 setRows(transformedRows);
                 setInitialRows(transformedRows);
             } catch (error) {
+                addToast({ type: 'error', message: 'Error al cargar el proyecto' });
                 console.error("Error al cargar proyecto", error);
             } finally {
-                setLoadingProject(false);
+                setLoadingProjectDetails(false);
             }
         };
         fetchProjectDetails();
-    }, [selectedProjectId]);
-
-
+    }, [projectId]);
 
     useEffect(() => {
         const fetchProjects = async () => {
-            setLoadingProject(true);
+            setLoadingProjectsList(true);
             try {
                 const res = await fetchAllOperationalProjects();
                 setProjects(res);
             } catch (error) {
-                console.error("Error al cargar proyectos", error);
+                addToast({ type: 'error', message: 'Error al cargar lista de proyectos' });
             } finally {
-                setLoadingProject(false);
+                setLoadingProjectsList(false);
             }
         };
         fetchProjects();
@@ -86,7 +98,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
 
     // Objetivos oooooooooooooooooooooooooooooooooooooooooooooooooo
     const handleUpdateObjetiveItem = (index, key, newText) => {
-        console.log(newText);
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, [key]: newText } : row
@@ -116,7 +127,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     // ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
     // Indicadores iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
     const handleUpdateIndicatorItem = (index, key, newText) => {
-        console.log("xxxxxxxxxxxxxxxxxxxxxxxxxx", newText);
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, [key]: newText } : row
@@ -146,7 +156,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     // iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
     // Equipo eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     const handleUpdateTeamItem = (index, newTeamMembers) => {
-        console.log(index, newTeamMembers)
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, team: newTeamMembers } : row
@@ -174,7 +183,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     // eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     // Recursos rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
     const handleUpdateResourceItem = (index, newResource) => {
-        console.log(index, newResource)
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, resource: newResource } : row
@@ -202,7 +210,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     // rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
     // Presupuesto ppppppppppppppppppppppppppppppppppppppppppppppppppppppp
     const handleUpdateBudgetItem = (index, newBudget) => {
-        console.log(index, newBudget);
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, budget: newBudget } : row
@@ -231,7 +238,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     // ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
     // Periodo ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
     const handleUpdatePeriodItem = (index, newPeriod) => {
-        console.log(index, newPeriod);
         setRows(prev =>
             prev.map((row, i) =>
                 i === index ? { ...row, period: newPeriod } : row
@@ -403,15 +409,13 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     ];
 
     const hasChanges = () => {
-        // Podés usar JSON.stringify para comparación simple,
-        // aunque no es la forma más eficiente
         return JSON.stringify(rows) !== JSON.stringify(initialRows);
     };
 
 
     const handleSave = async () => {
         if (rows.some(row => isRowEmpty(row))) {
-            alert('No se puede guardar: hay filas vacías.');
+            addToast({ type: 'error', message: 'No se puede guardar: hay filas vacías.' });
             return;
         }
 
@@ -444,7 +448,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
 
         setSaving(true);
         try {
-            const response = await saveOperationalRowsApi(selectedProjectId, {
+            const response = await saveOperationalRowsApi(projectId, {
                 create: rowsToCreate,
                 update: rowsToUpdate,
                 delete: rowsToDelete.map(r => r.id),
@@ -471,24 +475,25 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
 
             setInitialRows(updatedRows);
             setRows(updatedRows);
-            alert('Filas guardadas correctamente.');
+
+            addToast({ type: 'success', message: 'Filas guardadas correctamente.' });
         } catch (error) {
+            addToast({ type: 'error', message: 'Ocurrió un error al guardar.' });
             console.error("Error al guardar filas", error);
-            alert("Ocurrió un error al guardar.");
         } finally {
             setSaving(false);
         }
     };
 
 
-
-    if (loadingProject) {
+    if (loadingProjectDetails) {
         return (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 300 }}>
                 <CircularProgress />
             </Box>
         );
     }
+
 
     return (
         <>
@@ -498,45 +503,39 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                         <Typography variant="h5" >
                             Planificación Operativa
                         </Typography>
+                        
                         <FormControl sx={{ minWidth: 250 }}>
-                            <Autocomplete
-                                options={projects}
-                                getOptionLabel={(option) => option.name}
-                                value={projects.find(p => p.id === selectedProjectId) || null}
-
-                                onChange={(event, newValue) => {
-                                    const newId = newValue ? newValue.id : '';
-                                    setSelectedProjectId(newId);
-                                    onProjectIdChange && onProjectIdChange(newId);
-                                }}
-
-                                renderInput={(params) => (
-                                    <TextField {...params} label="Proyecto" placeholder="Buscar proyecto..." />
-                                )}
-                            />
+                            {(!loadingProjectsList && projects.length > 0 ) ? (
+                                <Autocomplete
+                                    options={projects}
+                                    getOptionLabel={(option) => option.name || ""}
+                                    value={projects.find(p => p.id === Number(projectId)) || null}
+                                    onChange={(event, newValue) => {
+                                        const newId = newValue ? newValue.id : "";
+                                        handleProjectChange(newId);
+                                    }}
+                                    renderInput={(params) => (
+                                        <TextField {...params} label="Proyecto" placeholder="Buscar proyecto..." />
+                                    )}
+                                />
+                            ) : (
+                                <TextField label="Proyecto" placeholder="Cargando proyectos..." disabled />
+                            )}
                         </FormControl>
-                        {selectedProjectId && (() => {
-                            const selectedProject = projects.find(p => p.id === selectedProjectId);
-
-                            console.log(selectedProject)
-
+                        {projectId && (() => {
+                            const selectedProject = projects.find(p => p.id === Number(projectId));
                             if (!selectedProject) return null;
-
-                            const imageUrl = selectedProject.image ? getImageUrl(selectedProject.image) : null;
-
                             return (
-                                <Avatar
-                                    src={imageUrl}
-                                    alt={selectedProject.name || 'Proyecto'}
-                                    sx={{ bgcolor: '#bbb', width: 56, height: 56 }}
-                                >
-                                    {!imageUrl && selectedProject.name ? selectedProject.name.charAt(0).toUpperCase() : null}
-                                </Avatar>
+                                <RenderAvatar
+                                    image={selectedProject.image}
+                                    fallbackText={selectedProject.name}
+                                    size={56}
+                                />
                             );
                         })()}
                     </Box>
 
-                    {selectedProjectId && hasChanges() && (
+                    {projectId && hasChanges() && (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mt: 2, mr: 1, gap: 1 }}>
                             <Tooltip title="Tiene cambios no guardados pendientes...">
                                 <WarningAmberIcon
@@ -608,7 +607,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                     ))}
                 </Box>
             </Box>
-            {selectedProjectId && (
+            {projectId && (
                 <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
                     <Tooltip
                         title="Añadir fila"

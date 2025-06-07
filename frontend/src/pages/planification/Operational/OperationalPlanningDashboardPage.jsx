@@ -11,11 +11,17 @@ const OperationalPlanningDashboardPage = () => {
 
   useEffect(() => {
     if (selectedProjectId) {
-      navigate(`/planificacion/operativa/${selectedProjectId}`);
+      navigate(`/planificacion/operativa/${selectedProjectId}`, { replace: true });
     } else {
-      navigate(`/planificacion/operativa`); 
+      navigate(`/planificacion/operativa`, { replace: true });
     }
   }, [selectedProjectId, navigate]);
+
+  useEffect(() => {
+    if (id !== selectedProjectId) {
+      setSelectedProjectId(Number(id) || "");
+    }
+  }, [id]);
 
   return (
     <Container maxWidth={false} sx={{ padding: 1 }}>

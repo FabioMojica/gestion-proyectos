@@ -27,7 +27,7 @@ const StrategicPlanningDashboardPage = () => {
   };
 
   const handleViewChange = (event) => {
-    setSelectedView(event.target.value); // Cambiar la vista seleccionada
+    setSelectedView(event.target.value); 
   };
 
   return (
