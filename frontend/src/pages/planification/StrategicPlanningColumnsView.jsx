@@ -452,7 +452,6 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
         originalMisionRef.current = originalDataRef.current.misionTexto || '';
         originalTargetsRef.current = originalDataRef.current.objetivos || [];
       } else {
-        // Cuando no hay datos originales, resetea a estado inicial vacío
         setSelectedMision('');
         setTargets([]);
         originalMisionRef.current = '';
