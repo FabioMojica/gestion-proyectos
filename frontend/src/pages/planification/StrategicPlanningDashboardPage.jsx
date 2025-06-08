@@ -1,70 +1,153 @@
 import { useState, useEffect } from "react";
-import { MenuItem, Select, FormControl, InputLabel, Box, Typography } from "@mui/material";
+import { MenuItem, Select, FormControl, InputLabel, Box, Typography, Container, Tooltip, IconButton } from "@mui/material";
 import StrategicPlanningColumnsView from "./StrategicPlanningColumnsView";
 import StrategicPlanningTreeView from "./StrategicPlanningTreeView";
-import mockData from "./mockData";
+import { getAllStrategicPlans, getStrategicPlanByYear } from "../../api/strategicPlans";
+import AddIcon from '@mui/icons-material/Add';
+import { useToast } from "../../contexts/ToastContext";
+import { normalizePlanData } from "../../utils/normalizePlanData";
 
 const StrategicPlanningDashboardPage = () => {
+  const addToast = useToast();
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [tables, setTables] = useState([]);
-  const [selectedTable, setSelectedTable] = useState("");
-  const [selectedView, setSelectedView] = useState("Columna");  
+  const [selectedView, setSelectedView] = useState("Columna");
+  const [allPlans, setAllPlans] = useState([]);
+  const [showColumnsView, setShowColumnsView] = useState(false);
+  const [planData, setPlanData] = useState(null);
+  const [isChildDirty, setIsChildDirty] = useState(false);
+
 
   useEffect(() => {
-    const fetchTables = async () => {
-      const response = await fetch(`/api/tables?year=${selectedYear}`);
-      const data = await response.json();
-      setTables(data);
-      setSelectedTable(data.length ? data[0] : "");
+    const fetchAllPlans = async () => {
+      try {
+        const res = await getAllStrategicPlans();
+        setAllPlans(res);
+      } catch (error) {
+        console.error("Error fetching all plans:", error);
+      }
     };
+    fetchAllPlans();
+  }, []);
 
-    fetchTables();
-  }, [selectedYear]);
+  const handleViewChange = async (event) => {
+    const confirmed = await confirmIfUnsavedChanges();
+    if (!confirmed) return;
 
-  const handleYearChange = (event) => {
-    setSelectedYear(event.target.value);
+    setIsChildDirty(false);
+
+    setSelectedView(event.target.value);
   };
 
-  const handleViewChange = (event) => {
-    setSelectedView(event.target.value); 
+  const handleYearChange = async (event) => {
+    const confirmed = await confirmIfUnsavedChanges();
+    if (!confirmed) return;
+
+    setIsChildDirty(false);
+
+    const newYear = event.target.value;
+    setSelectedYear(newYear);
+    setPlanData(null);
+    setShowColumnsView(false);
+  };
+
+  useEffect(() => {
+    const fetchPlan = async () => {
+      try {
+        const res = await getStrategicPlanByYear(selectedYear);
+        console.log(res);
+        setShowColumnsView(true);
+        setPlanData(normalizePlanData(res));
+      } catch (error) {
+        if (error.response && error.response.status === 404) {
+          setShowColumnsView(false);
+          setPlanData(null);
+        } else {
+          addToast({ type: 'error', message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}` });
+          console.error("Error obteniendo plan por año:", error);
+        }
+      }
+    };
+    fetchPlan();
+  }, [selectedYear]);
+
+
+  const onChangeToColumnsView = () => {
+    setShowColumnsView(true);
+    setSelectedView("Columna");
+  };
+
+  const confirmIfUnsavedChanges = async () => {
+    if (!isChildDirty) return true;
+    return window.confirm("Tienes cambios sin guardaro. ¿Deseas descartarlos?");
   };
 
   return (
-    <Box display="flex" flexDirection="column" alignItems="center" justifyContent="flex-start" minHeight="100vh" gap={3}>
-      <Typography variant="h5">Planificación Estratégica</Typography>
-
-      <Box display="flex" gap={2} justifyContent="center" sx={{ width: '100%' }}>
-        <FormControl sx={{ minWidth: 150 }} variant="outlined">
-          <InputLabel>Año</InputLabel>
-          <Select value={selectedYear} onChange={handleYearChange} label="Año">
-            {[...Array(10)].map((_, index) => {
-              const year = currentYear - index;
-              return (
-                <MenuItem key={year} value={year}>
-                  {year}
-                </MenuItem>
-              );
-            })}
-          </Select>
-        </FormControl>
-
-        {/* Picker para seleccionar la vista */}
-        <FormControl sx={{ minWidth: 150 }} variant="outlined">
-          <InputLabel>Seleccionar Vista</InputLabel>
-          <Select value={selectedView} onChange={handleViewChange} label="Seleccionar Vista">
-            <MenuItem value="Columna">Columna</MenuItem>
-            <MenuItem value="Documento">Documento</MenuItem>
-          </Select>
-        </FormControl>
+    <Container maxWidth={false} sx={{ paddingTop: 3 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1, my: 3 }}>
+        <Typography variant="h4">Planificación Estratégica</Typography>
+        <Box display="flex" gap={2} justifyContent="center">
+          <FormControl sx={{ minWidth: 150 }} variant="outlined">
+            <InputLabel>Seleccionar Año</InputLabel>
+            <Select value={selectedYear} onChange={handleYearChange} label="Seleccionar Año" MenuProps={{
+              PaperProps: {
+                style: {
+                  maxHeight: 300,
+                },
+              },
+            }}>
+              {Array.from({ length: (currentYear + 10) - 2020 + 1 }, (_, index) => {
+                const year = 2020 + index;
+                return (
+                  <MenuItem key={year} value={year}>
+                    {year}
+                  </MenuItem>
+                );
+              })}
+            </Select>
+          </FormControl>
+          <FormControl sx={{ minWidth: 150 }} variant="outlined">
+            <InputLabel>Seleccionar Vista</InputLabel>
+            <Select value={selectedView} onChange={handleViewChange} label="Seleccionar Vista">
+              <MenuItem value="Columna">Columna</MenuItem>
+              <MenuItem value="Documento">Documento</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
       </Box>
 
-      {selectedTable && <Table year={selectedYear} table={selectedTable} />}
+      {!showColumnsView && (
+        <Box sx={{ textAlign: 'center', m: 10 }}>
+          <Typography variant="h6" gutterBottom>
+            Año sin plan estratégico registrado
+          </Typography>
+          <Tooltip title="Agregar plan estratégico">
+            <IconButton
+              color="primary"
+              onClick={onChangeToColumnsView}
+              sx={{ border: '1px dashed', p: 2 }}
+            >
+              <AddIcon sx={{ fontSize: 40 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      )}
 
-      {/* Renderizar la vista seleccionada */}
-      {selectedView === "Columna" && <StrategicPlanningColumnsView />}
-      {selectedView === "Documento" && <StrategicPlanningTreeView />}
-    </Box>
+      {showColumnsView && selectedView && (
+        <Box sx={{ border: '1px solid #ccc', borderRadius: 2 }}>
+          {selectedView === "Columna" && (
+            <StrategicPlanningColumnsView
+              data={planData}
+              year={selectedYear}
+              onDirtyChange={setIsChildDirty}
+            />
+          )}
+          {selectedView === "Documento" && (
+            <StrategicPlanningTreeView data={planData} year={selectedYear} />
+          )}
+        </Box>
+      )}
+    </Container>
   );
 };
 

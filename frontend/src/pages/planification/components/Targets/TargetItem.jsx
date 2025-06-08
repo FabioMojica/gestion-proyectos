@@ -5,7 +5,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import ViewEditTarget from './ViewEditTarget';
 
-const TargetItem = ({ target, onClick, onEdit, onDelete, onView }) => {
+const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
     const [showViewTarget, setShowViewTarget] = useState(false);
 
     const handleViewTarget = () => {

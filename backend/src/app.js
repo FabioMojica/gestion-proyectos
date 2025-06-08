@@ -7,6 +7,7 @@ import path from 'path';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import operationalProjectRoutes from './routes/operationalProject.routes.js';
+import strategicPlanRoutes from './routes/strategicPlan.routes.js';
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/api/auth', authRoutes);
 app.use('/api/auth-users', userRoutes);
 app.use('/api/operational-projects', operationalProjectRoutes);
+app.use('/api/strategic-plans', strategicPlanRoutes);
 
 AppDataSource.initialize()
   .then(() => {
