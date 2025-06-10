@@ -24,7 +24,7 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
     const handleAddIndicator = () => {
         setIndicators((prevIndicators) => [
             ...prevIndicators,
-            { id: prevIndicators.length + 1, cantidad: '', concepto: '' },
+            { id: prevIndicators.length + 1, amount: '', concept: '' },
         ]);
     };
 
@@ -36,16 +36,16 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
     // Maneja el guardado del modal
     const handleSave = () => {
         if (targetText.trim()) {
+            console.log(targetText,indicators)
             onSave({ targetText, indicators });
             setTargetText('');
-            setIndicators([]); // Limpiar indicadores después de guardar
+            setIndicators([]); 
         }
     };
 
-    // Maneja el cierre del modal
     const handleClose = () => {
         setTargetText('');
-        setIndicators([]); // Limpiar indicadores al cerrar
+        setIndicators([]); 
         onClose();
     };
 
@@ -146,8 +146,8 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
                                             label="Cantidad"
                                             variant="outlined"
                                             fullWidth
-                                            value={indicator.cantidad}
-                                            onChange={(e) => handleIndicatorChange(indicator.id, 'cantidad', e.target.value)}
+                                            value={indicator.amount}
+                                            onChange={(e) => handleIndicatorChange(indicator.id, 'amount', e.target.value)}
                                             type="number"
                                         />
                                     </Grid>
@@ -156,8 +156,8 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
                                             label="Concepto"
                                             variant="outlined"
                                             fullWidth
-                                            value={indicator.concepto}
-                                            onChange={(e) => handleIndicatorChange(indicator.id, 'concepto', e.target.value)}
+                                            value={indicator.concept}
+                                            onChange={(e) => handleIndicatorChange(indicator.id, 'concept', e.target.value)}
                                         />
                                     </Grid>
                                     <Grid item xs={2}>
@@ -182,7 +182,7 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
                         color="primary"
                         disabled={
                             !targetText.trim() ||
-                            indicators.some(ind => !ind.cantidad.trim() || !ind.concepto.trim())
+                            indicators.some(ind => !ind.amount.trim() || !ind.concept.trim())
                         }
                     >
                         Guardar

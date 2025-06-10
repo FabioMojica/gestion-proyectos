@@ -5,7 +5,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
     const [showModal, setShowModal] = useState(open);
 
     useEffect(() => {
-        setShowModal(open);  // Controlar la visibilidad del modal cuando 'open' cambie
+        setShowModal(open); 
     }, [open]);
 
     const handleClose = () => {
@@ -14,7 +14,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
     };
 
     const handleDelete = () => {
-        onDelete(target.id);  // Asumiendo que 'target.id' es el identificador único
+        onDelete(target.id); 
         setShowModal(false);
     };
 
@@ -37,7 +37,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
             <DialogContent sx={{ padding: 2 }}>
 
                 <Typography variant="body2" sx={{ marginBottom: 1 }}>
-                    <strong>Título del objetivo:</strong> {target?.objetivoTexto || 'Sin texto'}
+                    <strong>Título del objetivo:</strong> {target?.objectiveTitle || 'Sin texto'}
                 </Typography>
 
                 {/* Indicadores */}
@@ -45,7 +45,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     <Typography variant="body2" sx={{ fontWeight: 600, marginBottom: 1 }}>
                         Indicadores:
                     </Typography>
-                    { target?.indicadores && target.indicadores.length > 0 && (
+                    { target?.indicators && target.indicators.length > 0 && (
                     <Box sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1}}>
                         <Typography variant="body2" sx={{ fontWeight: 600, width: '30%', marginLeft: 2.2 }}>
                             Cantidad
@@ -56,9 +56,9 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     </Box>
                     )
                     }
-                    {target?.indicadores && target.indicadores.length > 0 ? (
+                    {target?.indicators && target.indicators.length > 0 ? (
                         <Box sx={{ maxHeight: '70px', overflowY: 'auto' }}>
-                            {target.indicadores.map((indicator, index) => (
+                            {target.indicators.map((indicator, index) => (
                                 <Box key={index} sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1}}>
                                     <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 600}}>
                                         {index + 1}.
@@ -77,7 +77,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                                                 wordBreak: 'break-all',
                                             }}
                                         >
-                                            {indicator.cantidad}
+                                            {indicator.amount}
                                         </Box>
                                     </Box>
                                     <Box sx={{ width: '60%' }}>
@@ -94,7 +94,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                                                 wordBreak: 'break-all',
                                             }}
                                         >
-                                            {indicator.concepto}
+                                            {indicator.concept}
                                         </Box>
                                     </Box>
                                 </Box>
@@ -120,9 +120,9 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                         </Typography>
                         </Box>
                     )}
-                    {target?.programas && target.programas.length > 0 ? (
+                    {target?.programs && target.programs.length > 0 ? (
                         <Box sx={{ maxHeight: '70px', overflowY: 'auto' }}>
-                            {target.programas.map((program, index) => (
+                            {target.programs.map((program, index) => (
                                 <Box key={index} sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1}}>
                                     <Box sx={{display: 'flex', justifyContent: 'flex-start', alignItems: 'center', fontWeight: 600, width: "10%"}}>
                                             {program.id}.
@@ -141,7 +141,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                                                 wordBreak: 'break-all',
                                             }}
                                         >
-                                            {program.programaTexto}
+                                            {program.programDescription}
                                         </Box>
                                     </Box>
                                 </Box>

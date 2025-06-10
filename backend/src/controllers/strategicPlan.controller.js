@@ -26,25 +26,22 @@ export const getAllStrategicPlans = async (req, res) => {
 export const createStrategicPlan = async (req, res) => {
   try {
     const { year } = req.params;
-    const { misionTexto, objetivos } = req.body;
-
-    console.log("onjttttt", objetivos);
+    const { mission, objectives } = req.body;
 
     const plan = await AppDataSource.manager.save(StrategicPlan, {
       year: parseInt(year),
-      mission: misionTexto,
+      mission: mission,
     });
 
-    if (Array.isArray(objetivos)) {
-      for (const objetivo of objetivos) {
+    if (Array.isArray(objectives)) {
+      for (const objective of objectives) {
         const savedObjective = await AppDataSource.manager.save(Objective, {
-          title: objetivo.objetivoTexto,
+          title: objective.objectiveTitle,
           strategicPlan: plan,
         });
 
-        if (Array.isArray(objetivo.indicadores)) {
-          for (const indicador of objetivo.indicadores) {
-            console.log(indicador)
+        if (Array.isArray(objective.indicators)) {
+          for (const indicador of objective.indicators) {
             await AppDataSource.manager.save(Indicator, {
               concept: indicador.concept,
               amount: indicador.amount,
@@ -53,20 +50,26 @@ export const createStrategicPlan = async (req, res) => {
           }
         }
 
-        if (Array.isArray(objetivo.programas)) {
-          for (const programa of objetivo.programas) {
+        if (Array.isArray(objective.programs)) {
+          for (const program of objective.programs) {
             const savedProgram = await AppDataSource.manager.save(Program, {
-              description: programa.programaTexto,
+              description: program.programDescription,
               objective: savedObjective,
             });
 
-            if (Array.isArray(programa.projects)) {
-              for (const project of programa.projects) {
-                await AppDataSource.manager.save(OperationalProject, {
-                  nombre: project.nombre,
-                  descripcion: project.descripcion,
-                  program: savedProgram,
+            if (Array.isArray(program.operationalProjects)) {
+              for (const project of program.operationalProjects) {
+                const projectToAssign = await AppDataSource.manager.findOne(OperationalProject, {
+                  where: { id: project.id },
                 });
+
+                if (projectToAssign) {
+                  projectToAssign.program = savedProgram;
+                  //await AppDataSource.manager.save(projectToAssign);
+                  await AppDataSource.manager.save(OperationalProject, projectToAssign);
+                } else {
+                  console.warn(`⚠️ Proyecto con ID ${project.id} no encontrado`);
+                }
               }
             }
           }
@@ -81,7 +84,6 @@ export const createStrategicPlan = async (req, res) => {
   }
 };
 
-
 export const getStrategicPlanByYear = async (req, res) => {
   try {
     const year = parseInt(req.params.year);
@@ -90,22 +92,31 @@ export const getStrategicPlanByYear = async (req, res) => {
     }
 
     const repo = AppDataSource.getRepository(StrategicPlan);
-    const plan = await repo.findOne({
-      where: { year },
-      relations: [
-        'objectives',
-        'objectives.indicators',
-        'objectives.programs',
-        'objectives.programs.operationalProjects',
-        'objectives.programs.operationalProjects.operationalRows',
-        'objectives.programs.operationalProjects.projectResponsibles'
-      ],
-    });
-
+    const plan = await repo.createQueryBuilder('plan')
+      .leftJoinAndSelect('plan.objectives', 'objective')
+      .leftJoinAndSelect('objective.indicators', 'indicator')
+      .leftJoinAndSelect('objective.programs', 'program')
+      .leftJoinAndSelect('program.operationalProjects', 'operationalProject')
+      .leftJoinAndSelect('operationalProject.operationalRows', 'operationalRow')
+      .leftJoinAndSelect('operationalProject.projectResponsibles', 'projectResponsible')
+      .where('plan.year = :year', { year })
+      .getOne();
 
     if (!plan) {
       return res.status(404).json({ message: 'No se encontró plan estratégico para ese año' });
     }
+
+    plan.objectives.forEach(objetivo => {
+      objetivo.programs.forEach(programa => {
+        console.log(programa)
+        programa.operationalProjects = programa.operationalProjects.map(proyecto => ({
+          id: proyecto.id,
+          name: proyecto.name,
+          description: proyecto.description,
+          image_url: proyecto.image_url,
+        }));
+      });
+    });
 
     res.json(plan);
 
@@ -114,6 +125,7 @@ export const getStrategicPlanByYear = async (req, res) => {
     res.status(500).json({ message: 'Error obteniendo el plan estratégico para ese año', error });
   }
 };
+
 
 
 
@@ -299,6 +311,45 @@ export const updateStrategicPlan = async (req, res) => {
   } catch (error) {
     console.error("Error al actualizar el plan estratégico:", error);
     return res.status(500).json({ message: "Error interno del servidor", error });
+  }
+};
+
+
+export const deleteStrategicPlanByYear = async (req, res) => {
+  const { year } = req.params;
+
+  try {
+    const plan = await AppDataSource.getRepository(StrategicPlan).findOne({
+      where: { year: parseInt(year) },
+      relations: {
+        objectives: {
+          programs: {
+            operationalProjects: true,
+          },
+        },
+      },
+    });
+
+    if (!plan) {
+      return res.status(404).json({ message: 'Plan estratégico no encontrado' });
+    }
+
+    // Recorremos los programas y desvinculamos los proyectos operativos
+    for (const objective of plan.objectives || []) {
+      for (const program of objective.programs || []) {
+        for (const project of program.operationalProjects || []) {
+          project.program = null;
+          await AppDataSource.manager.save(OperationalProject, project);
+        }
+      }
+    }
+
+    await AppDataSource.getRepository(StrategicPlan).remove(plan);
+
+    return res.status(200).json({ message: 'Plan estratégico eliminado exitosamente' });
+  } catch (error) {
+    console.error('Error al eliminar el plan estratégico:', error);
+    return res.status(500).json({ message: 'Error interno del servidor' });
   }
 };
 

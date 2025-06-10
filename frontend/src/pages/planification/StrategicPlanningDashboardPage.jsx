@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { MenuItem, Select, FormControl, InputLabel, Box, Typography, Container, Tooltip, IconButton } from "@mui/material";
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteStrategicPlanDialog from "./DeleteStrategicPlanDialog";
 import StrategicPlanningColumnsView from "./StrategicPlanningColumnsView";
 import StrategicPlanningTreeView from "./StrategicPlanningTreeView";
 import { getAllStrategicPlans, getStrategicPlanByYear } from "../../api/strategicPlans";
@@ -16,6 +18,7 @@ const StrategicPlanningDashboardPage = () => {
   const [showColumnsView, setShowColumnsView] = useState(false);
   const [planData, setPlanData] = useState(null);
   const [isChildDirty, setIsChildDirty] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
 
   useEffect(() => {
@@ -35,7 +38,6 @@ const StrategicPlanningDashboardPage = () => {
     if (!confirmed) return;
 
     setIsChildDirty(false);
-
     setSelectedView(event.target.value);
   };
 
@@ -79,12 +81,35 @@ const StrategicPlanningDashboardPage = () => {
 
   const confirmIfUnsavedChanges = async () => {
     if (!isChildDirty) return true;
-    return window.confirm("Tienes cambios sin guardaro. ¿Deseas descartarlos?");
+    return window.confirm("Tienes cambios sin guardar. ¿Deseas descartarlos?");
   };
 
   return (
-    <Container maxWidth={false} sx={{ paddingTop: 3 }}>
+    <Container maxWidth={false} sx={{ paddingTop: 3, position: 'relative' }}>
+
       <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1, my: 3 }}>
+        {planData && (
+          <Tooltip title={`Borrar el plan estratégico del año ${selectedYear}`}>
+            <IconButton
+              color="error"
+              onClick={() => setDeleteDialogOpen(true)}
+              sx={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                zIndex: 10,
+                backgroundColor: '#fff',
+                boxShadow: 3,
+                '&:hover': {
+                  backgroundColor: '#fdd',
+                },
+              }}
+            >
+              <DeleteOutlineIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+
         <Typography variant="h4">Planificación Estratégica</Typography>
         <Box display="flex" gap={2} justifyContent="center">
           <FormControl sx={{ minWidth: 150 }} variant="outlined">
@@ -147,6 +172,19 @@ const StrategicPlanningDashboardPage = () => {
           )}
         </Box>
       )}
+
+      <DeleteStrategicPlanDialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        year={selectedYear}
+        onDeleted={() => {
+          addToast({ type: 'success', message: `Plan del año ${selectedYear} eliminado correctamente` });
+          setPlanData(null);
+          setShowColumnsView(false);
+          setAllPlans((prev) => prev.filter(p => p.year !== selectedYear));
+        }}
+      />
+
     </Container>
   );
 };

@@ -43,6 +43,16 @@ export const updateStrategicPlan = async (year, payload) => {
   }
 };
 
+export const deleteStrategicPlanByYear = async (year) => {
+  try {
+    const response = await axiosInstance.delete(`/strategic-plans/${year}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error al eliminar el plan estratégico:', error);
+    throw error;
+  }
+};
+
 // Misión
 export const saveMission = async (missionText) => {
   try {

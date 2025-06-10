@@ -15,6 +15,11 @@ import {
   Checkbox,
   ListItemText
 } from '@mui/material';
+import EmojiObjectsIcon from '@mui/icons-material/EmojiObjects';  
+import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+
+import AccountTreeIcon from '@mui/icons-material/AccountTree';    
+
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
@@ -27,6 +32,7 @@ import { fetchAllUsers } from '../../api/users';
 import { stateColors } from '../../utils/stateColors';
 
 import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
+import IconCircle from './IconCircle.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 
@@ -111,6 +117,7 @@ const ProjectDetailsPage = () => {
     setLoading(true);
     fetchProjectById(id)
       .then(data => {
+        console.log("data proalqlql", data);
         setProject(data);
         setEditData({
           name: data.name || '',
@@ -335,13 +342,42 @@ const ProjectDetailsPage = () => {
           )}
         </Box>
 
-        <Box sx={{ textAlign: 'center', mb: 1 }}>
+        <Box sx={{ textAlign: 'center', mb: 3 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             <strong>Creado: </strong> {formatDateTime(project.created_at)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             <strong>Última actualización: </strong> {formatDateTime(project.updated_at)}
           </Typography>
+        </Box>
+
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1.5,
+            mt: 1,
+            mb: 3,
+          }}
+        >
+          <IconCircle
+            icon={EmojiObjectsIcon}
+            tooltip={`Misión: ${project?.program?.objective?.strategicPlan?.mission || 'No definida'}`}
+            color="#4caf50"
+          />
+          <Box sx={{ width: 40, height: 2, bgcolor: 'grey.400' }} />
+          <IconCircle
+            icon={TrackChangesIcon}
+            tooltip={`Objetivo: ${project.program?.objective?.title || 'No definido'}`}
+            color="#f57c00"
+          />
+          <Box sx={{ width: 40, height: 2, bgcolor: 'grey.400' }} />
+          <IconCircle
+            icon={AccountTreeIcon}
+            tooltip={`Programa: ${project.program?.description || 'No definido'}`}
+            color="#1976d2"
+          />
         </Box>
 
         <TextField

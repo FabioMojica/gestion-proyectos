@@ -73,7 +73,6 @@ export const createOperationalProject = async (req, res) => {
 export const getAllOperationalProjects = async (req, res) => {
   try {
     const { role, id: userId } = req.user;
-
     const projectRepository = AppDataSource.getRepository(OperationalProject);
 
     let projects;
@@ -81,15 +80,24 @@ export const getAllOperationalProjects = async (req, res) => {
     if (role === 'admin') {
       projects = await projectRepository.find({
         relations: {
-          program: true,
-          projectResponsibles: { user: true },
+          program: {
+            objective: {
+              strategicPlan: true,
+            },
+          },
+          projectResponsibles: {
+            user: true,
+          },
         },
         order: { created_at: 'DESC' },
       });
     } else {
+      // Usuario no admin: obtener solo proyectos donde sea responsable
       projects = await projectRepository
         .createQueryBuilder('project')
         .leftJoinAndSelect('project.program', 'program')
+        .leftJoinAndSelect('program.objective', 'objective')
+        .leftJoinAndSelect('objective.strategicPlan', 'strategicPlan')
         .leftJoinAndSelect('project.projectResponsibles', 'projectResponsibles')
         .leftJoinAndSelect('projectResponsibles.user', 'user')
         .where(qb => {
@@ -97,15 +105,14 @@ export const getAllOperationalProjects = async (req, res) => {
             .select('pr.operational_project_id')
             .from('project_responsibles', 'pr')
             .where('pr.user_id = :userId')
-
             .getQuery();
           return 'project.id IN ' + subQuery;
         })
         .setParameter('userId', userId)
         .orderBy('project.created_at', 'DESC')
         .getMany();
-
     }
+
     const formattedProjects = projects.map((project) => ({
       id: project.id,
       name: project.name,
@@ -118,9 +125,19 @@ export const getAllOperationalProjects = async (req, res) => {
         name: r.user.name,
         email: r.user.email,
       })),
-      program: project.program
-        ? { id: project.program.id, name: project.program.name }
-        : null,
+      program: project.program ? {
+        id: project.program.id,
+        name: project.program.description,
+        objective: project.program.objective ? {
+          id: project.program.objective.id,
+          title: project.program.objective.title,
+          strategicPlan: project.program.objective.strategicPlan ? {
+            id: project.program.objective.strategicPlan.id,
+            year: project.program.objective.strategicPlan.year,
+            mission: project.program.objective.strategicPlan.mission,
+          } : null,
+        } : null,
+      } : null,
     }));
 
     res.status(200).json(formattedProjects);
@@ -129,8 +146,6 @@ export const getAllOperationalProjects = async (req, res) => {
     res.status(500).json({ message: 'Error al obtener los proyectos operativos' });
   }
 };
-
-
 
 export const assignProjectResponsibles = async (req, res) => {
   try {
@@ -168,6 +183,53 @@ export const assignProjectResponsibles = async (req, res) => {
   }
 };
 
+// export const getProjectById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     const projectRepository = AppDataSource.getRepository(OperationalProject);
+//     const project = await projectRepository.findOne({
+//       where: { id: parseInt(id) },
+//       relations: {
+//         program: true,
+//         projectResponsibles: {
+//           user: true,
+//         },
+//       },
+//     });
+
+//     if (!project) {
+//       return res.status(404).json({ message: 'Proyecto no encontrado' });
+//     }
+
+//     const formattedProject = {
+//       id: project.id,
+//       name: project.name,
+//       description: project.description,
+//       created_at: project.created_at,
+//       updated_at: project.updated_at,
+//       image_url: project.image_url,
+//       projectResponsibles: project.projectResponsibles.map((r) => ({
+//         id: r.user.id,
+//         name: r.user.name,
+//         email: r.user.email,
+//         image_url: r.user.image_url,
+//         state: r.user.state,
+//       })),
+//       program: project.program
+//         ? { id: project.program.id, name: project.program.name }
+//         : null,
+//     };
+
+//     console.log(formattedProject);
+
+//     return res.status(200).json(formattedProject);
+//   } catch (error) {
+//     console.error('Error al obtener proyecto por ID:', error);
+//     return res.status(500).json({ message: 'Error interno del servidor' });
+//   }
+// };
+
 export const getProjectById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -176,7 +238,11 @@ export const getProjectById = async (req, res) => {
     const project = await projectRepository.findOne({
       where: { id: parseInt(id) },
       relations: {
-        program: true,
+        program: {
+          objective: {
+            strategicPlan: true,
+          },
+        },
         projectResponsibles: {
           user: true,
         },
@@ -202,11 +268,25 @@ export const getProjectById = async (req, res) => {
         state: r.user.state,
       })),
       program: project.program
-        ? { id: project.program.id, name: project.program.name }
+        ? {
+            id: project.program.id,
+            description: project.program.description,
+            objective: project.program.objective
+              ? {
+                  id: project.program.objective.id,
+                  title: project.program.objective.title,
+                  strategicPlan: project.program.objective.strategicPlan
+                    ? {
+                        id: project.program.objective.strategicPlan.id,
+                        year: project.program.objective.strategicPlan.year,
+                        mission: project.program.objective.strategicPlan.mission,
+                      }
+                    : null,
+                }
+              : null,
+          }
         : null,
     };
-
-    console.log(formattedProject);
 
     return res.status(200).json(formattedProject);
   } catch (error) {
@@ -214,6 +294,7 @@ export const getProjectById = async (req, res) => {
     return res.status(500).json({ message: 'Error interno del servidor' });
   }
 };
+
 
 export const updateOperationalProject = async (req, res) => {
   const queryRunner = AppDataSource.createQueryRunner();

@@ -15,8 +15,10 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
 import DeleteIcon from "@mui/icons-material/Delete";
+import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
 import { useConfirm } from "material-ui-confirm";
+
 
 const ViewEditTarget = ({ open, onClose, target, onSave }) => {
   const confirm = useConfirm();
@@ -25,8 +27,8 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
   const [editingIndicatorIndex, setEditingIndicatorIndex] = useState(null);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("");  // Nuevo estado para el mensaje de alerta
-  const [alertOpen, setAlertOpen] = useState(false);  // Estado para controlar la apertura/cierre del Snackbar
+  const [alertMessage, setAlertMessage] = useState("");  
+  const [alertOpen, setAlertOpen] = useState(false);  
 
   useEffect(() => {
     setEditedTarget(target);
@@ -35,13 +37,13 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
   }, [target]);
 
   const handleEditTitle = (e) => {
-    setEditedTarget({ ...editedTarget, objetivoTexto: e.target.value });
+    setEditedTarget({ ...editedTarget, objectiveTitle: e.target.value });
   };
 
   const handleEditIndicator = (index, field, value) => {
-    const updatedIndicators = [...editedTarget.indicadores];
+    const updatedIndicators = [...editedTarget.indicators];
     updatedIndicators[index] = { ...updatedIndicators[index], [field]: value };
-    setEditedTarget({ ...editedTarget, indicadores: updatedIndicators });
+    setEditedTarget({ ...editedTarget, indicators: updatedIndicators });
   };
 
   const handleToggleEditIndicator = (index) => {
@@ -58,8 +60,8 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
     })
       .then((result) => {
         if (result.confirmed) {
-          const updatedIndicators = editedTarget.indicadores.filter((_, i) => i !== index);
-          setEditedTarget({ ...editedTarget, indicadores: updatedIndicators });
+          const updatedIndicators = editedTarget.indicators.filter((_, i) => i !== index);
+          setEditedTarget({ ...editedTarget, indicators: updatedIndicators });
 
           if (editingIndicatorIndex === index || index >= updatedIndicators.length) {
             setEditingIndicatorIndex(null);
@@ -70,25 +72,25 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
   };
 
   const handleAddIndicator = () => {
-    const newIndicator = { cantidad: "", concepto: "" };
+    const newIndicator = { amount: "", concept: "" };
     setEditedTarget({
       ...editedTarget,
-      indicadores: [...editedTarget.indicadores, newIndicator],
+      indicators: [...editedTarget.indicators, newIndicator],
     });
 
     setEditingIndicatorIndex(null);
   };
 
   const handleSave = () => {
-    const { objetivoTexto, indicadores } = editedTarget;
+    const { objectiveTitle, indicators } = editedTarget;
     if (
-      !objetivoTexto.trim() ||
-      indicadores.some(
-        (indicator) => !indicator.cantidad.trim() || !indicator.concepto.trim()
+      !objectiveTitle.trim() ||
+      indicators.some(
+        (indicator) => !indicator.amount.trim() || !indicator.concept.trim()
       )
     ) {
       setAlertMessage("Todos los campos deben estar completos y no pueden contener solo espacios en blanco.");
-      setAlertOpen(true);  // Abrir el mensaje de alerta
+      setAlertOpen(true);  
       return;
     }
 
@@ -106,7 +108,7 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
   const isAnyFieldBeingEdited = isEditingTitle || editingIndicatorIndex !== null;
 
   const handleAlertClose = () => {
-    setAlertOpen(false);  // Cerrar el Snackbar después de un tiempo
+    setAlertOpen(false);  
   };
 
   return (
@@ -134,6 +136,17 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
             flexDirection: "column",
           }}
         >
+          <IconButton
+            onClick={onClose}
+            sx={{
+              position: "absolute",
+              top: 8,
+              right: 8,
+              color: "grey.600",
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
           <Typography variant="h6" mb={2}>
             Detalles del Objetivo
           </Typography>
@@ -144,7 +157,7 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
             </Typography>
             <TextField
               fullWidth
-              value={editedTarget.objetivoTexto}
+              value={editedTarget.objectiveTitle}
               onChange={handleEditTitle}
               variant="outlined"
               size="small"
@@ -166,9 +179,9 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
           </Typography>
 
           <Box sx={{ maxHeight: "300px", overflowY: "auto", padding: 1 }}>
-            {editedTarget.indicadores?.length > 0 ? (
+            {editedTarget.indicators?.length > 0 ? (
               <List dense>
-                {editedTarget.indicadores.map((indicator, index) => (
+                {editedTarget.indicators.map((indicator, index) => (
                   <ListItem
                     key={index}
                     sx={{
@@ -191,11 +204,11 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
                           label="Cantidad"
                           variant="outlined"
                           size="small"
-                          value={indicator.cantidad}
+                          value={indicator.amount}
                           onChange={(e) => {
                             const newValue = e.target.value;
                             if (/^\d*$/.test(newValue)) {
-                              handleEditIndicator(index, "cantidad", newValue);
+                              handleEditIndicator(index, "amount", newValue);
                             }
                           }}
                           sx={{ mb: 1 }}
@@ -208,9 +221,9 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
                           label="Concepto"
                           variant="outlined"
                           size="small"
-                          value={indicator.concepto}
+                          value={indicator.concept}
                           onChange={(e) =>
-                            handleEditIndicator(index, "concepto", e.target.value)
+                            handleEditIndicator(index, "concept", e.target.value)
                           }
                           sx={{ mb: 1 }}
                           disabled={editingIndicatorIndex !== index}
@@ -244,7 +257,6 @@ const ViewEditTarget = ({ open, onClose, target, onSave }) => {
         </Box>
       </Modal>
 
-      {/* Snackbar para mostrar el mensaje de advertencia */}
       <Snackbar
         open={alertOpen}
         autoHideDuration={3000}

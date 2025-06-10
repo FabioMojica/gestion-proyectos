@@ -23,83 +23,37 @@ import { diffObjects } from '../../utils/diffObjects';
 import { createStrategicPlan, updateStrategicPlan } from '../../api/strategicPlans';
 
 import { confirm } from 'material-ui-confirm';
+import { buildPayloadFromData } from '../../utils/buildPayloadFromData';
+import DeleteProgramModal from './components/Programs/DeleteProgramModal';
+import { useToast } from '../../contexts/ToastContext';
 
 const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
   const originalDataRef = useRef(null);
 
-  const [selectedMision, setSelectedMision] = useState(data?.misionTexto || '');
-  const [targets, setTargets] = useState(data?.objetivos || []);
+  const [selectedMision, setSelectedMision] = useState(data?.mission || '');
+  const [targets, setTargets] = useState(data?.objectives || []);
 
   const [selectedTarget, setSelectedTarget] = useState(null);
-  const [selectedPrograma, setSelectedPrograma] = useState(null);
+  const [selectedProgram, setSelectedProgram] = useState(null);
   const [isModalMisionOpen, setIsModalMisionOpen] = useState(false);
   const [isTargetModalOpen, setIsTargetModalOpen] = useState(false);
   const [isDeleteTargetModalOpen, setIsDeleteTargetModalOpen] = useState(false);
+  const [isDeleteProgramModalOpen, setIsDeleteProgramModalOpen] = useState(false);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const addToast = useToast();
 
-  useEffect(() => {
-    console.log("Año seleccionado en hijo:", year);
-    console.log("data en el hijo", data);
-  }, [year]);
-
-
-  const buildPayload = () => ({
-    misionTexto: selectedMision,
-    objetivos: targets.map(target => {
-      console.log('Indicadores del target:', target.indicadores);
-      return {
-        id: target.id,
-        objetivoTexto: target.objetivoTexto,
-        indicadores: target.indicadores.map(ind => ({
-          concept: ind.concepto,
-          amount: ind.cantidad,
-        })),
-        programas: target.programas.map(programa => ({
-          id: programa.id,
-          programaTexto: programa.programaTexto,
-          projects: programa.projects.map(project => ({
-            id: project.id,
-            nombre: project.nombre,
-            descripcion: project.descripcion,
-          })),
-        })),
-      };
-    }),
-  });
-
-  const buildPayloadFromData = (data) => ({
-    misionTexto: data?.misionTexto || '',
-    objetivos: data?.objetivos?.map(target => ({
-      id: target.id,
-      objetivoTexto: target.objetivoTexto,
-      indicadores: target.indicadores,
-      programas: target.programas?.map(programa => ({
-        id: programa.id,
-        programaTexto: programa.programaTexto,
-        projects: programa.projects?.map(project => ({
-          id: project.id,
-          nombre: project.nombre,
-          descripcion: project.descripcion,
-        })) || []
-      })) || []
-    })) || []
-  });
-
+  const originalMisionRef = useRef(data?.mission || '');
+  const originalTargetsRef = useRef(data?.objectives || []);
+  const isEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   useEffect(() => {
     if (data) {
       originalDataRef.current = buildPayloadFromData(data);
     }
   }, [data]);
-
-
-  const [saving, setSaving] = useState(false);
-  const [isDirty, setIsDirty] = useState(false);
-
-  const originalMisionRef = useRef(data?.misionTexto || '');
-  const originalTargetsRef = useRef(data?.objetivos || []);
-  const isEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   useEffect(() => {
     const misionChanged = !isEqual(selectedMision, originalMisionRef.current);
@@ -112,32 +66,58 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
     }
   }, [selectedMision, targets]);
 
+  useEffect(() => {
+    if (typeof onDirtyChange === "function") {
+      onDirtyChange(isDirty);
+    }
+  }, [isDirty]);
+ 
+
+  const buildPayload = () => ({
+    mission: selectedMision,
+    objectives: targets.map(target => {
+      return {
+        id: target.id,
+        objectiveTitle: target.objectiveTitle,
+        indicators: (target.indicators || []).map(ind => ({
+          concept: ind.concept,
+          amount: ind.amount,
+        })),
+        programs: (target.programs || []).map(program => ({
+          id: program.id,
+          programDescription: program.programDescription,
+          operationalProjects: (program.operationalProjects || []).map(project => ({
+            id: project.id,
+          })),
+        })),
+      };
+    }),
+  });
+
   const handleSaveStrategicPlan = async () => {
     setSaving(true);
     try {
       const currentPayload = buildPayload();
 
       if (!originalDataRef.current) {
-        // No hay datos originales → crear nuevo plan
         await createStrategicPlan(year, currentPayload);
       } else {
-        // Calcular diferencias
         const diffPayload = diffObjects(originalDataRef.current, currentPayload);
 
         if (!diffPayload || Object.keys(diffPayload).length === 0) {
-          alert("No hay cambios para guardar");
+          addToast({ type: 'error', message: 'No hay cambios para guardar' });
           return;
         }
 
         await updateStrategicPlan(year, diffPayload);
       }
 
-      alert("Plan estratégico guardado correctamente");
+      addToast({ type: 'success', message: 'Plan estratégico guardado correctamente' });
       originalDataRef.current = currentPayload;
       setIsDirty(false);
     } catch (error) {
       console.error(error);
-      alert("Error al guardar el plan estratégico");
+      addToast({ type: 'error', message: 'Error al guardar el plan estratégico. Intente de nuevo más tarde.' });
     } finally {
       setSaving(false);
     }
@@ -145,46 +125,30 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
 
   const handleTargetClick = (target) => {
     setSelectedTarget({ ...target, programas: target.programas || [] });
-    setSelectedPrograma(null);
+    setSelectedProgram(null);
   };
 
-  const handleProgramaClick = (programa) => {
-    setSelectedPrograma(programa);
+  const handleProgramClick = (program) => {
+    setSelectedProgram(program);
   };
 
   // MISION mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-  // añadir
-  const handleAddMision = () => {
-    setIsModalMisionOpen(true);
-  };
-  // guardar
-  const handleSaveMision = (text) => {
-    setSelectedMision(text);
-    setIsModalMisionOpen(false);
-  };
-  // Eliminar misión
+  const handleAddMision = () => { setIsModalMisionOpen(true); };
+  const handleSaveMision = (text) => { setSelectedMision(text); setIsModalMisionOpen(false); };
   const handleDeleteMision = () => setSelectedMision('');
-  // Cerrar
-  const handleCloseMisionModal = () => {
-    setIsModalMisionOpen(false);
-  };
-  // mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
-
+  const handleCloseMisionModal = () => { setIsModalMisionOpen(false);};
   // OBJETIVOS oooooooooooooooooooooooooooo
-  const handleAddTarget = () => {
-    setIsTargetModalOpen(true);
-  };
+  const handleAddTarget = () => {setIsTargetModalOpen(true);};
   const handleSaveTarget = (newTarget) => {
     const updatedTargets = [...targets, {
       id: targets.length + 1,
-      objetivoTexto: newTarget.targetText,
-      indicadores: newTarget.indicators,
-      programas: []
+      objectiveTitle: newTarget.targetText,
+      indicators: newTarget.indicators,
+      programs: []
     }];
     setTargets(updatedTargets);
     setIsTargetModalOpen(false);
   };
-
   useEffect(() => {
     if (targets.length === 0) {
       setSelectedTarget(null);
@@ -197,19 +161,15 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
       }
     }
   }, [targets]);
-
   const handleDeleteTarget = (targetId) => {
-
     setSelectedTarget(targets.find(target => target.id === targetId));
     setIsDeleteTargetModalOpen(true);
   };
-
   const handleCloseTargetModal = () => {
     setIsTargetModalOpen(false);
   };
-
   const handleEditTarget = (updatedTarget) => {
-    console.log(updatedTarget);
+    
     const updatedTargets = targets.map(target =>
       target.id === updatedTarget.id ? updatedTarget : target
     );
@@ -221,8 +181,6 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
       setSelectedTarget({ ...newSelected });
     }
   };
-  // oooooooooooooooooooooooooooooooooooooo
-
   // Programas pppppppppppppppppppppppppppp
   const handleAddProgram = () => {
     setIsProgramModalOpen(true);
@@ -233,16 +191,16 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
   const handleSaveProgram = (programText) => {
     if (selectedTarget) {
       const newProgram = {
-        id: selectedTarget.programas.length + 1,
-        programaTexto: programText,
-        projects: []
+        id: selectedTarget.programs.length + 1,
+        programDescription: programText,
+        operationalProjects: []
       };
 
       const updatedTargets = targets.map(target =>
         target.id === selectedTarget.id
           ? {
             ...target,
-            programas: [...(target.programas || []), newProgram]
+            programs: [...(target.programs || []), newProgram]
           }
           : target
       );
@@ -259,63 +217,72 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
     const updatedTargets = targets.map(target => {
       if (target.id !== selectedTarget.id) return target;
 
-      const updatedPrograms = target.programas.map(program =>
+      const updatedPrograms = target.programs.map(program =>
         program.id === updatedProgram.id ? updatedProgram : program
       );
 
       return {
         ...target,
-        programas: updatedPrograms
+        programs: updatedPrograms
       };
     });
 
     setTargets(updatedTargets);
   };
   useEffect(() => {
-    if (selectedTarget && selectedPrograma) {
+    if (selectedTarget && selectedProgram) {
       const updatedTarget = targets.find(t => t.id === selectedTarget.id);
-      const updatedProgram = updatedTarget?.programas.find(p => p.id === selectedPrograma.id);
-      if (updatedProgram && JSON.stringify(updatedProgram) !== JSON.stringify(selectedPrograma)) {
-        setSelectedPrograma(updatedProgram);
+      const updatedProgram = updatedTarget?.programs.find(p => p.id === selectedProgram.id);
+      if (updatedProgram && JSON.stringify(updatedProgram) !== JSON.stringify(selectedProgram)) {
+        setSelectedProgram(updatedProgram);
       }
     }
   }, [targets]);
 
+  const handleDeleteOpenProgramModal = (programId) => {
+    if (!selectedTarget) return;
+
+    const programToDelete = selectedTarget.programs.find(p => p.id === programId);
+    if (programToDelete) {
+      setSelectedProgram(programToDelete);
+      setIsDeleteProgramModalOpen(true);
+    }
+  }
   const handleDeleteProgram = (programId) => {
     if (!selectedTarget) return;
 
     const updatedTargets = targets.map(target => {
       if (target.id !== selectedTarget.id) return target;
 
-      const updatedPrograms = target.programas.filter(program => program.id !== programId);
+      const updatedPrograms = target.programs.filter(program => program.id !== programId);
 
       return {
         ...target,
-        programas: updatedPrograms
+        programs: updatedPrograms
       };
     });
 
     setTargets(updatedTargets);
-    setSelectedPrograma(null);
+    setSelectedProgram(null);
+    setIsDeleteProgramModalOpen(false);
   };
-
-  // pppppppppppppppppppppppppppppppppppppp
   // PROYECTOS ----------------------------
   const handleAddProject = () => {
     setIsProjectModalOpen(true);
   };
+
   const handleCloseProjectModal = () => {
     setIsProjectModalOpen(false);
   };
 
   const handleEditProject = (updatedProject) => {
-    if (!selectedTarget || !selectedPrograma) return;
+    if (!selectedTarget || !selectedProgram) return;
 
     const updatedTargets = targets.map(target => {
       if (target.id !== selectedTarget.id) return target;
 
-      const updatedPrograms = target.programas.map(program => {
-        if (program.id !== selectedPrograma.id) return program;
+      const updatedPrograms = target.programs.map(program => {
+        if (program.id !== selectedProgram.id) return program;
 
         const updatedProjects = program.projects.map(project =>
           project.id === updatedProject.id ? { ...project, ...updatedProject } : project
@@ -329,96 +296,82 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
 
       return {
         ...target,
-        programas: updatedPrograms
+        programs: updatedPrograms
       };
     });
 
     setTargets(updatedTargets);
 
     const updatedSelectedTarget = updatedTargets.find(t => t.id === selectedTarget.id);
-    const updatedSelectedProgram = updatedSelectedTarget.programas.find(p => p.id === selectedPrograma.id);
+    const updatedSelectedProgram = updatedSelectedTarget.programs.find(p => p.id === selectedProgram.id);
 
     setSelectedTarget(updatedSelectedTarget);
-    setSelectedPrograma(updatedSelectedProgram);
+    setSelectedProgram(updatedSelectedProgram);
   };
 
-  const handleSaveProject = (project) => {
-    console.log("proyecto", project)
-    if (!selectedTarget || !selectedPrograma) return;
+  const handleAssignProjectToProgram = (project) => {
 
-    console.log("kikiiki")
+    if (!selectedTarget || !selectedProgram) return;
 
     const updatedTargets = targets.map(target => {
-      console.log(target);
       if (target.id !== selectedTarget.id) return target;
 
-      console.log(target)
-
-      const updatedPrograms = target.programas.map(program => {
-        if (program.id !== selectedPrograma.id) return program;
+      const updatedPrograms = target.programs.map(program => {
+        if (program.id !== selectedProgram.id) return program;
 
         const newProject = {
-          id: (program.projects?.length || 0) + 1,
-          ...project
+          id: project.id,
+          name: project.name,
+          description: project.description,
+          image_url: project.image,
         };
 
-        console.log(newProject)
 
         return {
           ...program,
-          projects: [...(program.projects || []), newProject]
+          operationalProjects: [...(program.operationalProjects || []), newProject]
         };
       });
 
-
       return {
         ...target,
-        programas: updatedPrograms
+        programs: updatedPrograms
       };
     });
 
     setTargets(updatedTargets);
 
     const updatedSelectedTarget = updatedTargets.find(t => t.id === selectedTarget.id);
-    const updatedSelectedProgram = updatedSelectedTarget.programas.find(p => p.id === selectedPrograma.id);
-
+    const updatedSelectedProgram = updatedSelectedTarget.programs.find(p => p.id === selectedProgram.id);
     setSelectedTarget(updatedSelectedTarget);
-
-    setSelectedPrograma(updatedSelectedProgram);
-
+    setSelectedProgram(updatedSelectedProgram);
     setIsProjectModalOpen(false);
   };
 
   const handleDeleteProject = (projectId) => {
-    if (!selectedTarget || !selectedPrograma) return;
+    if (!selectedTarget || !selectedProgram) return;
 
     const updatedTargets = targets.map(target => {
       if (target.id !== selectedTarget.id) return target;
 
-      const updatedPrograms = target.programas.map(program => {
-        if (program.id !== selectedPrograma.id) return program;
+      const updatedPrograms = target.programs.map(program => {
+        if (program.id !== selectedProgram.id) return program;
 
         const filteredProjects = (program.projects || []).filter(project => project.id !== projectId);
 
-        return {
-          ...program,
-          projects: filteredProjects
-        };
+        return { ...program, projects: filteredProjects };
       });
 
-      return {
-        ...target,
-        programas: updatedPrograms
-      };
+      return { ...target, programs: updatedPrograms};
     });
 
     setTargets(updatedTargets);
 
     const updatedSelectedTarget = updatedTargets.find(t => t.id === selectedTarget.id);
-    const updatedSelectedProgram = updatedSelectedTarget.programas.find(p => p.id === selectedPrograma.id);
+    const updatedSelectedProgram = updatedSelectedTarget.programs.find(p => p.id === selectedProgram.id);
 
     setSelectedTarget(updatedSelectedTarget);
-    setSelectedPrograma(updatedSelectedProgram);
+    setSelectedProgram(updatedSelectedProgram);
   };
 
   // --------------------------------------
@@ -440,36 +393,43 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
   const handleDiscardChanges = () => {
     confirm({
       title: "Descartar cambios",
-      description: `¿Está seguro que desea descartar todos los cambios realizados?. La acción es irreversible`,
+      description: `¿Está seguro que desea descartar todos los cambios realizados?. La acción es irreversible.`,
       confirmationText: "Sí",
       cancellationText: "No",
     })
       .then((result) => {
-    if (result.confirmed) {
-      if (originalDataRef.current) {
-        setSelectedMision(originalDataRef.current.misionTexto || '');
-        setTargets(originalDataRef.current.objetivos || []);
-        originalMisionRef.current = originalDataRef.current.misionTexto || '';
-        originalTargetsRef.current = originalDataRef.current.objetivos || [];
-      } else {
-        setSelectedMision('');
-        setTargets([]);
-        originalMisionRef.current = '';
-        originalTargetsRef.current = [];
-      }
-      setSelectedTarget(null);
-      setSelectedPrograma(null);
-      setIsDirty(false);
-    }
-  })
-  .catch(() => { });
+        if (result.confirmed) {
+          if (originalDataRef.current) {
+            setSelectedMision(originalDataRef.current.mission || '');
+            setTargets(originalDataRef.current.objectives || []);
+            originalMisionRef.current = originalDataRef.current.mission || '';
+            originalTargetsRef.current = originalDataRef.current.objectives || [];
+          } else {
+            setSelectedMision('');
+            setTargets([]);
+            originalMisionRef.current = '';
+            originalTargetsRef.current = [];
+          }
+          setSelectedTarget(null);
+          setSelectedProgram(null);
+          setIsDirty(false);
+          addToast({ type: 'success', message: 'Cambios descartados exitosamente'})
+        } 
+      })
+      .catch(() => { });
   };
 
-  useEffect(() => {
-    if (typeof onDirtyChange === "function") {
-      onDirtyChange(isDirty);
-    }
-  }, [isDirty]);
+  const getAllAssignedProjectIds = (targets) => {
+    const ids = new Set();
+    targets.forEach(target => {
+      target.programs?.forEach(program => {
+        program.operationalProjects?.forEach(project => {
+          ids.add(project.id);
+        });
+      });
+    });
+    return Array.from(ids);
+  };
 
 
   return (
@@ -540,7 +500,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
             </Box>
             <Divider sx={{ marginBottom: 5.6 }} />
             <Divider sx={{ marginBottom: 1 }} />
-            {/* Mostrar MisiónItem si hay misión seleccionada */}
+  
             {selectedMision ? (
               <MisionItem text={selectedMision} onEdit={handleSaveMision} onDelete={handleDeleteMision} />
             ) : (
@@ -657,18 +617,19 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
                 WebkitLineClamp: 2,
               }}
             >
-              {selectedTarget ? `Objetivo seleccionado: ${selectedTarget.objetivoTexto}` : 'Selecciona un objetivo'}
+              {selectedTarget ? `Objetivo seleccionado: ${selectedTarget.objectiveTitle}` : 'Selecciona un objetivo'}
             </Typography>
             <Divider sx={{ marginBottom: 1 }} />
-            {selectedTarget && selectedTarget.programas?.length > 0 ? (
+            {selectedTarget && selectedTarget.programs?.length > 0 ? (
               <Box>
-                {selectedTarget.programas.map((programa) => (
+                {selectedTarget.programs.map((program, index) => (
                   <ProgramItem
-                    program={programa}
-                    key={programa.id}
-                    onClick={() => handleProgramaClick(programa)}
+                    program={program}
+                    key={program.id}
+                    index={index + 1}
+                    onClick={() => handleProgramClick(program)}
                     onEdit={handleEditProgram}
-                    onDelete={() => handleDeleteProgram(programa.id)}
+                    onDelete={() => handleDeleteOpenProgramModal(program.id)}
                   />
                 ))}
               </Box>
@@ -683,6 +644,13 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
             onSave={handleSaveProgram}
           />
 
+          <DeleteProgramModal
+            open={isDeleteProgramModalOpen}
+            onClose={() => setIsDeleteProgramModalOpen(false)}
+            program={selectedProgram}
+            onDelete={handleDeleteProgram}
+          />
+
           {/* Columna Proyectos */}
           <Paper
             sx={{
@@ -695,7 +663,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
               <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
                 Proyectos
               </Typography>
-              {selectedTarget && selectedTarget.programas?.length > 0 && selectedPrograma ? (
+              {selectedTarget && selectedTarget.programs?.length > 0 && selectedProgram ? (
                 <IconButton onClick={handleAddProject}>
                   <AddIcon fontSize="small" />
                 </IconButton>
@@ -717,13 +685,12 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
                 WebkitLineClamp: 2,
               }}
             >
-              {selectedPrograma ? `Programa seleccionado: ${selectedPrograma.programaTexto}` : 'Selecciona un programa'}
+              {selectedProgram ? `Programa seleccionado: ${selectedProgram.programDescription}` : 'Selecciona un programa'}
             </Typography>
             <Divider sx={{ marginBottom: 1 }} />
-            {selectedPrograma && selectedPrograma.projects?.length > 0 ? (
+            {selectedProgram && selectedProgram.operationalProjects?.length > 0 ? (
               <Box>
-                {selectedPrograma.projects.map((project) => (
-
+                {selectedProgram.operationalProjects.map((project) => (
                   <ProjectItem
                     project={project}
                     key={project.id}
@@ -740,7 +707,8 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
           <CreateProjectModal
             open={isProjectModalOpen}
             onClose={handleCloseProjectModal}
-            onSave={handleSaveProject}
+            onSave={handleAssignProjectToProgram}
+            assignedProyectIds={getAllAssignedProjectIds(targets)}
           />
         </Box>
       </>

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Box, Typography, IconButton } from '@mui/material';
+import { Box, Typography, IconButton, Tooltip } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditProgramModal from "./EditProgramModal.jsx"
 
-const ProgramItem = ({ program, onClick, onDelete, onView, onEdit }) => {
+const ProgramItem = ({ program, index, onClick, onDelete, onView, onEdit }) => {
   if (!program) return null; 
   const [showViewProgram, setShowViewProgram] = useState(false);
 
@@ -40,7 +40,7 @@ const ProgramItem = ({ program, onClick, onDelete, onView, onEdit }) => {
     >
       {/* Texto del programa */}
       <Box sx={{ marginBottom: 1 }}>
-        <Typography sx={{ fontWeight: 600 }}>Programa {program.id}:</Typography>
+        <Typography sx={{ fontWeight: 600 }}>Programa {index}:</Typography>
         <Box
           sx={{
             padding: '4px',
@@ -54,30 +54,35 @@ const ProgramItem = ({ program, onClick, onDelete, onView, onEdit }) => {
             WebkitLineClamp: 2,
           }}
         >
-          {program.programaTexto}
+          {program.programDescription}
         </Box>
       </Box>
 
       {/* Botones */}
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-        <IconButton
-          size="small"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleViewProgram();
-          }}
-        >
-          <VisibilityIcon fontSize="small" />
-        </IconButton>
-        <IconButton
-          size="small"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-        >
-          <DeleteIcon fontSize="small" />
-        </IconButton>
+        <Tooltip title='Ver o editar programa'>
+          <IconButton
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleViewProgram();
+            }}
+          >
+            <VisibilityIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip title='Eliminar programa'>
+          <IconButton
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       </Box>
       
       <EditProgramModal

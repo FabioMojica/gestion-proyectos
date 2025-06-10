@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Box, Typography, IconButton, List, ListItem } from '@mui/material';
+import { Box, Typography, IconButton, List, ListItem, Tooltip } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import ViewEditTarget from './ViewEditTarget';
-
+ 
 const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
+
+    console.log("----11111>", target);
     const [showViewTarget, setShowViewTarget] = useState(false);
 
     const handleViewTarget = () => {
@@ -56,7 +58,7 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                         height: 'auto',
                     }}
                 >
-                    {target.objetivoTexto}
+                    {target.objectiveTitle}
                 </Box>
             </Box>
 
@@ -71,9 +73,9 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                     overflowY: 'auto',
                 }}
             >
-                {target.indicadores?.length > 0 ? (
+                {target.indicators?.length > 0 ? (
                     <List dense>
-                        {target.indicadores.map((indicator, index) => (
+                        {target.indicators.map((indicator, index) => (
                             <ListItem key={index} sx={{ padding: 0, display: 'flex', justifyContent: 'space-between' }}>
                                 <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
                                     <Box sx={{ width: '5%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', marginRight: 1 }}>
@@ -99,7 +101,7 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                                                 height: 'auto',
                                             }}
                                         >
-                                            {indicator.cantidad}
+                                            {indicator.amount}
                                         </Box>
                                     </Box>
                                     <Box sx={{ width: '60%' }}>
@@ -120,7 +122,7 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                                                 height: 'auto',
                                             }}
                                         >
-                                            {indicator.concepto}
+                                            {indicator.concept}
                                         </Box>
                                     </Box>
                                 </Box>
@@ -135,21 +137,23 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                 )}
             </Box>
 
-            {/* Botones */}
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: 1 }}>
-                <IconButton
-                    size="small"
-                    // onClick={handleViewTarget}
-                    onClick={(e) => { e.stopPropagation(); handleViewTarget(); }}
-                >
-                    <VisibilityIcon fontSize="small" />
-                </IconButton>
-                <IconButton
-                    size="small"
-                    onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                >
-                    <DeleteIcon fontSize="small" />
-                </IconButton>
+                <Tooltip title="Ver o editar objetivo">
+                    <IconButton
+                        size="small"
+                        onClick={(e) => { e.stopPropagation(); handleViewTarget(); }}
+                    >
+                        <VisibilityIcon fontSize="small" />
+                    </IconButton>
+                </Tooltip>
+                <Tooltip title="Eliminar objetivo">
+                    <IconButton
+                        size="small"
+                        onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                    >
+                        <DeleteIcon fontSize="small" />
+                    </IconButton>
+                </Tooltip>
             </Box>
 
             <ViewEditTarget

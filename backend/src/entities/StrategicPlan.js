@@ -11,6 +11,7 @@ export const StrategicPlan = new EntitySchema({
     },
     year: {
       type: Number,
+      unique: true,
       nullable: false,
     },
     mission: {

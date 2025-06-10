@@ -34,6 +34,7 @@ export const OperationalProject = new EntitySchema({
   },
   relations: {
     program: {
+      name: 'program',
       type: 'many-to-one',
       target: 'Program',
       joinColumn: { name: 'program_id' },

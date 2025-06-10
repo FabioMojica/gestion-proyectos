@@ -4,6 +4,7 @@ import {
   getAllStrategicPlans,
   getStrategicPlanByYear,
   updateStrategicPlan,
+  deleteStrategicPlanByYear,
   deleteStrategicPlan,
   createObjective,
   getObjectives,
@@ -29,6 +30,7 @@ strategicPlanRoutes.get('/', getAllStrategicPlans);
 strategicPlanRoutes.get('/:year', getStrategicPlanByYear);
 strategicPlanRoutes.post('/:year', createStrategicPlan);
 strategicPlanRoutes.patch('/:year', updateStrategicPlan);
+strategicPlanRoutes.delete('/:year', deleteStrategicPlanByYear);
  
 // strategicPlanRoutes.get('/', getAllStrategicPlans);
 // strategicPlanRoutes.get('/:year', getStrategicPlanByYear);

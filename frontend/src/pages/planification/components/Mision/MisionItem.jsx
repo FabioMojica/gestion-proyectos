@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Box, IconButton } from "@mui/material";
-import EditIcon from '@mui/icons-material/Edit';
+import { Box, IconButton, Tooltip } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditMisionItemModal from './EditMisionItemModal.jsx';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
 const MisionItem = ({ text, onEdit, onDelete }) => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -51,12 +51,23 @@ const MisionItem = ({ text, onEdit, onDelete }) => {
                 </Box>
 
                 <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-                    <IconButton size="small" onClick={handleOpenEditModal}>
-                        <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton size="small" onClick={onDelete}>
-                        <DeleteIcon fontSize="small" />
-                    </IconButton>
+                    <Tooltip title="Ver o editar misión">
+                        <IconButton
+                            size="small"
+                            onClick={(e) => { handleOpenEditModal(); }}
+                        >
+                            <VisibilityIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Eliminar solo la misión">
+                        <IconButton
+                            size="small"
+                            onClick={(e) => { onDelete(); }}
+                        >
+                            <DeleteIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                    
                 </Box>
             </Box>
 

@@ -1,98 +1,40 @@
-// import React, { useState, useEffect } from 'react';
-// import { Dialog, DialogTitle, DialogContent, DialogActions, TextField, Button } from '@mui/material';
-
-// const CreateProjectModal = ({ open, onClose, onSave }) => {
-//   const [projectName, setProjectName] = useState('');
-//   const [projectDescription, setProjectDescription] = useState('');
-//   const [isValid, setIsValid] = useState(false);
-
-//   useEffect(() => {
-//     const trimmedName = projectName.trim();
-//     const trimmedDescription = projectDescription.trim();
-//     setIsValid(trimmedName.length > 0 && trimmedDescription.length > 0);
-//   }, [projectName, projectDescription]);
-
-//   const handleSave = () => {
-//     if (isValid) {
-//       const project = {
-//         projectName : projectName.trim(),
-//         projectDescription : projectDescription.trim()
-//       }
-//       onSave(project);
-//       setProjectName('');
-//       setProjectDescription('');
-//       onClose();
-//     }
-//   };
-
-//   const handleClose = () => {
-//     setProjectName('');
-//     setProjectDescription('');
-//     onClose();
-//   };
-
-//   return (
-//     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-//       <DialogTitle>Crear Nuevo Proyecto</DialogTitle>
-//       <DialogContent>
-//         <TextField
-//           fullWidth
-//           autoFocus
-//           label="Nombre del Proyecto"
-//           value={projectName}
-//           onChange={(e) => setProjectName(e.target.value)}
-//           variant="outlined"
-//           margin="normal"
-//         />
-//       </DialogContent>
-//       <DialogContent>
-//         <TextField
-//           fullWidth
-//           label="Descripción del Proyecto"
-//           value={projectDescription}
-//           onChange={(e) => setProjectDescription(e.target.value)}
-//           variant="outlined"
-//           margin="normal"
-//         />
-//       </DialogContent>
-//       <DialogActions>
-//         <Button onClick={handleClose} color="secondary">Cancelar</Button>
-//         <Button onClick={handleSave} disabled={!isValid} variant="contained">
-//           Guardar Proyecto
-//         </Button>
-//       </DialogActions>
-//     </Dialog>
-//   );
-// };
-
-// export default CreateProjectModal;
-
 import { useState, useEffect } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
-  Button, MenuItem, Select, InputLabel, FormControl, Box, Typography
+  Button, MenuItem, Select, InputLabel, FormControl, Box, Typography, Tooltip, CircularProgress, Link
 } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { fetchAllOperationalProjects } from "../../../../api/operationalProjects.js";
 import RenderAvatar from '../../../../generalcomponents/RenderAvatar.jsx';
 
-const CreateProjectModal = ({ open, onClose, onSave }) => {
+const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = []}) => {
   const [projects, setProjects] = useState([]);
-  const [selectedProjectId, setSelectedProjectId] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [errorLoading, setErrorLoading] = useState(false);
 
   useEffect(() => {
     if (open) {
       loadProjects();
+    } else {
+      // limpiar estado cuando se cierra el modal
+      setProjects([]);
+      setSelectedProjectId(null);
+      setErrorLoading(false);
+      setLoading(false);
     }
   }, [open]);
 
   const loadProjects = async () => {
     try {
       setLoading(true);
+      setErrorLoading(false);
       const data = await fetchAllOperationalProjects();
+      console.log("data de un ", data)
       setProjects(data);
     } catch (error) {
       console.error('Error al cargar proyectos operativos:', error);
+      setErrorLoading(true);
     } finally {
       setLoading(false);
     }
@@ -107,41 +49,101 @@ const CreateProjectModal = ({ open, onClose, onSave }) => {
   };
 
   const handleClose = () => {
-    setSelectedProjectId('');
+    setSelectedProjectId(null);
     onClose();
   };
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>Seleccionar Proyecto Operativo</DialogTitle>
+      <DialogTitle>Vincular Proyecto Operativo</DialogTitle>
       <DialogContent>
-        <FormControl fullWidth margin="normal">
-          <InputLabel id="select-project-label">Proyecto Operativo</InputLabel>
-          <Select
-            label="Proyecto Operativo"
-            labelId="select-project-label"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-            disabled={loading}
-          >
-            {projects.map(project => (
-              <MenuItem key={project.id} value={project.id}>
-                <Box display="flex" alignItems="center" gap={1}>
-                  <RenderAvatar
-                    image={project.image}
-                    fallbackText={project.name}
-                    size={30}
-                  />
-                  <Typography variant="body1">{project.name}</Typography>
-                </Box>
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        {loading && (
+          <Box display="flex" justifyContent="center" my={3}>
+            <CircularProgress />
+          </Box>
+        )}
+
+        {errorLoading && (
+          <Typography color="error" align="center" mt={2} mb={3}>
+            Ocurrió un problema al listar los proyectos, inténtelo de nuevo más tarde.
+          </Typography>
+        )}
+
+        {!loading && !errorLoading && projects.length === 0 && (
+          <Box textAlign="center" my={3}>
+            <Typography>No se encontraron proyectos registrados.</Typography>
+            <Typography>
+              Por favor, registre uno{' '}
+              <Link href="/proyectos/nuevoProyecto" underline="hover" color="primary">
+                aquí
+              </Link>.
+            </Typography>
+          </Box>
+        )}
+
+        {!loading && !errorLoading && projects.length > 0 && (
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="select-project-label">Proyecto Operativo</InputLabel>
+            <Select
+              label="Proyecto Operativo"
+              labelId="select-project-label"
+              value={selectedProjectId || ''}
+              onChange={(e) => setSelectedProjectId(Number(e.target.value))}
+              disabled={loading}
+            >
+              {projects.map(project => {
+                const alreadyAssigned = !!project.program || assignedProyectIds.includes(project.id);
+                const tooltipText = project.program
+                  // ? `Este proyecto ya pertenece al programa: ${project.program.name}`
+                  ? `Este proyecto ya pertenece al programa: ${project.program.name}, planificación estratégica ${project.program.objective?.strategicPlan?.year ?? 'desconocida'}`
+                  : assignedProyectIds.includes(project.id)
+                    ? `Este proyecto ya ha sido asignado previamente`
+                    : '';
+
+                const menuItemContent = (
+                  <Box display="flex" alignItems="center" width="100%" opacity={alreadyAssigned ? 0.5 : 1}>
+                    <Box display="flex" alignItems="center" gap={1}>
+                      <RenderAvatar
+                        image={project.image}
+                        fallbackText={project.name}
+                        size={30}
+                      />
+                      <Typography variant="body1">{project.name}</Typography>
+                    </Box>
+                    {alreadyAssigned && (
+                      <Box ml="auto">
+                        <InfoOutlinedIcon color="warning" fontSize="small" />
+                      </Box>
+                    )}
+                  </Box>
+                );
+
+                return alreadyAssigned ? (
+                  <Tooltip
+                    key={project.id}
+                    title={tooltipText}
+                    placement="right"
+                    arrow
+                  >
+                    <span>
+                      <MenuItem value={project.id} disabled>
+                        {menuItemContent}
+                      </MenuItem>
+                    </span>
+                  </Tooltip>
+                ) : (
+                  <MenuItem key={project.id} value={project.id}>
+                    {menuItemContent}
+                  </MenuItem>
+                );
+              })}
+            </Select>
+          </FormControl>
+        )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} color="secondary">Cancelar</Button>
-        <Button onClick={handleSave} disabled={!selectedProjectId} variant="contained">
+        <Button onClick={handleClose} color="secondary" disabled={loading}>Cancelar</Button>
+        <Button onClick={handleSave} disabled={!selectedProjectId || loading} variant="contained">
           Seleccionar Proyecto
         </Button>
       </DialogActions>

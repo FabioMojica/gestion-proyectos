@@ -8,13 +8,13 @@ const EditProgramModal = ({ open, onClose, program, onSave }) => {
 
   useEffect(() => {
     if (program) {
-      const initial = program.programaTexto || '';
+      const initial = program.programDescription || '';
       setText(initial);
       originalText.current = initial;
     }
   }, [program]);
 
-  useEffect(() => {
+  useEffect(() => { 
     const trimmed = text.trim();
     setIsValid(trimmed.length > 0);
   }, [text]);
@@ -22,7 +22,7 @@ const EditProgramModal = ({ open, onClose, program, onSave }) => {
   const handleSave = () => {
     const cleanedText = text.trimStart().replace(/\s+$/, ''); 
     if (cleanedText.length > 0) {
-      onSave({ ...program, programaTexto: cleanedText });
+      onSave({ ...program, programDescription: cleanedText });
       onClose();
     }
   };
