@@ -363,7 +363,7 @@ const ProjectDetailsPage = () => {
         >
           <IconCircle
             icon={EmojiObjectsIcon}
-            tooltip={`Misión: ${project?.program?.objective?.strategicPlan?.mission || 'No definida'}`}
+            tooltip={`Plan estratégico ${project?.program?.objective?.strategicPlan?.year}, Misión: ${project?.program?.objective?.strategicPlan?.mission || 'No definida'}`}
             color="#4caf50"
           />
           <Box sx={{ width: 40, height: 2, bgcolor: 'grey.400' }} />
