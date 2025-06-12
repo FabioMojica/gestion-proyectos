@@ -10,7 +10,7 @@ export const fetchAllUsers = async () => {
   }
 };
 
-export const fetchCoordinators = async () => {
+export const fetchUsers= async () => {
   try {
     const response = await axiosInstance.get('/auth-users/coordinators');
     return response.data;

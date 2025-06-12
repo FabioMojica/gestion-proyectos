@@ -25,8 +25,8 @@ const NavBar = ({ closeNav }) => {
         <ListItemButton onClick={closeNav} component={Link} to="/proyectos">
           <ListItemText primary="Proyectos" />
         </ListItemButton>
-        <ListItemButton onClick={closeNav} component={Link} to="/coordinadores">
-          <ListItemText primary="Coordinadores de Proyectos" />
+        <ListItemButton onClick={closeNav} component={Link} to="/usuarios">
+          <ListItemText primary="Usuarios" />
         </ListItemButton>
       </List>
     </Box>

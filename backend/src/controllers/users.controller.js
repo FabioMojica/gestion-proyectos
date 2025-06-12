@@ -7,9 +7,11 @@ import path from 'path';
 
 export const createUser = async (req, res) => {
   try {
-    const { name, email, password, role, state } = req.body;
+    const { firstName, lastName, email, password, role, state } = req.body;
 
-    if (!name || !email || !password || !role) {
+    console.log(req.body)
+
+    if (!firstName || !lastName || !email || !password || !role) {
       return res.status(400).json({ message: 'Faltan datos requeridos' });
     }
 
@@ -31,7 +33,8 @@ export const createUser = async (req, res) => {
     const validatedState = allowedStates.includes(state) ? state : 'deshabilitado';
 
     const newUser = userRepository.create({
-      name,
+      firstName,
+      lastName,
       email,
       password: hashedPassword,
       role,

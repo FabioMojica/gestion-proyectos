@@ -4,12 +4,14 @@ import { useAuth } from '../../../contexts/AuthProvider';
 import { loginUserApi } from '../../../api/auth';
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
 import { TextField, Button, Card, CardContent, Typography, IconButton, InputAdornment } from '@mui/material';
+import { useToast } from '../../../contexts/ToastContext';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const addToast = useToast();
 
   const navigate = useNavigate();
   const { loginUser } = useAuth();
@@ -28,15 +30,20 @@ const LoginPage = () => {
 
       if (data?.token) {
         const { token, user } = data;
-        const firstName = user.name.split(' ')[0];
-        loginUser(token, { ...user, nombre: firstName });
+        const { firstName, lastName, ...restUserData } = user;
+       
+        loginUser(token, { firstName, lastName, ...restUserData });
         setErrorMessage('');
         navigate('/dashboard');
       } else {
         setErrorMessage('Ocurrió un error al iniciar sesión. Intenta de nuevo.');
       }
     } catch (error) {
-      setErrorMessage(error.message || 'Hubo un error en el servidor. Intenta de nuevo.');
+      if(error.message === 'Credenciales incorrectas'){
+        setErrorMessage("Credenciales incorrectas");
+      } else {
+        setErrorMessage('Hubo un error en el servidor. Intenta de nuevo más tarde.');
+      }
     }
   };
 

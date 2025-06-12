@@ -9,7 +9,12 @@ export const User = new EntitySchema({
       primary: true,
       generated: 'increment',
     },
-    name: {
+    firstName: {
+      type: String,
+      length: 100,
+      nullable: false,
+    },
+    lastName: {
       type: String,
       length: 100,
       nullable: false,

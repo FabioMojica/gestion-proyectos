@@ -35,7 +35,8 @@ export const login = async (req, res) => {
       message: 'Login exitoso',
       user: {
         id: user.id,
-        name: user.name,
+        firstName: user.firstName,
+        lastName: user.lastName,
         email: user.email,
         role: user.role,
         image_url: user.image_url,

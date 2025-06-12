@@ -10,10 +10,12 @@ import { Box, CircularProgress } from '@mui/material';
 import Header from './generalcomponents/header/Header';
 import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
 import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
-import ProjectCoordinatorsPage from './pages/coordinators/ProjectCoordinatorsPage';
-import CreateNewProjectCoordinatorPage from './pages/coordinators/CreateNewProjectCoordinatorPage';
+import UsersPage from './pages/users/UsersPage';
+import CreateNewUserPage from './pages/users/CreateNewUserPage';
 import UserDetailsPage from './pages/users/UserDetailsPage';
+
 import { ToastProvider } from './contexts/ToastContext';
+
 
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -56,8 +58,8 @@ function AppContent() {
         <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} />} />
         <Route path="/proyectos/:id" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
         <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
-        <Route path="/coordinadores" element={<PrivateRoute element={<ProjectCoordinatorsPage />} />} />
-        <Route path="/coordinadores/nuevoCoordinador" element={<PrivateRoute element={<CreateNewProjectCoordinatorPage />} />} />
+        <Route path="/usuarios" element={<PrivateRoute element={<UsersPage />} />} />
+        <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} />} />
         <Route path="/usuario/:email" element={<UserDetailsPage />} />
       </Routes>
     </>

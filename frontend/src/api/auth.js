@@ -21,13 +21,13 @@ export const loginUserApi = async (userData) => {
   }
 };
 
-export const createCoordinatorApi = async (userData) => {
+export const createUserApi = async (userData) => {
   try {
     const { data } = await axiosInstance.post('/auth-users', userData)
     return data;
   } catch (error) {
     const { response } = error;
-    console.error('Error al crear coordinador:', response?.data || error.message);
-    throw new Error(response?.data?.message || 'No se pudo crear el coordinador');
+    console.error('Error al crear usuario:', response?.data || error.message);
+    throw new Error(response?.data?.message || 'No se pudo crear el usuario');
   }
 };

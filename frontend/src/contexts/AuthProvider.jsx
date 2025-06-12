@@ -33,6 +33,7 @@ export const AuthProvider = ({ children }) => {
   const logoutUser = () => {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
+    localStorage.removeItem('operationalPlanningViewMode');
     setIsAuthenticated(false);
     setUser(null);
   };

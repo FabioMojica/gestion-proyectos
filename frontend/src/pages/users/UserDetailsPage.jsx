@@ -17,7 +17,7 @@ import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import { fetchUserByEmail, updateUser } from '../../api/users';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { useToast } from '../../contexts/ToastContext';
-import { validateEmail } from '../../utils/vallidateEmail.js';
+import { validateEmail } from '../../utils/createUserUtils.js';
 import { stateColors } from '../../utils/stateColors.js';
 import { mapRole } from '../../utils/mapRole.js';
 import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
@@ -80,20 +80,11 @@ const UserDetailsPage = () => {
     );
   }
 
-  // Condiciones para permisos de edición:
-  // ¿Es el usuario autenticado viendo SU perfil?
   const isOwnProfile = authUser?.email === user.email;
 
-  console.log("emailllllll", authUser.email, user.email)
-
-  // Rol autenticado
   const authRole = authUser?.role;
 
   console.log(authRole);
-
-  // Coordinador solo puede editar imagen si es su perfil
-  // Coordinador fuera de su perfil no puede editar nada (no muestra botón editar)
-  // Admin puede editar todo y botón editar visible
 
   const canEditFields =
     authRole === 'admin';
@@ -101,7 +92,6 @@ const UserDetailsPage = () => {
   const canEditImage =
     (authRole === 'admin') || (authRole === 'coordinator' && isOwnProfile);
 
-  // Para coordinador fuera de su perfil: no mostrar botón editar
   const showEditButton = authRole === 'admin' || (authRole === 'coordinator' && isOwnProfile);
 
   const handleChange = (e) => {
@@ -122,7 +112,8 @@ const UserDetailsPage = () => {
   };
 
   const handleImageChange = (e) => {
-    if (!canEditImage) return; // Protegemos para no cambiar imagen si no puede
+    console.log("cambiando imagen")
+    if (!canEditImage) return;
 
     const file = e.target.files[0];
     if (file) {
@@ -240,7 +231,7 @@ const UserDetailsPage = () => {
 
   return (
     <>
-      <Box sx={{ p: 4, maxWidth: 600, mx: 'auto' }}>
+      <Box sx={{ p: 2, maxWidth: 600, mx: 'auto' }}>
         <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
           <RenderAvatar
             image={editData.image_url}
@@ -275,7 +266,10 @@ const UserDetailsPage = () => {
               )}
 
               <IconButton
-                onClick={() => fileInputRef.current.click()}
+                onClick={() => {
+                  fileInputRef.current.value = null;
+                  fileInputRef.current.click();
+                }}
                 sx={{
                   position: 'absolute',
                   bottom: 0,
@@ -306,18 +300,32 @@ const UserDetailsPage = () => {
         </Box>
 
         <Box sx={{ textAlign: 'center', mb: 1 }}>
-          <Typography variant="body1">
-            <strong>Rol: </strong> {mapRole(user.role)}
-          </Typography>
-          <Typography variant="body2" color="textSecondary">
-            <strong>Creado el: </strong> {formatDateTime(user.created_at)}
-          </Typography>
-          <Typography variant="body2" color="textSecondary">
-            <strong>Última actualización: </strong> {formatDateTime(user.updated_at)}
-          </Typography>
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="body2" color="textSecondary">
+              <strong>Creado el: </strong> {formatDateTime(user.created_at)}
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              <strong>Última actualización: </strong> {formatDateTime(user.updated_at)}
+            </Typography>
+          </Box>
+
+          {authRole === 'coordinator' && (
+            <Typography variant="body2" color="textSecondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+              <strong>Rol:</strong> {mapRole(authRole)}
+              <Box
+                sx={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: '50%',
+                  bgcolor: stateColors[user.state] || 'grey',
+                  border: '1px solid #ccc',
+                }}
+              />
+            </Typography>
+          )}
         </Box>
 
-        <Box sx={{ textAlign: 'center', mb: 3 }}>
+        <Box sx={{ textAlign: 'center', mb: 1 }}>
           {user.projects && user.projects.length > 0 ? (
             <>
               <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
@@ -357,6 +365,14 @@ const UserDetailsPage = () => {
           margin="normal"
           InputProps={{
             readOnly: !canEditFields || !isEditing,
+            sx: (authRole === 'coordinator') ? {
+              '&:hover .MuiInputBase-input': {
+                color: 'inherit',
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                borderColor: 'rgba(0, 0, 0, 0.23)',
+              },
+            } : {}
           }}
           inputProps={{ maxLength: 30 }}
         />
@@ -370,102 +386,127 @@ const UserDetailsPage = () => {
           margin="normal"
           InputProps={{
             readOnly: !canEditFields || !isEditing,
+            sx: (authRole === 'coordinator') ? {
+              '&:hover .MuiInputBase-input': {
+                color: 'inherit', 
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                borderColor: 'rgba(0, 0, 0, 0.23)', 
+              },
+            } : {}
           }}
           inputProps={{ maxLength: 30 }}
           error={!!emailError}
           helperText={emailError}
         />
 
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <TextField
-            label="Estado"
-            name="state"
-            select
-            value={editData.state}
-            onChange={handleChange}
-            fullWidth
-            margin="normal"
-            disabled={!canEditFields || !isEditing}
-            sx={{
-              '& .MuiSelect-select': {
-                color: stateColors[editData.state] || 'inherit',
-              },
-            }}
-          >
-            {Object.entries(stateColors).map(([key, color]) => (
-              <MenuItem key={key} value={key} sx={{ color }}>
-                {key.charAt(0).toUpperCase() + key.slice(1)}
-              </MenuItem>
-            ))}
-          </TextField>
+        {authRole === 'admin' && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <TextField
+              label="Rol"
+              name="role"
+              select
+              value={editData.role}
+              onChange={handleChange}
+              fullWidth
+              margin="normal"
+              disabled={!canEditFields || !isEditing}
+            >
+              <MenuItem value="coordinator">Coordinador de Proyecto</MenuItem>
+              <MenuItem value="admin">Administrador</MenuItem>
+            </TextField>
 
-          <Box
-            sx={{
-              width: 16,
-              height: 16,
-              borderRadius: '50%',
-              flexShrink: 0,
-              bgcolor: stateColors[editData.state] || 'transparent',
-              ml: 2,
-              mt: '16px',
-              border: '1px solid #ccc',
-            }}
-          />
+            <TextField
+              label="Estado"
+              name="state"
+              select
+              value={editData.state}
+              onChange={handleChange}
+              fullWidth
+              margin="normal"
+              disabled={!canEditFields || !isEditing}
+              sx={{
+                '& .MuiSelect-select': {
+                  color: stateColors[editData.state] || 'inherit',
+                },
+              }}
+            >
+              {Object.entries(stateColors).map(([key, color]) => (
+                <MenuItem key={key} value={key} sx={{ color }}>
+                  {key.charAt(0).toUpperCase() + key.slice(1)}
+                </MenuItem>
+              ))}
+            </TextField>
 
-          <Tooltip
-            title={
-              <Box sx={{ p: 1, fontSize: '0.9rem' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                  <Box
-                    sx={{
-                      width: 12,
-                      height: 12,
-                      flexShrink: 0,
-                      bgcolor: stateColors.habilitado,
-                      borderRadius: '50%',
-                      mr: 1,
-                    }}
-                  />
-                  Habilitado: Acceso a lectura y edición de proyectos asignados
+            <Box
+              sx={{
+                width: 16,
+                height: 16,
+                borderRadius: '50%',
+                flexShrink: 0,
+                bgcolor: stateColors[editData.state] || 'transparent',
+                ml: 2,
+                mt: '16px',
+                border: '1px solid #ccc',
+              }}
+            />
+
+            <Tooltip
+              title={
+                <Box sx={{ p: 1, fontSize: '0.9rem' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
+                    <Box
+                      sx={{
+                        width: 12,
+                        height: 12,
+                        flexShrink: 0,
+                        bgcolor: stateColors.habilitado,
+                        borderRadius: '50%',
+                        mr: 1,
+                      }}
+                    />
+                    Habilitado: Acceso a lectura y edición de proyectos asignados
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
+                    <Box
+                      sx={{
+                        width: 12,
+                        height: 12,
+                        flexShrink: 0,
+                        bgcolor: stateColors.deshabilitado,
+                        borderRadius: '50%',
+                        mr: 1,
+                      }}
+                    />
+                    Deshabilitado: Solo acceso a proyectos en modo lectura
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Box
+                      sx={{
+                        width: 12,
+                        height: 12,
+                        flexShrink: 0,
+                        bgcolor: stateColors.eliminado,
+                        borderRadius: '50%',
+                        mr: 1,
+                      }}
+                    />
+                    Eliminado: Solo el rol coordinador no tendrá acceso al sistema (continúa en la base de datos)
+                  </Box>
                 </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                  <Box
-                    sx={{
-                      width: 12,
-                      height: 12,
-                      flexShrink: 0,
-                      bgcolor: stateColors.deshabilitado,
-                      borderRadius: '50%',
-                      mr: 1,
-                    }}
-                  />
-                  Deshabilitado: Solo acceso a proyectos en modo lectura
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <Box
-                    sx={{
-                      width: 12,
-                      height: 12,
-                      flexShrink: 0,
-                      bgcolor: stateColors.eliminado,
-                      borderRadius: '50%',
-                      mr: 1,
-                    }}
-                  />
-                  Eliminado: Sin acceso al sistema (continúa en la base de datos)
-                </Box>
-              </Box>
-            }
-            placement="right"
-          >
-            <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />
-          </Tooltip>
-        </Box>
+              }
+              placement="right"
+            >
+              <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />
+            </Tooltip>
+          </Box>
+        )}
 
         <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center', gap: 2 }}>
           {!isEditing && showEditButton && (
             <Button variant="contained" onClick={() => setIsEditing(true)}>
-              Editar
+              {authRole === 'coordinator' ? 'Editar imagen' : 'Editar'
+              }
             </Button>
           )}
 

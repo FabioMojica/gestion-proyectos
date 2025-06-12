@@ -8,12 +8,13 @@ async function createUser() {
 
   const userRepository = AppDataSource.getRepository(User);
 
-  const name = 'fabio';
+  const firstName = 'Fabio André';
+  const lastName = 'Mojica Armaza';
   const email = 'fabioadmin@gmail.com';
   const password = 'fabio';
   const role = 'admin';
   const state = 'habilitado';
-  const image_url = 'https://i.pravatar.cc/150?img=12'; // Imagen de avatar pública
+  //const image_url = 'https://i.pravatar.cc/150?img=12'; // Imagen de avatar pública
 
   // Verificar si ya existe usuario con ese email
   const existingUser = await userRepository.findOneBy({ email });
@@ -27,12 +28,13 @@ async function createUser() {
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const newUser = userRepository.create({
-    name,
+    firstName,
+    lastName,
     email,
     password: hashedPassword,
     role,
     state,
-    image_url,
+    //image_url,
   });
 
   await userRepository.save(newUser);

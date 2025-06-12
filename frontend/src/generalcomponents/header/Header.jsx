@@ -18,15 +18,18 @@ import NavBar from "../navbar/NavBar";
 import { useNavigate } from "react-router-dom";
 import RenderAvatar from "../RenderAvatar";
 import { stateColors } from "../../utils/stateColors";
+import HeaderSkeleton from "./HeaderSkeleton";
 
 const Header = () => {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-  const { logoutUser, user } = useAuth();
-
-  console.log(user);
-
+  const { logoutUser, user, loading } = useAuth();
   const navigate = useNavigate();
+
+
+  if (loading || !user) {
+    return <HeaderSkeleton />
+  }
 
   const toggleNav = () => setIsNavOpen(!isNavOpen);
   const openUserMenu = (event) => setAnchorEl(event.currentTarget);
@@ -75,9 +78,11 @@ const Header = () => {
             >
               <RenderAvatar
                 image={user?.image_url}
-                fallbackText={user?.name || "Usuario"}
+                firstName={user.firstName}
+                lastName={user.lastName}
                 size={32}
-                alt={user?.name || "avatar"}
+                alt={(user && `${user.firstName} ${user.lastName}`) || "avatar"}
+                type="user"
               />
               {/* Punto de estado */}
               <Box
@@ -90,7 +95,7 @@ const Header = () => {
                   borderRadius: '50%',
                   backgroundColor: stateColors[user?.state] || '#bdbdbd',
                   border: '1px solid white',
-                  pointerEvents: 'none', // para que no interfiera con clicks
+                  pointerEvents: 'none',
                 }}
               />
 
@@ -104,7 +109,7 @@ const Header = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                {capitalizeFirstLetter(user?.name?.split(" ")[0]) || "Usuario"}
+                {capitalizeFirstLetter(user?.firstName?.split(" ")[0]) || "Usuario"}
               </Typography>
 
             </IconButton>
