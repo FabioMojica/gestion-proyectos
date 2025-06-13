@@ -31,6 +31,16 @@ export const fetchProjectById = async (id) => {
   }
 };
 
+export const deleteProjectById = async (id) => {
+  try {
+    const response = await axiosInstance.delete(`/operational-projects/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error al borrar el proyecto por ID:', error);
+    throw error;
+  }
+};
+
 export const fetchOperationalPlanOfProject = async (id) => {
   console.log(id)
   try {

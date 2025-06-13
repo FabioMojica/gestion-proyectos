@@ -14,6 +14,7 @@ import UsersPage from './pages/users/UsersPage';
 import CreateNewUserPage from './pages/users/CreateNewUserPage';
 import UserDetailsPage from './pages/users/UserDetailsPage';
 import { ToastProvider } from './contexts/ToastContext';
+import NotFoundPage from './pages/NotFoundPage';
 
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -59,7 +60,11 @@ function AppContent() {
         <Route path="/usuarios" element={<PrivateRoute element={<UsersPage />} />} />
         <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} />} />
         <Route path="/usuario/:email" element={<UserDetailsPage />} />
+      
+        {/* 👇 Ruta para manejar páginas no encontradas */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
+    
     </>
   );
 }

@@ -13,8 +13,9 @@ import {
   MenuItem,
   Select,
   Checkbox,
-  ListItemText
+  ListItemText,
 } from '@mui/material';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EmojiObjectsIcon from '@mui/icons-material/EmojiObjects';
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
 
@@ -27,7 +28,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import GroupIcon from '@mui/icons-material/Group';
 
-import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible } from '../../api/operationalProjects';
+import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible, deleteProjectById } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { confirm } from 'material-ui-confirm';
 import { fetchAllUsers } from '../../api/users';
@@ -37,6 +38,8 @@ import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 import IconCircle from './IconCircle.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
+
+import DeleteProjectDialog from './DeleteProjectDialog.jsx';
 
 const roleIcon = (role) => {
   if (role === 'admin') { return <AdminPanelSettingsIcon fontSize="small" color="primary" /> }
@@ -69,6 +72,8 @@ const ProjectDetailsPage = () => {
   const [filterRole, setFilterRole] = useState('todos');
 
   const open = Boolean(anchorEl);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -173,60 +178,120 @@ const ProjectDetailsPage = () => {
     }
   };
 
+  // const handleSave = async () => {
+  //   setSaving(true);
+  //   try {
+  //     await updateProject(id, editData, localImage);
+
+  //     // const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
+  //     const newResponsibleIds = getNewResponsibleIds(originalResponsibles || [], responsibles);
+
+
+  //     if (newResponsibleIds.length > 0) {
+  //       await assignProjectResponsibles({
+  //         projectId: id,
+  //         responsibles: newResponsibleIds,
+  //       });
+  //     }
+  //     const removedResponsibleIds = originalResponsibles
+  //       .map(r => r.id)
+  //       .filter(id => !responsibles.some(r => r.id === id));
+
+  //     for (const removedId of removedResponsibleIds) {
+  //       await removeResponsible(id, removedId);
+  //     }
+
+  //     const updatedProject = await fetchProjectById(id);
+
+  //     setProject(updatedProject);
+  //     setEditData({
+  //       name: updatedProject.name || '',
+  //       description: updatedProject.description || '',
+  //       image_url: updatedProject.image_url || '',
+  //     });
+  //     setResponsibles(updatedProject.projectResponsibles || []);
+  //     setOriginalResponsibles(updatedProject.projectResponsibles || []); // actualizar originales
+  //     setIsEditing(false);
+
+  //     addToast({
+  //       type: 'success', message: 'Proyecto actualizado correctamente.', action: (
+  //         <Button
+  //           onClick={() => navigate('/proyectos')}
+  //           sx={{
+  //             color: '#fff',
+  //             textDecoration: 'underline',
+  //             textTransform: 'none',
+  //           }}
+  //         >
+  //           Ir a proyectos
+  //         </Button>
+  //       ),
+  //     });
+  //   } catch (err) {
+  //     console.error(err);
+  //     addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
+  //   } finally {
+  //     setSaving(false);
+  //   }
+  // };
+
   const handleSave = async () => {
-    setSaving(true);
-    try {
-      await updateProject(id, editData, localImage);
+  setSaving(true);
+  try {
+    await updateProject(id, editData, localImage);
 
-      const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
+    // Detectar IDs nuevos y eliminados correctamente
+    const currentIds = responsibles.map(r => r.id);
+    const originalIds = originalResponsibles.map(r => r.id);
 
-      if (newResponsibleIds.length > 0) {
-        await assignProjectResponsibles({
-          projectId: id,
-          responsibles: newResponsibleIds,
-        });
-      }
-      const removedResponsibleIds = originalResponsibles
-        .map(r => r.id)
-        .filter(id => !responsibles.some(r => r.id === id));
+    const newResponsibleIds = currentIds.filter(id => !originalIds.includes(id));
+    const removedResponsibleIds = originalIds.filter(id => !currentIds.includes(id));
 
-      for (const removedId of removedResponsibleIds) {
-        await removeResponsible(id, removedId);
-      }
-
-      const updatedProject = await fetchProjectById(id);
-
-      setProject(updatedProject);
-      setEditData({
-        name: updatedProject.name || '',
-        description: updatedProject.description || '',
-        image_url: updatedProject.image_url || '',
+    // Agregar nuevos responsables
+    if (newResponsibleIds.length > 0) {
+      await assignProjectResponsibles({
+        projectId: id,
+        responsibles: newResponsibleIds,
       });
-      setResponsibles(updatedProject.projectResponsibles || []);
-      setOriginalResponsibles(updatedProject.projectResponsibles || []); // actualizar originales
-      setIsEditing(false);
-
-      addToast({
-        type: 'success', message: 'Proyecto actualizado correctamente.', action: (
-          <Button
-            onClick={() => navigate('/proyectos')}
-            sx={{
-              color: '#fff',
-              textDecoration: 'underline',
-              textTransform: 'none',
-            }}
-          >
-            Ir a proyectos
-          </Button>
-        ),
-      });
-    } catch (err) {
-      console.error(err);
-      addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
-    } finally {
-      setSaving(false);
     }
-  };
+
+    // Eliminar responsables quitados
+    for (const removedId of removedResponsibleIds) {
+      await removeResponsible(id, removedId);
+    }
+
+    const updatedProject = await fetchProjectById(id);
+
+    setProject(updatedProject);
+    setEditData({
+      name: updatedProject.name || '',
+      description: updatedProject.description || '',
+      image_url: updatedProject.image_url || '',
+    });
+    setResponsibles(updatedProject.projectResponsibles || []);
+    setOriginalResponsibles(updatedProject.projectResponsibles || []);
+    setIsEditing(false);
+
+    addToast({
+      type: 'success',
+      message: 'Proyecto actualizado correctamente.',
+      action: (
+        <Button
+          onClick={() => navigate('/proyectos')}
+          sx={{ color: '#fff', textDecoration: 'underline', textTransform: 'none' }}
+        >
+          Ir a proyectos
+        </Button>
+      ),
+    });
+  } catch (err) {
+    console.error(err);
+    addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
+  } finally {
+    setSaving(false);
+  }
+};
+
 
 
   const handleCancel = () => {
@@ -260,9 +325,20 @@ const ProjectDetailsPage = () => {
     setEditData((prev) => ({ ...prev, image_url: '' }));
   };
 
+  const handleDeleteProject = async () => {
+    try {
+      await deleteProjectById(id);
+      addToast({ type: 'success', message: 'Proyecto eliminado correctamente.' });
+      navigate('/proyectos'); 
+    } catch (err) {
+      addToast({ type: 'error', message: 'Error al eliminar proyecto.' });
+    }
+  }
+
   return (
     <>
       {!isEditing && (
+        <>
         <Box
           sx={{
             position: 'fixed',
@@ -284,6 +360,27 @@ const ProjectDetailsPage = () => {
             Ver plan operativo
           </Typography>
         </Box>
+
+        <Tooltip title={`Borrar el proyecto`}>
+            <IconButton
+              color="error"
+              sx={{
+                position: 'absolute',
+                top: 80,
+                left: 20,
+                zIndex: 500,
+                backgroundColor: '#fff',
+                boxShadow: 3,
+                '&:hover': {
+                  backgroundColor: '#fdd',
+                },
+              }}
+              onClick={() => setDeleteDialogOpen(true)}
+            >
+              <DeleteOutlineIcon fontSize="medium"/>
+            </IconButton>
+          </Tooltip>
+        </>
       )}
 
       <Box sx={{ p: 4, maxWidth: 700, mx: 'auto' }}>
@@ -371,7 +468,7 @@ const ProjectDetailsPage = () => {
         >
           <IconCircle
             icon={EmojiObjectsIcon}
-            tooltip={`Plan estratégico ${project?.program?.objective?.strategicPlan?.year}, Misión: ${project?.program?.objective?.strategicPlan?.mission || 'No definida'}`}
+            tooltip={`Plan estratégico ${project?.program?.objective?.strategicPlan?.year || "Sin año registrado"}, Misión: ${project?.program?.objective?.strategicPlan?.mission || 'No definida'}`}
             color="#4caf50"
           />
           <Box sx={{ width: 40, height: 2, bgcolor: 'grey.400' }} />
@@ -584,23 +681,23 @@ const ProjectDetailsPage = () => {
                 size="small"
                 value={filterRole}
                 onChange={(e) => setFilterRole(e.target.value)}
-                sx={{ flex: 1 }}
+                sx={{ flex: 1, fontSize: '0.875rem' }}
               >
-                <MenuItem value="todos">Todos Roles</MenuItem>
-                <MenuItem value="admin">Admin</MenuItem>
-                <MenuItem value="coordinator">Coordinador</MenuItem>
+                <MenuItem value="todos" sx={{ fontSize: '0.875rem' }}>Todos los roles</MenuItem>
+                <MenuItem value="admin" sx={{ fontSize: '0.875rem' }}>Admin</MenuItem>
+                <MenuItem value="coordinator" sx={{ fontSize: '0.875rem' }}>Coordinador</MenuItem>
               </Select>
 
               <Select
                 size="small"
                 value={filterState}
                 onChange={(e) => setFilterState(e.target.value)}
-                sx={{ flex: 1 }}
+                sx={{ flex: 1, fontSize: '0.875rem' }}
               >
-                <MenuItem value="todos">Todos</MenuItem>
-                <MenuItem value="habilitado">Habilitados</MenuItem>
-                <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
-                <MenuItem value="eliminado">Eliminados</MenuItem>
+                <MenuItem value="todos" sx={{ fontSize: '0.875rem' }}>Todos los estados</MenuItem>
+                <MenuItem value="habilitado" sx={{ fontSize: '0.875rem' }}>Habilitados</MenuItem>
+                <MenuItem value="deshabilitado" sx={{ fontSize: '0.875rem' }}>Deshabilitados</MenuItem>
+                <MenuItem value="eliminado" sx={{ fontSize: '0.875rem' }}>Eliminados</MenuItem>
               </Select>
             </Box>
 
@@ -695,6 +792,14 @@ const ProjectDetailsPage = () => {
           )}
         </Box>
       </Box>
+
+      <DeleteProjectDialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        project={project}
+        onDeleted={handleDeleteProject}
+      />
+
     </>
   );
 };

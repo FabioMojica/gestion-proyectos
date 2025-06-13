@@ -53,19 +53,120 @@ export const createUser = async (req, res) => {
   }
 };
 
+// export const getAllUsers = async (req, res) => {
+//   try {
+//     const userRepository = AppDataSource.getRepository(User);
+//     const users = await userRepository.find();
+
+//     const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+
+//     return res.json(usersWithoutPasswords);
+//   } catch (error) {
+//     console.error('Error al obtener todos los usuarios:', error);
+//     return res.status(500).json({ message: 'Error interno del servidor' });
+//   }
+// };
+
+// export const getAllUsers = async (req, res) => {
+//   try {
+//     const userRepository = AppDataSource.getRepository(User);
+
+//     const query = userRepository
+//       .createQueryBuilder('user')
+//       .leftJoin('user.projectResponsibles', 'pr') // <-- Join con la relación de responsables
+//       .select([
+//         'user.id',
+//         'user.name',
+//         'user.email',
+//         'user.role',
+//         'user.state',
+//         'user.image_url',
+//         'user.created_at',
+//         'user.updated_at',
+//       ])
+//       .addSelect('COUNT(pr.id)', 'project_count')
+//       .groupBy('user.id')
+//       .addGroupBy('user.name')
+//       .addGroupBy('user.email')
+//       .addGroupBy('user.role')
+//       .addGroupBy('user.state')
+//       .addGroupBy('user.image_url')
+//       .addGroupBy('user.created_at')
+//       .addGroupBy('user.updated_at');
+
+//     const users = await query.getRawMany();
+
+//     const result = users.map((u) => ({
+//       id: u.user_id,
+//       name: u.user_name,
+//       email: u.user_email,
+//       role: u.user_role,
+//       state: u.user_state,
+//       image_url: u.user_image_url,
+//       created_at: u.user_created_at,
+//       updated_at: u.user_updated_at,
+//       projectCount: parseInt(u.project_count, 10) || 0,
+//     }));
+
+//     return res.json(result);
+//   } catch (error) {
+//     console.error('Error al obtener todos los usuarios:', error);
+//     return res.status(500).json({ message: 'Error interno del servidor' });
+//   }
+// };
+
+
 export const getAllUsers = async (req, res) => {
   try {
     const userRepository = AppDataSource.getRepository(User);
-    const users = await userRepository.find();
 
-    const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+    const query = userRepository
+      .createQueryBuilder('user')
+      .leftJoin('user.projectResponsibles', 'pr')
+      .select([
+        'user.id',
+        'user.firstName',
+        'user.lastName',
+        'user.email',
+        'user.role',
+        'user.state',
+        'user.image_url',
+        'user.created_at',
+        'user.updated_at',
+      ])
+      .addSelect('COUNT(pr.id)', 'project_count')
+      .groupBy('user.id')
+      .addGroupBy('user.firstName')
+      .addGroupBy('user.lastName')
+      .addGroupBy('user.email')
+      .addGroupBy('user.role')
+      .addGroupBy('user.state')
+      .addGroupBy('user.image_url')
+      .addGroupBy('user.created_at')
+      .addGroupBy('user.updated_at');
 
-    return res.json(usersWithoutPasswords);
+    const rawUsers = await query.getRawMany();
+
+    const users = rawUsers.map((u) => ({
+      id: u.user_id,
+      firstName: u.user_firstName,
+      lastName: u.user_lastName,
+      email: u.user_email,
+      role: u.user_role,
+      state: u.user_state,
+      image_url: u.user_image_url,
+      created_at: u.user_created_at,
+      updated_at: u.user_updated_at,
+      projectCount: parseInt(u.project_count, 10) || 0,
+    }));
+
+    return res.json(users);
   } catch (error) {
-    console.error('Error al obtener todos los usuarios:', error);
+    console.error('Error al obtener todos los usuarios con proyectos:', error);
     return res.status(500).json({ message: 'Error interno del servidor' });
   }
 };
+
 
 export const getUserByEmail = async (req, res) => {
   try {
