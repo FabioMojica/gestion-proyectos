@@ -78,7 +78,7 @@ const CreateNewUserPage = () => {
         setImagePreview(null);
         setImageFile(null);
         if (fileInputRef.current) {
-            fileInputRef.current.value = null; // <-- esto es clave
+            fileInputRef.current.value = null;
         }
     };
 
@@ -110,11 +110,20 @@ const CreateNewUserPage = () => {
             formData.append('state', state);
             if (imageFile) formData.append('file', imageFile);
             await createUserApi(formData);
+            addToast({
+                type: 'success',
+                message: 'Usuario creado exitosamente.',
+            });
+
             navigate('/usuarios');
-            addToast({ type: 'success', message: 'Usuario creado correctamente' });
+
         } catch (error) {
-            addToast({ type: 'error', message: 'Error al crear el usuario. Inténtelo de nuevo más tarde' });
-            console.log(error.message);
+            if(error.message === 'El correo ya está registrado') {
+                addToast({ type: 'error', message: 'El correo electrónico ya tiene una cuenta. Intenténtalo de nuevo con otro correo' });
+            } else {
+                console.log(error);
+                addToast({ type: 'error', message: 'Error al crear el usuario. Inténtelo de nuevo más tarde' });
+            }
         }
     };
 
@@ -137,7 +146,6 @@ const CreateNewUserPage = () => {
 
                     <RenderAvatar
                         image={imagePreview}
-
                         firstName={firstName}
                         lastName={lastName}
                         size={120}
@@ -186,9 +194,7 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Nombre"
                     value={firstName}
-                    // onChange={(e) => setFirstName(e.target.value)}
                     onChange={(e) => {
-                        // Solo letras y espacios, max 30 caracteres
                         const val = e.target.value;
                         if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
                             setFirstName(val);
@@ -201,9 +207,7 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Apellido"
                     value={lastName}
-                    // onChange={(e) => setLastName(e.target.value)}
                     onChange={(e) => {
-                        // Solo letras y espacios, max 30 caracteres
                         const val = e.target.value;
                         if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
                             setLastName(val);

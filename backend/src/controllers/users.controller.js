@@ -115,18 +115,92 @@ export const getUserByEmail = async (req, res) => {
   }
 };
 
+// export const updateUser = async (req, res) => {
+//   try {
+//     const { email } = req.params;
+//     const { firstName, lastName, state, email: newEmail } = req.body;
+
+//     const userRepository = AppDataSource.getRepository(User);
+//     const user = await userRepository.findOneBy({ email });
+
+//     if (!user) {
+//       return res.status(404).json({ message: 'Coordinador no encontrado' });
+//     }
+
+//     if (newEmail && newEmail !== email) {
+//       const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
+//       if (existingEmailUser) {
+//         return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
+//       }
+//       user.email = newEmail;
+//     }
+
+//     if (name) user.name = name;
+
+//     if (state) {
+//       const allowedStates = ['habilitado', 'deshabilitado', 'eliminado'];
+//       user.state = allowedStates.includes(state) ? state : user.state;
+//     }
+
+//     console.log("body", req.body)
+
+//     if (req.file) {
+//       if (user.image_url) {
+//         const oldImage = user.image_url.startsWith('/uploads/')
+//           ? user.image_url.slice(9)
+//           : user.image_url;
+
+//         const oldPath = path.join('uploads', oldImage);
+//         fs.unlink(oldPath, (err) => {
+//           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+//         });
+//       }
+//       user.image_url = `/uploads/${req.file.filename}`;
+//     } else if (req.body.image_url === '') {
+//       if (user.image_url) {
+//         const oldImage = user.image_url.startsWith('/uploads/')
+//           ? user.image_url.slice(9)
+//           : user.image_url;
+//         const oldPath = path.join('uploads', oldImage);
+//         fs.unlink(oldPath, (err) => {
+//           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+//         });
+//       }
+//       user.image_url = null;
+//     }
+
+//     const updatedUser = await userRepository.save(user);
+//     const { password: _, ...userWithoutPassword } = updatedUser;
+
+//     return res.json(userWithoutPassword);
+//   } catch (error) {
+//     console.error('Error actualizando coordinador:', error);
+//     return res.status(500).json({ message: 'Error del servidor' });
+//   }
+// };
+
+
 export const updateUser = async (req, res) => {
   try {
     const { email } = req.params;
-    const { name, state, email: newEmail } = req.body;
+    const {
+      firstName,
+      lastName,
+      role,
+      state,
+      email: newEmail,
+      password,
+      image_url, 
+    } = req.body;
 
     const userRepository = AppDataSource.getRepository(User);
     const user = await userRepository.findOneBy({ email });
 
     if (!user) {
-      return res.status(404).json({ message: 'Coordinador no encontrado' });
+      return res.status(404).json({ message: 'Usuario no encontrado' });
     }
 
+    // Validar cambio de email si hay uno nuevo
     if (newEmail && newEmail !== email) {
       const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
       if (existingEmailUser) {
@@ -135,16 +209,28 @@ export const updateUser = async (req, res) => {
       user.email = newEmail;
     }
 
-    if (name) user.name = name;
+    // Actualizar otros campos si vienen
+    if (firstName !== undefined) user.firstName = firstName;
+    if (lastName !== undefined) user.lastName = lastName;
+    if (role !== undefined) user.role = role;
 
+    // Validar estado si viene
     if (state) {
       const allowedStates = ['habilitado', 'deshabilitado', 'eliminado'];
-      user.state = allowedStates.includes(state) ? state : user.state;
+      if (allowedStates.includes(state)) {
+        user.state = state;
+      }
     }
 
-    console.log("body", req.body)
+    // Si viene password, hashearla antes de guardar
+    if (password && password.trim() !== '') {
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(password, salt);
+    }
 
+    // Manejo imagen (subida o eliminación)
     if (req.file) {
+      // Eliminar imagen anterior si existe
       if (user.image_url) {
         const oldImage = user.image_url.startsWith('/uploads/')
           ? user.image_url.slice(9)
@@ -156,11 +242,13 @@ export const updateUser = async (req, res) => {
         });
       }
       user.image_url = `/uploads/${req.file.filename}`;
-    } else if (req.body.image_url === '') {
+    } else if (image_url === '') {
+      // Si frontend envía string vacío para eliminar la imagen
       if (user.image_url) {
         const oldImage = user.image_url.startsWith('/uploads/')
           ? user.image_url.slice(9)
           : user.image_url;
+
         const oldPath = path.join('uploads', oldImage);
         fs.unlink(oldPath, (err) => {
           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
@@ -170,11 +258,12 @@ export const updateUser = async (req, res) => {
     }
 
     const updatedUser = await userRepository.save(user);
+
     const { password: _, ...userWithoutPassword } = updatedUser;
 
     return res.json(userWithoutPassword);
   } catch (error) {
-    console.error('Error actualizando coordinador:', error);
+    console.error('Error actualizando usuario:', error);
     return res.status(500).json({ message: 'Error del servidor' });
   }
 };

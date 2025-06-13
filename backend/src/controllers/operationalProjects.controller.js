@@ -262,7 +262,8 @@ export const getProjectById = async (req, res) => {
       image_url: project.image_url,
       projectResponsibles: project.projectResponsibles.map((r) => ({
         id: r.user.id,
-        name: r.user.name,
+        firstName: r.user.firstName,
+        lastName: r.user.lastName,
         email: r.user.email,
         image_url: r.user.image_url,
         state: r.user.state,

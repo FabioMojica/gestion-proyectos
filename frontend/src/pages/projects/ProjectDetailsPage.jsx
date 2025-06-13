@@ -15,15 +15,17 @@ import {
   Checkbox,
   ListItemText
 } from '@mui/material';
-import EmojiObjectsIcon from '@mui/icons-material/EmojiObjects';  
+import EmojiObjectsIcon from '@mui/icons-material/EmojiObjects';
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
 
-import AccountTreeIcon from '@mui/icons-material/AccountTree';    
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
 
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import GroupIcon from '@mui/icons-material/Group';
 
 import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
@@ -35,6 +37,11 @@ import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 import IconCircle from './IconCircle.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
+
+const roleIcon = (role) => {
+  if (role === 'admin') { return <AdminPanelSettingsIcon fontSize="small" color="primary" /> }
+  else { return <GroupIcon fontSize="small" color="action" />; }
+};
 
 const ProjectDetailsPage = () => {
   const { id } = useParams();
@@ -59,6 +66,7 @@ const ProjectDetailsPage = () => {
   const [responsables, setResponsables] = useState([]);
   const [localImage, setLocalImage] = useState(null);
   const [originalResponsibles, setOriginalResponsibles] = useState([]);
+  const [filterRole, setFilterRole] = useState('todos');
 
   const open = Boolean(anchorEl);
 
@@ -73,6 +81,7 @@ const ProjectDetailsPage = () => {
       }
     };
 
+
     loadUsers();
   }, []);
 
@@ -85,15 +94,15 @@ const ProjectDetailsPage = () => {
     setSearch('');
   };
 
-
   const filteredResponsables = responsables
-    .filter(res => !responsibles.some(r => r.id === res.id))
+    //.filter(res => !responsibles.some(r => r.id === res.id))
     .filter(res => {
-      const matchesSearch = res.name.toLowerCase().includes(search.toLowerCase());
+      const fullName = `${res.firstName} ${res.lastName}`.toLowerCase();
+      const matchesSearch = fullName.includes(search.toLowerCase());
       const matchesState = filterState === 'todos' ? true : res.state === filterState;
-      return matchesSearch && matchesState;
+      const matchesRole = filterRole === 'todos' ? true : res.role === filterRole;
+      return matchesSearch && matchesState && matchesRole;
     });
-
 
   const handleToggleResponsable = (res) => {
     if (res.state === 'eliminado') return;
@@ -117,7 +126,6 @@ const ProjectDetailsPage = () => {
     setLoading(true);
     fetchProjectById(id)
       .then(data => {
-        console.log("data proalqlql", data);
         setProject(data);
         setEditData({
           name: data.name || '',
@@ -154,7 +162,6 @@ const ProjectDetailsPage = () => {
           if (isOriginal) {
             await removeResponsible(id, respId);
 
-            // También actualizamos los originales
             setOriginalResponsibles(prev => prev.filter(r => r.id !== respId));
           }
 
@@ -284,9 +291,10 @@ const ProjectDetailsPage = () => {
           <RenderAvatar
             image={editData.image_url}
             localImage={localImage}
-            fallbackText={project.name}
+            fallbackText={editData.name}
             size={120}
-            alt={project.name}
+            alt={project.name || "avatar proyecto"}
+            type="project"
           />
           {isEditing && (
             <>
@@ -456,10 +464,9 @@ const ProjectDetailsPage = () => {
                 }}
               >
                 <Tooltip
-
                   title={
                     <>
-                      <strong>{resp?.name || 'Sin Nombre'}</strong>
+                      <strong>{`${resp.firstName} ${resp.lastName}` || 'Sin Nombre'}</strong>
                       <br />
                       {resp?.email || 'Sin email'}
                     </>
@@ -478,9 +485,11 @@ const ProjectDetailsPage = () => {
                 >
                   <RenderAvatar
                     image={resp?.image_url}
-                    fallbackText={resp?.name}
+                    firstName={resp?.firstName}
+                    lastName={resp?.lastName}
                     size={56}
-                    alt={resp?.name}
+                    alt={(`${resp?.firstName} ${resp?.lastName}`) || "avatar"}
+                    type="user"
                   />
                   <Box
                     sx={{
@@ -508,7 +517,7 @@ const ProjectDetailsPage = () => {
                     display: 'block',
                   }}
                 >
-                  {resp?.name || 'Sin Nombre'}
+                  {`${resp.firstName} ${resp.lastName}` || "sin nombre"}
                 </Typography>
 
                 {isEditing && (
@@ -516,7 +525,7 @@ const ProjectDetailsPage = () => {
                     <IconButton
                       size="small"
                       color="error"
-                      onClick={() => handleRemoveResponsible(resp?.id, resp?.name)}
+                      onClick={() => handleRemoveResponsible(resp?.id, `${resp.firstName} ${resp.lastName}`)}
                       sx={{
                         position: 'absolute',
                         top: 0,
@@ -553,38 +562,52 @@ const ProjectDetailsPage = () => {
               vertical: 'top',
               horizontal: 'left',
             }}
-            PaperProps={{ sx: { width: 350, p: 2 } }}
+            PaperProps={{ sx: { width: 400, p: 2 } }}
           >
-            <Box sx={{ display: 'flex', mb: 1, alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
               <TextField
                 size="small"
                 autoFocus
                 placeholder="Buscar responsables"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                sx={{ flexGrow: 1 }}
+                fullWidth
               />
+              <IconButton onClick={handleClosePopover}>
+                <CloseIcon />
+              </IconButton>
+            </Box>
+
+            {/* Segunda fila: filtros */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <Select
+                size="small"
+                value={filterRole}
+                onChange={(e) => setFilterRole(e.target.value)}
+                sx={{ flex: 1 }}
+              >
+                <MenuItem value="todos">Todos Roles</MenuItem>
+                <MenuItem value="admin">Admin</MenuItem>
+                <MenuItem value="coordinator">Coordinador</MenuItem>
+              </Select>
 
               <Select
                 size="small"
                 value={filterState}
                 onChange={(e) => setFilterState(e.target.value)}
-                sx={{ minWidth: 130 }}
+                sx={{ flex: 1 }}
               >
                 <MenuItem value="todos">Todos</MenuItem>
                 <MenuItem value="habilitado">Habilitados</MenuItem>
                 <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
                 <MenuItem value="eliminado">Eliminados</MenuItem>
               </Select>
-
-              <IconButton onClick={handleClosePopover}>
-                <CloseIcon />
-              </IconButton>
             </Box>
 
+            {/* Lista de resultados */}
             <Box
               sx={{
-                maxHeight: 200,
+                maxHeight: 300,
                 overflowY: 'auto',
                 border: '1px solid #ddd',
                 borderRadius: 1,
@@ -604,17 +627,47 @@ const ProjectDetailsPage = () => {
                     sx={{ userSelect: 'none', cursor: res.state === 'eliminado' ? 'default' : 'pointer' }}
                     disabled={res.state === 'eliminado'}
                   >
-                    <Box
-                      sx={{
-                        width: 12,
-                        height: 12,
-                        borderRadius: '50%',
-                        bgcolor: stateColors[res.state],
-                        mr: 1.5,
-                      }}
-                    />
                     <Checkbox checked={responsibles.some(r => r.id === res.id)} disabled={res.state === 'eliminado'} />
-                    <ListItemText primary={res.name} />
+                    <IconButton
+                      color="inherit"
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        backgroundColor: "transparent",
+                        "&:hover": { backgroundColor: "transparent" },
+                        position: 'relative'
+                      }}
+                    >
+                      <RenderAvatar
+                        image={res.image_url}
+                        firstName={res.firstName}
+                        lastName={res.lastName}
+                        fallbackText={`${res.firstName} ${res.lastName}`}
+                        size={32}
+                        alt={`${res.firstName} ${res.lastName}`}
+                        type="user"
+                        sx={{ mr: 1 }}
+                      />
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          bottom: 8,
+                          left: 8,
+                          width: 10,
+                          height: 10,
+                          borderRadius: '50%',
+                          backgroundColor: stateColors[res?.state] || '#bdbdbd',
+                          border: '1px solid white',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                    </IconButton>
+                    <ListItemText
+                      primary={`${res.firstName} ${res.lastName}`}
+                      secondary={roleIcon(res.role)}
+                      sx={{ flexGrow: 1 }}
+                    />
                   </MenuItem>
                 ))
               )}

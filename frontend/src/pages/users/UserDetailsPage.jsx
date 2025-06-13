@@ -3,17 +3,23 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Typography,
   Box,
-  Avatar,
   CircularProgress,
   TextField,
   Button,
   MenuItem,
   IconButton,
+  InputAdornment,
   Tooltip,
 } from '@mui/material';
+import {
+    Visibility,
+    VisibilityOff,
+    InfoOutlined,
+    ContentCopy,
+    Refresh,
+} from '@mui/icons-material';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
-import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import { fetchUserByEmail, updateUser } from '../../api/users';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { useToast } from '../../contexts/ToastContext';
@@ -22,6 +28,9 @@ import { stateColors } from '../../utils/stateColors.js';
 import { mapRole } from '../../utils/mapRole.js';
 import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
+import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
+import Link from '@mui/material/Link';
+
 
 const UserDetailsPage = () => {
   const { user: authUser, updateUserContext } = useAuth();
@@ -35,8 +44,12 @@ const UserDetailsPage = () => {
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-
   const [emailError, setEmailError] = useState('');
+  const [showPasswordInput, setShowPasswordInput] = useState(false);
+  const [password, setPassword] = useState('');
+  const [passwordValid, setPasswordValid] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+
 
   const [localImage, setLocalImage] = useState(null);
   const fileInputRef = useRef(null);
@@ -47,7 +60,8 @@ const UserDetailsPage = () => {
       .then((data) => {
         setUser(data);
         setEditData({
-          name: data.name || '',
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
           role: data.role || '',
           email: data.email || '',
           image_url: data.image_url || '',
@@ -97,7 +111,7 @@ const UserDetailsPage = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // Si no puede editar campos excepto imagen, bloquear cambios en campos diferentes a image_url
+
     if (!canEditFields && name !== 'image_url') return;
 
     setEditData((prev) => ({ ...prev, [name]: value }));
@@ -112,7 +126,6 @@ const UserDetailsPage = () => {
   };
 
   const handleImageChange = (e) => {
-    console.log("cambiando imagen")
     if (!canEditImage) return;
 
     const file = e.target.files[0];
@@ -145,13 +158,18 @@ const UserDetailsPage = () => {
   const handleSave = async () => {
     setSaving(true);
 
-    if (!editData.name || !editData.email) {
-      addToast({ type: 'error', message: 'Los campos Nombre y Email son obligatorios.' });
+    if (!editData.firstName || !editData.lastName || !editData.email) {
+      addToast({ type: 'error', message: 'Los campos Nombre, Apellido y correo electrónico son obligatorios.' });
       setSaving(false);
       return;
     }
 
     const changedData = getChangedFields();
+
+    if (password && passwordValid) {
+      changedData.password = password;
+    }
+
     if (Object.keys(changedData).length === 0) {
       addToast({ type: 'error', message: 'No hay cambios para guardar.' });
       setSaving(false);
@@ -175,7 +193,8 @@ const UserDetailsPage = () => {
         updateUserContext(updatedUser);
       }
       setEditData({
-        name: updatedUser.name || '',
+        firstName: updatedUser.firstName || '',
+        lastName: updatedUser.lastName || '',
         role: updatedUser.role || '',
         email: updatedUser.email || '',
         image_url: updatedUser.image_url || '',
@@ -183,20 +202,22 @@ const UserDetailsPage = () => {
       });
       setLocalImage(null);
       setIsEditing(false);
+      setPassword('');
+
       addToast({
         type: 'success',
         message: 'Usuario actualizado correctamente.',
         ...(authUser?.email !== user.email && {
           action: (
             <Button
-              onClick={() => navigate('/coordinadores')}
+              onClick={() => navigate('/usuarios')}
               sx={{
                 color: '#fff',
                 textDecoration: 'underline',
                 textTransform: 'none',
               }}
             >
-              Ir a coordinadores de proyectos
+              Ir a usuarios
             </Button>
           ),
         }),
@@ -214,7 +235,8 @@ const UserDetailsPage = () => {
 
   const handleCancel = () => {
     setEditData({
-      name: user.name || '',
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
       role: user.role || '',
       email: user.email || '',
       image_url: user.image_url || '',
@@ -225,6 +247,18 @@ const UserDetailsPage = () => {
     setEmailError('');
   };
 
+  const handleGeneratePassword = () => {
+    const newPass = generateSecurePassword();
+    setPassword(newPass);
+    setPasswordValid(true);
+  };
+
+  const handleCopy = (text) => {
+    navigator.clipboard.writeText(text);
+  };
+
+
+
   const changedFields = getChangedFields();
   const isSaveDisabled =
     !isEditing || saving || Object.keys(changedFields).length === 0 || !!emailError;
@@ -233,12 +267,15 @@ const UserDetailsPage = () => {
     <>
       <Box sx={{ p: 2, maxWidth: 600, mx: 'auto' }}>
         <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
+
           <RenderAvatar
             image={editData.image_url}
             localImage={localImage}
-            fallbackText={user.name}
+            firstName={editData.firstName}
+            lastName={editData.lastName}
             size={120}
-            alt={user.name}
+            alt={(`${editData.firstName} ${editData.lastName}`) || "avatar"}
+            type="user"
           />
 
           {/* Solo mostrar controles imagen si puede editar imagen */}
@@ -328,10 +365,10 @@ const UserDetailsPage = () => {
         <Box sx={{ textAlign: 'center', mb: 1 }}>
           {user.projects && user.projects.length > 0 ? (
             <>
-              <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
+              <Typography variant="subtitle1" sx={{ mb: 1 }}>
                 <strong>Proyectos asignados:</strong>
               </Typography>
-              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap', mb: 3 }}>
                 {user.projects.map((project) => (
                   <Tooltip key={project.name} title={project.name} arrow>
                     <Box
@@ -343,23 +380,53 @@ const UserDetailsPage = () => {
                         p: '2px',
                       }}
                     >
-                      <RenderAvatar image={project.image_url} fallbackText={project.name} size={32} alt={project.name} />
+                      <RenderAvatar image={project.image_url} fallbackText={project.name} size={32} alt={project.name} type="project"/>
                     </Box>
                   </Tooltip>
                 ))}
               </Box>
             </>
           ) : (
-            <Typography variant="body2" color="textSecondary">
+            <Typography variant="body2" color="textSecondary" sx={{mb: 3}}>
               Este usuario no tiene proyectos asignados
             </Typography>
           )}
         </Box>
 
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <TextField
+            label="Nombre"
+            value={editData.firstName}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+                setEditData(prev => ({ ...prev, firstName: val }));
+              }
+            }}
+            required
+            fullWidth
+            inputProps={{ maxLength: 30 }}
+          />
+
+          <TextField
+            label="Apellido"
+            value={editData.lastName}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+                setEditData(prev => ({ ...prev, lastName: val }));
+              }
+            }}
+            required
+            fullWidth
+            inputProps={{ maxLength: 30 }}
+          />
+        </Box>
+
         <TextField
-          label="Nombre"
-          name="name"
-          value={editData.name}
+          label="Email"
+          name="email"
+          value={editData.email}
           onChange={handleChange}
           fullWidth
           margin="normal"
@@ -375,30 +442,62 @@ const UserDetailsPage = () => {
             } : {}
           }}
           inputProps={{ maxLength: 30 }}
-        />
-
-        <TextField
-          label="Email"
-          name="email"
-          value={editData.email}
-          onChange={handleChange}
-          fullWidth
-          margin="normal"
-          InputProps={{
-            readOnly: !canEditFields || !isEditing,
-            sx: (authRole === 'coordinator') ? {
-              '&:hover .MuiInputBase-input': {
-                color: 'inherit', 
-              },
-              '&:hover .MuiOutlinedInput-notchedOutline': {
-                borderColor: 'rgba(0, 0, 0, 0.23)', 
-              },
-            } : {}
-          }}
-          inputProps={{ maxLength: 30 }}
           error={!!emailError}
           helperText={emailError}
         />
+
+        {(authRole === 'admin' && isEditing) && (
+          <Box sx={{display: 'flex', flexDirection: 'row'}}>
+
+          <TextField 
+                label="Nueva contraseña"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordValid(validatePassword(e.target.value));
+                }}
+                error={password.length > 0 && !passwordValid}
+                helperText={
+                    !passwordValid && password.length > 0
+                        ? 'Sin espacios, mínimo 8 caracteres, una mayúscula, un número, un símbolo'
+                        : ''
+                }
+                required
+                fullWidth
+                InputProps={{
+                    endAdornment: (
+                        <>
+                            <InputAdornment position="end">
+                                <Tooltip title="Mostrar/ocultar">
+                                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                                    </IconButton>
+                                </Tooltip>
+                            </InputAdornment>
+                            <InputAdornment position="end">
+                                <Tooltip title="Generar contraseña segura">
+                                    <IconButton onClick={handleGeneratePassword} edge="end">
+                                        <Refresh />
+                                    </IconButton>
+                                </Tooltip>
+                            </InputAdornment>
+                            <InputAdornment position="end">
+                                <Tooltip title="Copiar contraseña">
+                                    <IconButton onClick={() => handleCopy(password)} edge="end">
+                                        <ContentCopy />
+                                    </IconButton>
+                                </Tooltip>
+                            </InputAdornment>
+                        </>
+                    )
+                }}
+            />
+            <Tooltip title="Si usted ingresa una contraseña válida al editar el usario y presiona guardar, reemplazará la anterior contraseña de este usuario">
+              <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />
+            </Tooltip>
+          </Box>
+        )}
 
         {authRole === 'admin' && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

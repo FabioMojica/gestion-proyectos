@@ -1,11 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
     Box,
     Button,
     TextField,
     Typography,
-    Avatar,
-    Input,
     FormControl,
     Chip,
     Checkbox,
@@ -14,23 +12,28 @@ import {
     IconButton,
     MenuItem,
     Select,
+    Input,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import GroupIcon from '@mui/icons-material/Group';
 import { useNavigate } from 'react-router-dom';
 import { confirm } from 'material-ui-confirm';
-
+import RenderAvatar from '../../generalcomponents/RenderAvatar';
 import { fetchAllUsers } from '../../api/users';
 import { createOperationalProject } from '../../api/operationalProjects';
+import { useToast } from '../../contexts/ToastContext';
+import { stateColors } from '../../utils/stateColors';
 
-const stateColors = {
-    habilitado: '#4caf50',
-    deshabilitado: '#f44336',
-    eliminado: '#9e9e9e',
+const roleIcon = (role) => {
+    if (role === 'admin') { return <AdminPanelSettingsIcon fontSize="small" color="primary" /> }
+    else { return <GroupIcon fontSize="small" color="action" />; }
 };
 
 const CreateNewProjectPage = () => {
     const navigate = useNavigate();
+    const addToast = useToast();
     const [allUsers, setAllUsers] = useState([]);
     const [loadingUsers, setLoadingUsers] = useState(false);
 
@@ -41,6 +44,11 @@ const CreateNewProjectPage = () => {
     const [search, setSearch] = useState('');
     const [anchorEl, setAnchorEl] = useState(null);
     const [filterState, setFilterState] = useState('todos');
+    const [filterRole, setFilterRole] = useState('todos'); 
+
+    const [imageFile, setImageFile] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
+    const fileInputRef = useRef(null);
 
     const isFormValid = name.trim() !== '' && description.trim() !== '';
 
@@ -49,7 +57,6 @@ const CreateNewProjectPage = () => {
             setLoadingUsers(true);
             try {
                 const data = await fetchAllUsers();
-                console.log(data)
                 setAllUsers(data);
             } catch (error) {
                 console.error('Error cargando usuarios:', error);
@@ -61,10 +68,30 @@ const CreateNewProjectPage = () => {
         loadUsers();
     }, []);
 
+    useEffect(() => {
+        return () => {
+            if (imagePreview) {
+                URL.revokeObjectURL(imagePreview);
+            }
+        };
+    }, [imagePreview]);
+
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            setImage(file);
+            if (imagePreview) URL.revokeObjectURL(imagePreview);
+            const previewUrl = URL.createObjectURL(file);
+            setImageFile(file);
+            setImagePreview(previewUrl);
+        }
+    };
+
+    const handleRemoveImage = () => {
+        if (imagePreview) URL.revokeObjectURL(imagePreview);
+        setImagePreview(null);
+        setImageFile(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = null;
         }
     };
 
@@ -93,21 +120,25 @@ const CreateNewProjectPage = () => {
                     formData.append(`responsibles[${index}]`, r.id);
                 });
             }
-            if (image) {
-                formData.append('file', image);
+
+            if (imageFile) {
+                formData.append('file', imageFile);
             }
 
             const newProject = await createOperationalProject(formData);
 
-            console.log(newProject);
+            addToast({
+                type: 'success',
+                message: 'Proyecto creado exitosamente.',
+            });
 
             navigate('/proyectos');
+
         } catch (error) {
+            addToast({ type: 'error', message: 'Error al crear el proyecto. Intente de nuevo mas tarde' });
             console.error('Error al crear proyecto:', error);
         }
     };
-
-
 
     const handleOpenSelect = (event) => {
         setAnchorEl(event.currentTarget);
@@ -116,16 +147,23 @@ const CreateNewProjectPage = () => {
     const handleCloseSelect = () => {
         setAnchorEl(null);
         setSearch('');
+        setFilterRole('todos');
+        setFilterState('todos');
     };
 
     const open = Boolean(anchorEl);
 
     const filteredResponsables = allUsers.filter((res) => {
-        const matchesSearch = res.name.toLowerCase().includes(search.toLowerCase());
+        const fullName = `${res.firstName} ${res.lastName}`.toLowerCase();
+        const matchesSearch = fullName.includes(search.toLowerCase());
+
         const matchesState =
             filterState === 'todos' ? true : res.state === filterState;
 
-        return matchesSearch && matchesState;
+        const matchesRole =
+            filterRole === 'todos' ? true : res.role === filterRole;
+
+        return matchesSearch && matchesState && matchesRole;
     });
 
     const handleToggleResponsable = (res) => {
@@ -143,22 +181,48 @@ const CreateNewProjectPage = () => {
         <Box sx={{ maxWidth: 600, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2, p: 4 }}>
             <Typography variant="h4" align="center">Crear Nuevo Proyecto</Typography>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, position: 'relative', width: 120, height: 120 }}>
 
-                <Avatar src={image ? URL.createObjectURL(image) : ''} sx={{ width: 64, height: 64 }} />
-                <label htmlFor="upload-image">
-                    <Input
-                        accept="image/*"
-                        id="upload-image"
-                        type="file"
-                        sx={{ display: 'none' }}
-                        onChange={handleImageChange}
-                    />
-                    <Button variant="outlined" component="span">
-                        Subir Imagen
-                    </Button>
-                </label>
+                <RenderAvatar
+                    image={imagePreview}
+                    fallbackText={name}
+                    size={120}
+                    alt={name || "avatar proyecto"}
+                    type="project"
+                />
+
+                {imagePreview && (
+                    <IconButton
+                        size="small"
+                        onClick={handleRemoveImage}
+                        sx={{
+                            position: 'absolute',
+                            bottom: 4,
+                            right: 4,
+                            backgroundColor: 'white',
+                            border: '1px solid #ccc',
+                            '&:hover': { backgroundColor: 'error.main', color: 'white' },
+                        }}
+                        aria-label="borrar imagen"
+                    >
+                        <CloseIcon fontSize="small" />
+                    </IconButton>
+                )}
             </Box>
+
+            <label htmlFor="upload-image">
+                <Input
+                    accept="image/*"
+                    id="upload-image"
+                    type="file"
+                    sx={{ display: 'none' }}
+                    onChange={handleImageChange}
+                    inputRef={fileInputRef}
+                />
+                <Button variant="outlined" component="span">
+                    {imagePreview ? 'Cambiar Imagen' : 'Subir Imagen (Opcional)'}
+                </Button>
+            </label>
 
             <TextField
                 label="Nombre del Proyecto"
@@ -193,6 +257,7 @@ const CreateNewProjectPage = () => {
                             borderColor: 'primary.main',
                         },
                     }}
+                    onClick={handleOpenSelect}
                 >
                     <Box
                         sx={{
@@ -212,7 +277,47 @@ const CreateNewProjectPage = () => {
                             responsables.map((res) => (
                                 <Chip
                                     key={res.id}
-                                    label={res.name}
+                                    label={
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                            <IconButton
+                                                color="inherit"
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: 1,
+                                                    backgroundColor: "transparent",
+                                                    "&:hover": { backgroundColor: "transparent" },
+                                                    position: 'relative'
+                                                }}
+                                            >
+                                                <RenderAvatar
+                                                    image={res.image_url}
+                                                    firstName={res.firstName}
+                                                    lastName={res.lastName}
+                                                    fallbackText={`${res.firstName} ${res.lastName}`}
+                                                    size={24}
+                                                    alt={`${res.firstName} ${res.lastName}`}
+                                                    type="user"
+                                                    sx={{ mr: 1 }}
+                                                />
+                                                <Box
+                                                    sx={{
+                                                        position: 'absolute',
+                                                        bottom: 8,
+                                                        left: 8,
+                                                        width: 10,
+                                                        height: 10,
+                                                        borderRadius: '50%',
+                                                        backgroundColor: stateColors[res?.state] || '#bdbdbd',
+                                                        border: '1px solid white',
+                                                        pointerEvents: 'none',
+                                                    }}
+                                                />
+                                            </IconButton>
+                                            <Typography variant="body2" noWrap>{`${res.firstName} ${res.lastName}`}</Typography>
+                                            {roleIcon(res.role)}
+                                        </Box>
+                                    }
                                     onDelete={(e) => {
                                         e.stopPropagation();
                                         handleToggleResponsable(res);
@@ -246,38 +351,53 @@ const CreateNewProjectPage = () => {
                         vertical: 'top',
                         horizontal: 'left',
                     }}
-                    PaperProps={{ sx: { width: 350, p: 2 } }}
+                    PaperProps={{ sx: { width: 400, p: 2 } }}
                 >
-                    <Box sx={{ display: 'flex', mb: 1, alignItems: 'center', gap: 1 }}>
+                    {/* Primera fila: búsqueda y cerrar */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                         <TextField
                             size="small"
                             autoFocus
                             placeholder="Buscar responsables"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            sx={{ flexGrow: 1 }}
+                            fullWidth
                         />
-
-                        <Select
-                            size="small"
-                            value={filterState}
-                            onChange={(e) => setFilterState(e.target.value)}
-                            sx={{ minWidth: 130 }}
-                        >
-                            <MenuItem value="todos">Todos</MenuItem>
-                            <MenuItem value="habilitado">Habilitados</MenuItem>
-                            <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
-                            <MenuItem value="eliminado">Eliminados</MenuItem>
-                        </Select>
-
                         <IconButton onClick={handleCloseSelect}>
                             <CloseIcon />
                         </IconButton>
                     </Box>
 
+                    {/* Segunda fila: filtros */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                        <Select
+                            size="small"
+                            value={filterRole}
+                            onChange={(e) => setFilterRole(e.target.value)}
+                            sx={{ flex: 1 }}
+                        >
+                            <MenuItem value="todos">Todos Roles</MenuItem>
+                            <MenuItem value="admin">Admin</MenuItem>
+                            <MenuItem value="coordinator">Coordinador</MenuItem>
+                        </Select>
+
+                        <Select
+                            size="small"
+                            value={filterState}
+                            onChange={(e) => setFilterState(e.target.value)}
+                            sx={{ flex: 1 }}
+                        >
+                            <MenuItem value="todos">Todos Estados</MenuItem>
+                            <MenuItem value="habilitado">Habilitados</MenuItem>
+                            <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
+                            <MenuItem value="eliminado">Eliminados</MenuItem>
+                        </Select>
+                    </Box>
+
+                    {/* Lista de resultados */}
                     <Box
                         sx={{
-                            maxHeight: 200,
+                            maxHeight: 300,
                             overflowY: 'auto',
                             border: '1px solid #ddd',
                             borderRadius: 1,
@@ -297,22 +417,53 @@ const CreateNewProjectPage = () => {
                                     sx={{ userSelect: 'none', cursor: res.state === 'eliminado' ? 'default' : 'pointer' }}
                                     disabled={res.state === 'eliminado'}
                                 >
-                                    <Box
-                                        sx={{
-                                            width: 12,
-                                            height: 12,
-                                            borderRadius: '50%',
-                                            bgcolor: stateColors[res.state],
-                                            mr: 1.5,
-                                        }}
-                                    />
                                     <Checkbox checked={responsables.some(r => r.id === res.id)} disabled={res.state === 'eliminado'} />
-                                    <ListItemText primary={res.name} />
+                                    <IconButton
+                                        color="inherit"
+                                        sx={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 1,
+                                            backgroundColor: "transparent",
+                                            "&:hover": { backgroundColor: "transparent" },
+                                            position: 'relative'
+                                        }}
+                                    >
+                                        <RenderAvatar
+                                            image={res.image_url}
+                                            firstName={res.firstName}
+                                            lastName={res.lastName}
+                                            fallbackText={`${res.firstName} ${res.lastName}`}
+                                            size={32}
+                                            alt={`${res.firstName} ${res.lastName}`}
+                                            type="user"
+                                            sx={{ mr: 1 }}
+                                        />
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                bottom: 8,
+                                                left: 8,
+                                                width: 10,
+                                                height: 10,
+                                                borderRadius: '50%',
+                                                backgroundColor: stateColors[res?.state] || '#bdbdbd',
+                                                border: '1px solid white',
+                                                pointerEvents: 'none',
+                                            }}
+                                        />
+                                    </IconButton>
+                                    <ListItemText
+                                        primary={`${res.firstName} ${res.lastName}`}
+                                        secondary={roleIcon(res.role)}
+                                        sx={{ flexGrow: 1 }}
+                                    />
                                 </MenuItem>
                             ))
                         )}
                     </Box>
                 </Popover>
+
             </FormControl>
 
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>

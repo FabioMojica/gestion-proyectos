@@ -17,8 +17,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { fetchAllOperationalProjects } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
-import { getImageUrl } from '../../utils/getImageUrl';
 import { useAuth } from '../../contexts/AuthProvider';
+import RenderAvatar from '../../generalcomponents/RenderAvatar';
 
 const ProjectsPage = () => {
     const [search, setSearch] = useState('');
@@ -89,31 +89,15 @@ const ProjectsPage = () => {
     };
 
     const renderProjectAvatar = (project, index) => {
-        const fullImageUrl = getImageUrl(project?.image);
-
-        if (fullImageUrl) {
-            return (
-                <Avatar
-                    src={fullImageUrl}
-                    alt={project.name}
-                    sx={{ width: 56, height: 56 }}
-                />
-            );
-        } else {
-            return (
-                <Avatar
-                    sx={{
-                        width: 56,
-                        height: 56,
-                        bgcolor: "#455a64",
-                        fontSize: 24,
-                        fontWeight: "bold"
-                    }}
-                >
-                    {project.name?.charAt(0).toUpperCase() || "P"}
-                </Avatar>
-            );
-        }
+        return (
+            <RenderAvatar
+                image={project?.image}
+                fallbackText={project?.name || "Proyecto"}
+                size={56}
+                alt={project?.name || "avatar proyecto"}
+                type="project"
+            />
+        )
     };
 
 

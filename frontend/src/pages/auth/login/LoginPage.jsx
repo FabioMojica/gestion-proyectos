@@ -11,7 +11,6 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const addToast = useToast();
 
   const navigate = useNavigate();
   const { loginUser } = useAuth();
@@ -22,25 +21,33 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("que pasa")
     
     const userData = { email, password };
+
+    console.log(userData);
     
     try {
       const data = await loginUserApi(userData);
+      
+      console.log(data)
 
       if (data?.token) {
         const { token, user } = data;
         const { firstName, lastName, ...restUserData } = user;
-       
+
         loginUser(token, { firstName, lastName, ...restUserData });
+
         setErrorMessage('');
         navigate('/dashboard');
       } else {
         setErrorMessage('Ocurrió un error al iniciar sesión. Intenta de nuevo.');
       }
     } catch (error) {
+      console.log(error)
       if(error.message === 'Credenciales incorrectas'){
         setErrorMessage("Credenciales incorrectas");
+        return;
       } else {
         setErrorMessage('Hubo un error en el servidor. Intenta de nuevo más tarde.');
       }

@@ -13,9 +13,7 @@ import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
 import UsersPage from './pages/users/UsersPage';
 import CreateNewUserPage from './pages/users/CreateNewUserPage';
 import UserDetailsPage from './pages/users/UserDetailsPage';
-
 import { ToastProvider } from './contexts/ToastContext';
-
 
 const PrivateRoute = ({ element }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -49,7 +47,7 @@ function AppContent() {
   return (
     <>
       {!hideHeader && <Header />}
-      {!hideHeader && <Box sx={{ height: '64px' }} />} {/* espacio para el Header */}
+      {!hideHeader && <Box sx={{ height: '64px' }} />}
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
@@ -68,13 +66,13 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
+        <AuthProvider>
           <AppContent />
-        </BrowserRouter>
-      </ToastProvider>
-    </AuthProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 

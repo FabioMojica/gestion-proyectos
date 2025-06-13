@@ -11,34 +11,35 @@ const Dashboard = () => {
 
   const quickActions = isAdmin
     ? [
-        {
-          title: "Gestionar Usuarios",
-          icon: <PeopleIcon fontSize="large" />,
-          description: "Crear, editar o eliminar usuarios del sistema",
-        },
-        {
-          title: "Ver Todos los Proyectos",
-          icon: <AssignmentIcon fontSize="large" />,
-          description: "Acceder y administrar todos los proyectos registrados",
-        },
-        {
-          title: "Herramientas de Admin",
-          icon: <DashboardCustomizeIcon fontSize="large" />,
-          description: "Configuraciones avanzadas de la plataforma",
-        },
-      ]
+      {
+        title: "Gestionar Usuarios",
+        icon: <PeopleIcon fontSize="large" />,
+        description: "Crear, editar o eliminar usuarios del sistema",
+      },
+      {
+        title: "Ver Todos los Proyectos",
+        icon: <AssignmentIcon fontSize="large" />,
+        description: "Acceder y administrar todos los proyectos registrados",
+      },
+      {
+        title: "Planificación Estratégica y Operativa",
+        icon: <DashboardCustomizeIcon fontSize="large" />,
+        description: "Gestionar la planificación anual, objetivos, programas y proyectos operativos",
+      }
+
+    ]
     : [
-        {
-          title: "Mis Proyectos",
-          icon: <AssignmentIcon fontSize="large" />,
-          description: "Visualizar y administrar tus proyectos asignados",
-        },
-        {
-          title: "Mi Equipo",
-          icon: <PeopleIcon fontSize="large" />,
-          description: "Ver los miembros del equipo de tu proyecto",
-        },
-      ];
+      {
+        title: "Mis Proyectos",
+        icon: <AssignmentIcon fontSize="large" />,
+        description: "Visualizar y administrar tus proyectos asignados",
+      },
+      {
+        title: "Mi Equipo",
+        icon: <PeopleIcon fontSize="large" />,
+        description: "Ver los miembros del equipo de tu proyecto",
+      },
+    ];
 
   return (
     <Box
@@ -66,12 +67,12 @@ const Dashboard = () => {
       <Box sx={{ position: "relative", zIndex: 2, p: 4 }}>
         <Box sx={{ textAlign: "center", mb: 5 }}>
           <Typography variant="h3" fontWeight="bold" gutterBottom>
-            ¡Bienvenido {user?.name || ""}!
+            ¡Bienvenid@ {user?.firstName?.split(" ")[0] || ""}!
           </Typography>
           <Typography variant="h6" color="text.secondary">
             {isAdmin
-              ? "Tenés control total del sistema. Usá las herramientas abajo para gestionar la plataforma."
-              : "Aquí tenés un resumen de tu espacio de trabajo y acceso rápido a tus herramientas."}
+              ? "Controla todo el sistema. Usá las herramientas abajo para gestionar la plataforma."
+              : "Resumen de tu espacio de trabajo y acceso rápido a tus herramientas."}
           </Typography>
         </Box>
 
@@ -85,11 +86,13 @@ const Dashboard = () => {
                   borderRadius: 4,
                   boxShadow: 5,
                   textAlign: "center",
-                  backgroundColor: "rgba(255, 255, 255, 0.95)",
-                  backdropFilter: "blur(6px)",
-                  transition: "transform 0.2s",
+                  backgroundColor: "rgba(255, 255, 255, 0.65)",
+                  backdropFilter: "blur(10px)",
+                  border: "1px solid rgba(255, 255, 255, 0.3)",
+                  transition: "transform 0.2s, box-shadow 0.2s",
                   "&:hover": {
                     transform: "scale(1.03)",
+                    boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
                   },
                 }}
               >
