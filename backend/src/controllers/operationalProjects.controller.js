@@ -296,6 +296,26 @@ export const getProjectById = async (req, res) => {
   }
 };
 
+export const deleteProjectById = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const projectRepo = AppDataSource.getRepository(OperationalProject);
+
+    const project = await projectRepo.findOne({ where: { id: Number(id) } });
+
+    if (!project) {
+      return res.status(404).json({ message: 'Proyecto operativo no encontrado' });
+    }
+
+    await projectRepo.remove(project);
+
+    return res.json({ message: 'Proyecto operativo eliminado correctamente' });
+  } catch (error) {
+    console.error('Error eliminando proyecto operativo:', error);
+    return res.status(500).json({ message: 'Error al eliminar el proyecto operativo' });
+  }
+};
 
 export const updateOperationalProject = async (req, res) => {
   const queryRunner = AppDataSource.createQueryRunner();

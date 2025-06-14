@@ -54,6 +54,7 @@ export const OperationalRow = new EntitySchema({
       target: 'OperationalProject',
       joinColumn: { name: 'operational_project_id' },
       nullable: false,
+      onDelete: 'CASCADE',
     },
   },
 });
