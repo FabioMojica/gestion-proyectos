@@ -21,16 +21,8 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
     clearTimeout(pressTimer);
   };
 
-  console.log("proyecto en el project item", project);
   if (!project) return null;
   const [showViewProject, setShowViewProject] = useState(false);
-
-  console.log("----------->", project)
-
-  const handleViewProject = () => {
-    setShowViewProject(true);
-    onView?.();
-  };
 
   const handleCloseViewProject = () => {
     setShowViewProject(false);
@@ -66,6 +58,7 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
             image={project.image_url}
             fallbackText={project.name}
             size={38}
+            type={"project"}
           />
           <Box
             sx={{
@@ -103,7 +96,7 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
         >
           {project.description}
         </Box>
-      </Box>
+      </Box> 
       {project.projectDescription && (
         <Box sx={{ marginBottom: 1 }}>
           <Typography sx={{ fontWeight: 600 }}>Descripción:</Typography>
@@ -127,14 +120,6 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
 
       {/* Botones */}
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-        <Tooltip title="Ver o cambiar proyecto operativo">
-          <IconButton
-            size="small"
-            onClick={(e) => { e.stopPropagation(); handleViewProject(); }}
-          >
-            <VisibilityIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
         <Tooltip title="Desvincular proyecto operativo">
           <IconButton
             size="small"

@@ -73,8 +73,8 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
               <ListItemText
                 primary={
                   <>
-                    * El proyecto se encuentra asignado a un programa de la{' '}
-                    <MuiLink component={RouterLink} to={`/planificacion/estrategica`} underline="hover">
+                    * El proyecto se encuentra asignado al programa "{project?.program?.description}" de la {' '}
+                    <MuiLink component={RouterLink} to={`/planificacion/estrategica/${project?.program?.objective?.strategicPlan?.year}`} underline="hover">
                       planificación estratégica del año {project?.program?.objective?.strategicPlan?.year}
                     </MuiLink>.
                   </>
@@ -95,14 +95,18 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
             <ListItemText
               primary={
                 <>
-                  * Se eliminará también su{' '}
+                  * Se eliminará también todo su{' '}
                   <MuiLink component={RouterLink} to={`/planificacion/operativa/${project?.id}`} underline="hover">
-                    planificación operativa
+                    plan operativo
                   </MuiLink>{' '}
-                  asociada.
+                  asociado.
                 </>
               }
             />
+          </ListItem>
+
+          <ListItem sx={{ display: 'list-item', py: 0 }}>
+            <ListItemText primary="* Se desasignarán del proyecto todos los responsables asignados al mismo." />
           </ListItem>
 
           <ListItem sx={{ display: 'list-item', py: 0 }}>

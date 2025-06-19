@@ -2,44 +2,45 @@ import { Box, Typography, Grid, Card, CardContent } from "@mui/material";
 import { useAuth } from "../../contexts/AuthProvider";
 import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize';
 import AssignmentIcon from '@mui/icons-material/Assignment';
-import PeopleIcon from '@mui/icons-material/People';
 import logoBackground from '../../assets/logoLabTecnoSocial.png';
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const isAdmin = user?.role === 'admin';
 
-  const quickActions = isAdmin
-    ? [
-      {
-        title: "Gestionar Usuarios",
-        icon: <PeopleIcon fontSize="large" />,
-        description: "Crear, editar o eliminar usuarios del sistema",
-      },
-      {
-        title: "Ver Todos los Proyectos",
-        icon: <AssignmentIcon fontSize="large" />,
-        description: "Acceder y administrar todos los proyectos registrados",
-      },
-      {
-        title: "Planificación Estratégica y Operativa",
-        icon: <DashboardCustomizeIcon fontSize="large" />,
-        description: "Gestionar la planificación anual, objetivos, programas y proyectos operativos",
-      }
+  const adminActions = [
+    {
+      title: "Planificación Estratégica",
+      icon: <DashboardCustomizeIcon fontSize="large" />,
+      description: "Gestionar misión, objetivos y programas",
+      route: "/planificacion/estrategica",
+    },
+    {
+      title: "Proyectos",
+      icon: <AssignmentIcon fontSize="large" />,
+      description: "Ver y administrar todos los proyectos",
+      route: "/proyectos",
+    },
+    {
+      title: "Planificación Operativa",
+      icon: <DashboardCustomizeIcon fontSize="large" />,
+      description: "Gestionar los proyectos operativos por año",
+      route: "/planificacion/operativa",
+    }
+  ];
 
-    ]
-    : [
-      {
-        title: "Mis Proyectos",
-        icon: <AssignmentIcon fontSize="large" />,
-        description: "Visualizar y administrar tus proyectos asignados",
-      },
-      {
-        title: "Mi Equipo",
-        icon: <PeopleIcon fontSize="large" />,
-        description: "Ver los miembros del equipo de tu proyecto",
-      },
-    ];
+  const coordinatorActions = [
+    {
+      title: "Mis Proyectos",
+      icon: <AssignmentIcon fontSize="large" />,
+      description: "Visualizar y administrar tus proyectos asignados",
+      route: "/proyectos",
+    }
+  ];
+
+  const actionsToShow = isAdmin ? adminActions : coordinatorActions;
 
   return (
     <Box
@@ -53,7 +54,6 @@ const Dashboard = () => {
         position: "relative",
       }}
     >
-      {/* Overlay blanco translúcido */}
       <Box
         sx={{
           position: "absolute",
@@ -63,7 +63,6 @@ const Dashboard = () => {
         }}
       />
 
-      {/* Contenido */}
       <Box sx={{ position: "relative", zIndex: 2, p: 4 }}>
         <Box sx={{ textAlign: "center", mb: 5 }}>
           <Typography variant="h3" fontWeight="bold" gutterBottom>
@@ -71,15 +70,16 @@ const Dashboard = () => {
           </Typography>
           <Typography variant="h6" color="text.secondary">
             {isAdmin
-              ? "Controla todo el sistema. Usá las herramientas abajo para gestionar la plataforma."
-              : "Resumen de tu espacio de trabajo y acceso rápido a tus herramientas."}
+              ? "Tienes el control total del sistema. Accede a los módulos disponibles abajo."
+              : "Resumen de tus proyectos y herramientas disponibles."}
           </Typography>
         </Box>
 
         <Grid container spacing={4} justifyContent="center">
-          {quickActions.map((action, index) => (
+          {actionsToShow.map((action, index) => (
             <Grid item xs={12} sm={6} md={4} key={index}>
               <Card
+                onClick={() => navigate(action.route)}
                 sx={{
                   height: "100%",
                   p: 2,
@@ -90,6 +90,7 @@ const Dashboard = () => {
                   backdropFilter: "blur(10px)",
                   border: "1px solid rgba(255, 255, 255, 0.3)",
                   transition: "transform 0.2s, box-shadow 0.2s",
+                  cursor: "pointer",
                   "&:hover": {
                     transform: "scale(1.03)",
                     boxShadow: "0 8px 24px rgba(0,0,0,0.2)",

@@ -35,7 +35,7 @@ export const createStrategicPlan = async (year, payload) => {
 
 export const updateStrategicPlan = async (year, payload) => {
    try {
-    const response = await axiosInstance.patch(`/strategic-plans/${year}`, payload);
+    const response = await axiosInstance.put(`/strategic-plans/${year}`, payload);
     return response.data;
   } catch (error) {
     console.error('Error al actualizar el plan estratégico:', error);

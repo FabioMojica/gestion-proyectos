@@ -52,7 +52,7 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
-        <Route path="/planificacion/estrategica" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
+        <Route path="/planificacion/estrategica/:year?" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
         <Route path="/planificacion/operativa/:id?" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
         <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} />} />
         <Route path="/proyectos/:id" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
@@ -60,8 +60,7 @@ function AppContent() {
         <Route path="/usuarios" element={<PrivateRoute element={<UsersPage />} />} />
         <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} />} />
         <Route path="/usuario/:email" element={<UserDetailsPage />} />
-      
-        {/* 👇 Ruta para manejar páginas no encontradas */}
+   
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     

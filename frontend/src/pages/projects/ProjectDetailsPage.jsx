@@ -146,8 +146,11 @@ const ProjectDetailsPage = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setEditData(prev => ({ ...prev, [name]: value }));
+
+    const newValue = (name === 'name' || name === 'description') ? value.trimStart() : value;
+    setEditData(prev => ({ ...prev, [name]: newValue }));
   };
+
 
   const handleRemoveResponsible = async (respId, respName) => {
     const isOriginal = originalResponsibles.some(r => r.id === respId);
@@ -178,119 +181,68 @@ const ProjectDetailsPage = () => {
     }
   };
 
-  // const handleSave = async () => {
-  //   setSaving(true);
-  //   try {
-  //     await updateProject(id, editData, localImage);
-
-  //     // const newResponsibleIds = getNewResponsibleIds(project.projectResponsibles || [], responsibles);
-  //     const newResponsibleIds = getNewResponsibleIds(originalResponsibles || [], responsibles);
-
-
-  //     if (newResponsibleIds.length > 0) {
-  //       await assignProjectResponsibles({
-  //         projectId: id,
-  //         responsibles: newResponsibleIds,
-  //       });
-  //     }
-  //     const removedResponsibleIds = originalResponsibles
-  //       .map(r => r.id)
-  //       .filter(id => !responsibles.some(r => r.id === id));
-
-  //     for (const removedId of removedResponsibleIds) {
-  //       await removeResponsible(id, removedId);
-  //     }
-
-  //     const updatedProject = await fetchProjectById(id);
-
-  //     setProject(updatedProject);
-  //     setEditData({
-  //       name: updatedProject.name || '',
-  //       description: updatedProject.description || '',
-  //       image_url: updatedProject.image_url || '',
-  //     });
-  //     setResponsibles(updatedProject.projectResponsibles || []);
-  //     setOriginalResponsibles(updatedProject.projectResponsibles || []); // actualizar originales
-  //     setIsEditing(false);
-
-  //     addToast({
-  //       type: 'success', message: 'Proyecto actualizado correctamente.', action: (
-  //         <Button
-  //           onClick={() => navigate('/proyectos')}
-  //           sx={{
-  //             color: '#fff',
-  //             textDecoration: 'underline',
-  //             textTransform: 'none',
-  //           }}
-  //         >
-  //           Ir a proyectos
-  //         </Button>
-  //       ),
-  //     });
-  //   } catch (err) {
-  //     console.error(err);
-  //     addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
-  //   } finally {
-  //     setSaving(false);
-  //   }
-  // };
-
   const handleSave = async () => {
-  setSaving(true);
-  try {
-    await updateProject(id, editData, localImage);
+    setSaving(true);
+    try {
+      const cleanedData = {
+        ...editData,
+        name: editData.name.trim(),
+        description: editData.description.trim(),
+      };
 
-    // Detectar IDs nuevos y eliminados correctamente
-    const currentIds = responsibles.map(r => r.id);
-    const originalIds = originalResponsibles.map(r => r.id);
+      await updateProject(id, cleanedData, localImage);
 
-    const newResponsibleIds = currentIds.filter(id => !originalIds.includes(id));
-    const removedResponsibleIds = originalIds.filter(id => !currentIds.includes(id));
+      // Detectar IDs nuevos y eliminados correctamente
+      const currentIds = responsibles.map(r => r.id);
+      const originalIds = originalResponsibles.map(r => r.id);
 
-    // Agregar nuevos responsables
-    if (newResponsibleIds.length > 0) {
-      await assignProjectResponsibles({
-        projectId: id,
-        responsibles: newResponsibleIds,
+      const newResponsibleIds = currentIds.filter(id => !originalIds.includes(id));
+      const removedResponsibleIds = originalIds.filter(id => !currentIds.includes(id));
+
+      // Agregar nuevos responsables
+      if (newResponsibleIds.length > 0) {
+        await assignProjectResponsibles({
+          projectId: id,
+          responsibles: newResponsibleIds,
+        });
+      }
+
+      // Eliminar responsables quitados
+      for (const removedId of removedResponsibleIds) {
+        await removeResponsible(id, removedId);
+      }
+
+      const updatedProject = await fetchProjectById(id);
+
+      setProject(updatedProject);
+      setEditData({
+        name: updatedProject.name || '',
+        description: updatedProject.description || '',
+        image_url: updatedProject.image_url || '',
       });
+      setResponsibles(updatedProject.projectResponsibles || []);
+      setOriginalResponsibles(updatedProject.projectResponsibles || []);
+      setIsEditing(false);
+
+      addToast({
+        type: 'success',
+        message: 'Proyecto actualizado correctamente.',
+        action: (
+          <Button
+            onClick={() => navigate('/proyectos')}
+            sx={{ color: '#fff', textDecoration: 'underline', textTransform: 'none' }}
+          >
+            Ir a proyectos
+          </Button>
+        ),
+      });
+    } catch (err) {
+      console.error(err);
+      addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
+    } finally {
+      setSaving(false);
     }
-
-    // Eliminar responsables quitados
-    for (const removedId of removedResponsibleIds) {
-      await removeResponsible(id, removedId);
-    }
-
-    const updatedProject = await fetchProjectById(id);
-
-    setProject(updatedProject);
-    setEditData({
-      name: updatedProject.name || '',
-      description: updatedProject.description || '',
-      image_url: updatedProject.image_url || '',
-    });
-    setResponsibles(updatedProject.projectResponsibles || []);
-    setOriginalResponsibles(updatedProject.projectResponsibles || []);
-    setIsEditing(false);
-
-    addToast({
-      type: 'success',
-      message: 'Proyecto actualizado correctamente.',
-      action: (
-        <Button
-          onClick={() => navigate('/proyectos')}
-          sx={{ color: '#fff', textDecoration: 'underline', textTransform: 'none' }}
-        >
-          Ir a proyectos
-        </Button>
-      ),
-    });
-  } catch (err) {
-    console.error(err);
-    addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
-  } finally {
-    setSaving(false);
-  }
-};
+  };
 
 
 
@@ -329,7 +281,7 @@ const ProjectDetailsPage = () => {
     try {
       await deleteProjectById(id);
       addToast({ type: 'success', message: 'Proyecto eliminado correctamente.' });
-      navigate('/proyectos'); 
+      navigate('/proyectos');
     } catch (err) {
       addToast({ type: 'error', message: 'Error al eliminar proyecto.' });
     }
@@ -339,47 +291,48 @@ const ProjectDetailsPage = () => {
     <>
       {!isEditing && (
         <>
-        <Box
-          sx={{
-            position: 'fixed',
-            top: 80,
-            right: 16,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            cursor: 'pointer',
-            zIndex: 500,
-            userSelect: 'none',
-          }}
-          onClick={() => navigate(`/planificacion/operativa/${id}`)}
-          aria-label="Ver plan operativo"
-          title="Ver plan operativo"
-        >
-          <ArrowUpwardIcon color="primary" sx={{ fontSize: 36, transform: 'rotate(90deg)' }} />
-          <Typography variant="caption" color="primary" sx={{ mt: 0.5 }}>
-            Ver plan operativo
-          </Typography>
-        </Box>
-
-        <Tooltip title={`Borrar el proyecto`}>
-            <IconButton
-              color="error"
-              sx={{
-                position: 'absolute',
-                top: 80,
-                left: 20,
-                zIndex: 500,
-                backgroundColor: '#fff',
-                boxShadow: 3,
-                '&:hover': {
-                  backgroundColor: '#fdd',
-                },
-              }}
-              onClick={() => setDeleteDialogOpen(true)}
-            >
-              <DeleteOutlineIcon fontSize="medium"/>
-            </IconButton>
-          </Tooltip>
+          <Box
+            sx={{
+              position: 'fixed',
+              top: 80,
+              right: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              cursor: 'pointer',
+              zIndex: 500,
+              userSelect: 'none',
+            }}
+            onClick={() => navigate(`/planificacion/operativa/${id}`)}
+            aria-label="Ver plan operativo"
+            title="Ver plan operativo"
+          >
+            <ArrowUpwardIcon color="primary" sx={{ fontSize: 36, transform: 'rotate(90deg)' }} />
+            <Typography variant="caption" color="primary" sx={{ mt: 0.5 }}>
+              Ver plan operativo
+            </Typography>
+          </Box>
+          {user?.role === 'admin' && (
+            <Tooltip title={`Borrar el proyecto`}>
+              <IconButton
+                color="error"
+                sx={{
+                  position: 'absolute',
+                  top: 80,
+                  left: 20,
+                  zIndex: 500,
+                  backgroundColor: '#fff',
+                  boxShadow: 3,
+                  '&:hover': {
+                    backgroundColor: '#fdd',
+                  },
+                }}
+                onClick={() => setDeleteDialogOpen(true)}
+              >
+                <DeleteOutlineIcon fontSize="medium" />
+              </IconButton>
+            </Tooltip>
+          )}
         </>
       )}
 
@@ -775,7 +728,7 @@ const ProjectDetailsPage = () => {
         <Box sx={{ mt: 4, textAlign: 'center' }}>
           {isEditing ? (
             <>
-              <Button variant="contained" color="success" onClick={handleSave} disabled={saving}>
+              <Button variant="contained" color="success" onClick={handleSave} disabled={saving || (editData.name === '' || editData.description === '')}>
                 {saving ? 'Guardando...' : 'Guardar'}
               </Button>
               <Button variant="outlined" color="inherit" onClick={handleCancel} sx={{ ml: 1 }}>

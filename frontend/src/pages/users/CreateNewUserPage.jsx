@@ -37,7 +37,7 @@ const CreateNewUserPage = () => {
     const [passwordValid, setPasswordValid] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [role, setRole] = useState('coordinator');
-    const [state, setState] = useState('habilitado'); 
+    const [state, setState] = useState('habilitado');
 
 
     const [imagePreview, setImagePreview] = useState(null);
@@ -102,10 +102,10 @@ const CreateNewUserPage = () => {
     const handleCreateUser = async () => {
         try {
             const formData = new FormData();
-            formData.append('firstName', firstName);
-            formData.append('lastName', lastName);
-            formData.append('email', email);
-            formData.append('password', password);
+            formData.append('firstName', firstName.trim());
+            formData.append('lastName', lastName.trim());
+            formData.append('email', email.trim());
+            formData.append('password', password.trim());
             formData.append('role', role);
             formData.append('state', state);
             if (imageFile) formData.append('file', imageFile);
@@ -118,7 +118,7 @@ const CreateNewUserPage = () => {
             navigate('/usuarios');
 
         } catch (error) {
-            if(error.message === 'El correo ya está registrado') {
+            if (error.message === 'El correo ya está registrado') {
                 addToast({ type: 'error', message: 'El correo electrónico ya tiene una cuenta. Intenténtalo de nuevo con otro correo' });
             } else {
                 console.log(error);
@@ -194,9 +194,19 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Nombre"
                     value={firstName}
+                    // onChange={(e) => {
+                    //     const val = e.target.value;
+                    //     if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+                    //         setFirstName(val);
+                    //     }
+                    // }}
                     onChange={(e) => {
                         const val = e.target.value;
-                        if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+                        if (
+                            val.length <= 30 &&
+                            /^[a-zA-ZÀ-ÿ\s]*$/.test(val) &&
+                            !val.startsWith(' ')  // bloqueo explícito de espacio al inicio
+                        ) {
                             setFirstName(val);
                         }
                     }}
@@ -207,9 +217,14 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Apellido"
                     value={lastName}
+
                     onChange={(e) => {
                         const val = e.target.value;
-                        if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+                        if (
+                            val.length <= 30 &&
+                            /^[a-zA-ZÀ-ÿ\s]*$/.test(val) &&
+                            !val.startsWith(' ')
+                        ) {
                             setLastName(val);
                         }
                     }}
@@ -246,7 +261,7 @@ const CreateNewUserPage = () => {
                 inputProps={{ maxLength: 30 }}
             />
 
-            <TextField 
+            <TextField
                 label="Contraseña"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
@@ -384,7 +399,7 @@ const CreateNewUserPage = () => {
                                 Eliminado: Solo el rol coordinador no tendrá acceso al sistema (continúa en la base de datos)
                             </Box>
                         </Box>
-                    } 
+                    }
                     placement="right"
                 >
                     <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />

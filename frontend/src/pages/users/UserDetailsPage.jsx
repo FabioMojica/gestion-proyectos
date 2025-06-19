@@ -12,11 +12,11 @@ import {
   Tooltip,
 } from '@mui/material';
 import {
-    Visibility,
-    VisibilityOff,
-    InfoOutlined,
-    ContentCopy,
-    Refresh,
+  Visibility,
+  VisibilityOff,
+  InfoOutlined,
+  ContentCopy,
+  Refresh,
 } from '@mui/icons-material';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
@@ -141,19 +141,44 @@ const UserDetailsPage = () => {
     setEditData((prev) => ({ ...prev, image_url: '' }));
   };
 
+  // const getChangedFields = () => {
+  //   const changed = {};
+  //   for (const key in editData) {
+  //     if (key === 'image_url' && localImage) {
+  //       changed['file'] = localImage;
+  //       continue;
+  //     }
+  //     if (editData[key] !== user[key]) {
+  //       changed[key] = editData[key];
+  //     }
+  //   }
+  //   return changed;
+  // };
+
   const getChangedFields = () => {
-    const changed = {};
-    for (const key in editData) {
-      if (key === 'image_url' && localImage) {
-        changed['file'] = localImage;
-        continue;
+  const changed = {};
+  for (const key in editData) {
+    if (key === 'image_url' && localImage) {
+      changed['file'] = localImage;
+      continue;
+    }
+
+    // Si es uno de los campos que queremos trimEnd, lo limpiamos antes de comparar
+    if (['firstName', 'lastName', 'email'].includes(key)) {
+      const trimmedValue = editData[key].trimEnd();
+      if (trimmedValue !== (user[key] || '')) {
+        changed[key] = trimmedValue;
       }
+    } else {
+      // Para los demás campos comparamos normalmente
       if (editData[key] !== user[key]) {
         changed[key] = editData[key];
       }
     }
-    return changed;
-  };
+  }
+  return changed;
+};
+
 
   const handleSave = async () => {
     setSaving(true);
@@ -380,14 +405,14 @@ const UserDetailsPage = () => {
                         p: '2px',
                       }}
                     >
-                      <RenderAvatar image={project.image_url} fallbackText={project.name} size={32} alt={project.name} type="project"/>
+                      <RenderAvatar image={project.image_url} fallbackText={project.name} size={32} alt={project.name} type="project" />
                     </Box>
                   </Tooltip>
                 ))}
               </Box>
             </>
           ) : (
-            <Typography variant="body2" color="textSecondary" sx={{mb: 3}}>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
               Este usuario no tiene proyectos asignados
             </Typography>
           )}
@@ -397,12 +422,23 @@ const UserDetailsPage = () => {
           <TextField
             label="Nombre"
             value={editData.firstName}
+            // onChange={(e) => {
+            //   const val = e.target.value;
+            //   if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+            //     setEditData(prev => ({ ...prev, firstName: val }));
+            //   }
+            // }}
             onChange={(e) => {
               const val = e.target.value;
+              // Bloquea si empieza con espacio
+              if (val.startsWith(' ')) return;
+
               if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
                 setEditData(prev => ({ ...prev, firstName: val }));
               }
             }}
+             InputProps={{
+            readOnly: !canEditFields || !isEditing,}}
             required
             fullWidth
             inputProps={{ maxLength: 30 }}
@@ -411,12 +447,23 @@ const UserDetailsPage = () => {
           <TextField
             label="Apellido"
             value={editData.lastName}
+            // onChange={(e) => {
+            //   const val = e.target.value;
+            //   if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+            //     setEditData(prev => ({ ...prev, lastName: val }));
+            //   }
+            // }}
             onChange={(e) => {
-              const val = e.target.value;
-              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-                setEditData(prev => ({ ...prev, lastName: val }));
-              }
-            }}
+  const val = e.target.value;
+  // Bloquea si empieza con espacio
+  if (val.startsWith(' ')) return;
+
+  if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+    setEditData(prev => ({ ...prev, lastName: val }));
+  }
+}}
+ InputProps={{
+            readOnly: !canEditFields || !isEditing,}}
             required
             fullWidth
             inputProps={{ maxLength: 30 }}
@@ -447,51 +494,51 @@ const UserDetailsPage = () => {
         />
 
         {(authRole === 'admin' && isEditing) && (
-          <Box sx={{display: 'flex', flexDirection: 'row'}}>
+          <Box sx={{ display: 'flex', flexDirection: 'row' }}>
 
-          <TextField 
-                label="Nueva contraseña"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => {
-                    setPassword(e.target.value);
-                    setPasswordValid(validatePassword(e.target.value));
-                }}
-                error={password.length > 0 && !passwordValid}
-                helperText={
-                    !passwordValid && password.length > 0
-                        ? 'Sin espacios, mínimo 8 caracteres, una mayúscula, un número, un símbolo'
-                        : ''
-                }
-                required
-                fullWidth
-                InputProps={{
-                    endAdornment: (
-                        <>
-                            <InputAdornment position="end">
-                                <Tooltip title="Mostrar/ocultar">
-                                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                                    </IconButton>
-                                </Tooltip>
-                            </InputAdornment>
-                            <InputAdornment position="end">
-                                <Tooltip title="Generar contraseña segura">
-                                    <IconButton onClick={handleGeneratePassword} edge="end">
-                                        <Refresh />
-                                    </IconButton>
-                                </Tooltip>
-                            </InputAdornment>
-                            <InputAdornment position="end">
-                                <Tooltip title="Copiar contraseña">
-                                    <IconButton onClick={() => handleCopy(password)} edge="end">
-                                        <ContentCopy />
-                                    </IconButton>
-                                </Tooltip>
-                            </InputAdornment>
-                        </>
-                    )
-                }}
+            <TextField
+              label="Nueva contraseña"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setPasswordValid(validatePassword(e.target.value));
+              }}
+              error={password.length > 0 && !passwordValid}
+              helperText={
+                !passwordValid && password.length > 0
+                  ? 'Sin espacios, mínimo 8 caracteres, una mayúscula, un número, un símbolo'
+                  : ''
+              }
+              required
+              fullWidth
+              InputProps={{
+                endAdornment: (
+                  <>
+                    <InputAdornment position="end">
+                      <Tooltip title="Mostrar/ocultar">
+                        <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </Tooltip>
+                    </InputAdornment>
+                    <InputAdornment position="end">
+                      <Tooltip title="Generar contraseña segura">
+                        <IconButton onClick={handleGeneratePassword} edge="end">
+                          <Refresh />
+                        </IconButton>
+                      </Tooltip>
+                    </InputAdornment>
+                    <InputAdornment position="end">
+                      <Tooltip title="Copiar contraseña">
+                        <IconButton onClick={() => handleCopy(password)} edge="end">
+                          <ContentCopy />
+                        </IconButton>
+                      </Tooltip>
+                    </InputAdornment>
+                  </>
+                )
+              }}
             />
             <Tooltip title="Si usted ingresa una contraseña válida al editar el usario y presiona guardar, reemplazará la anterior contraseña de este usuario">
               <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />

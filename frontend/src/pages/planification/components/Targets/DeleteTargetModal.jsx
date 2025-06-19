@@ -32,7 +32,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     marginX: 1,
                 }}
             >
-                ⚠️ Ten en cuenta que el objetivo eliminará también sus indicadores y programas.
+                ⚠️ Ten en cuenta que tambien se eliminará sus indicadores y programas(y proyectos dentro).
             </Typography>
             <DialogContent sx={{ padding: 2 }}>
 

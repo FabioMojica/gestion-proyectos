@@ -17,20 +17,17 @@ const StrategicPlanningTable = ({ year }) => {
   const [selectedColumnIndex, setSelectedColumnIndex] = useState(null);
 
   const handleItemClick = (item, columnIndex) => {
-    console.log(item);
     if (!item.children) return;
     const newColumns = columns.map((col, index) => {
       if (index === columnIndex + 1) {
-        // Actualiza el nombre de la carpeta seleccionada en la columna correcta
         setSelectedFolderNames(prev => {
           const newNames = [...prev];
-          newNames[columnIndex + 1] = item.name; // Actualiza el nombre en el índice de la columna siguiente
+          newNames[columnIndex + 1] = item.name; 
           return newNames;
         });
-        console.log(item.name); // Asegúrate de ver el nombre en la consola
         return { ...col, items: item.children };
       } else if (index > columnIndex + 1) {
-        return { ...col, items: [] }; // Limpia las columnas siguientes
+        return { ...col, items: [] }; 
       }
       return col;
     });

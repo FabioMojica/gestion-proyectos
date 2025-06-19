@@ -7,6 +7,7 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 
 import { fetchOperationalPlanOfProject, fetchAllOperationalProjects } from "../../../api/operationalProjects";
 import ExportMenu from "./ExportMenu";
+import { useToast } from "../../../contexts/ToastContext";
 
 const defaultColumns = [
   {
@@ -79,7 +80,6 @@ const defaultColumns = [
       );
     }
   },
-
   {
     field: 'resources',
     headerName: 'Recursos',
@@ -101,6 +101,29 @@ const defaultColumns = [
               <li key={index} style={{ lineHeight: 1.2 }}><strong>{index + 1}. </strong> {res}</li>
             ))}
           </ol>
+        </div>
+      );
+    }
+  },
+  {
+    field: 'budget',
+    headerName: 'Presupuesto',
+    flex: 1.5,
+    minWidth: 150,
+    sortable: false,
+    renderCell: (params) => {
+      const { amount = '', description = '' } = params.value || {};
+      if (!amount && !description) return null;
+
+      return (
+        <div style={{
+          whiteSpace: 'normal',
+          wordBreak: 'break-word',
+          lineHeight: 1.4,
+          width: '100%'
+        }}>
+          <div><strong>Monto:</strong> {amount}</div>
+          <div><strong>Descripción:</strong> {description}</div>
         </div>
       );
     }
@@ -146,6 +169,8 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
   const [rows, setRows] = useState([]);
   const [loadingRows, setLoadingRows] = useState(false);
   const [gridKey, setGridKey] = useState(0);
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const addToast = useToast();
 
   const handleProjectChange = (newId) => {
     if (onProjectIdChange) {
@@ -164,6 +189,7 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
         const projectsData = await fetchAllOperationalProjects();
         setProjects(projectsData);
       } catch (error) {
+        addToast({ type: 'error', message: 'Error obteniendo los proyectos. Inténtalo de nuevo más tarde.'})
         console.error("Error cargando proyectos", error);
       } finally {
         setLoadingProjectsList(false);
@@ -203,7 +229,10 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
         }));
 
         setRows(transformedRows);
+        setHasLoadError(false);
       } catch (error) {
+        setHasLoadError(true);
+        addToast({ type: 'error', message: 'Error al obtener la planificacíon operativa del proyecto. Inténtalo de nuevo más tarde.' });
         console.error("Error al cargar filas del proyecto", error);
       } finally {
         setLoadingRows(false);
@@ -216,6 +245,10 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
   const resetColumnWidths = () => {
     setGridKey(prev => prev + 1);
   };
+
+  if (hasLoadError) {
+    return null; 
+  }
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

@@ -8,17 +8,26 @@ import { getAllStrategicPlans, getStrategicPlanByYear } from "../../api/strategi
 import AddIcon from '@mui/icons-material/Add';
 import { useToast } from "../../contexts/ToastContext";
 import { normalizePlanData } from "../../utils/normalizePlanData";
+import { useNavigate, useParams } from "react-router-dom";
 
 const StrategicPlanningDashboardPage = () => {
-  const addToast = useToast();
+  const { year } = useParams();
+  const navigate = useNavigate();
+
   const currentYear = new Date().getFullYear();
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const initialYear = year ? parseInt(year, 10) : currentYear;
+  const [selectedYear, setSelectedYear] = useState(initialYear);
+  
+  const addToast = useToast();
+  // const currentYear = new Date().getFullYear();
+  // const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedView, setSelectedView] = useState("Columna");
   const [allPlans, setAllPlans] = useState([]);
   const [showColumnsView, setShowColumnsView] = useState(false);
   const [planData, setPlanData] = useState(null);
   const [isChildDirty, setIsChildDirty] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
 
 
   useEffect(() => {
@@ -51,6 +60,7 @@ const StrategicPlanningDashboardPage = () => {
     setSelectedYear(newYear);
     setPlanData(null);
     setShowColumnsView(false);
+    navigate(`/planificacion/estrategica/${newYear}`, { replace: true });
   };
 
   useEffect(() => {

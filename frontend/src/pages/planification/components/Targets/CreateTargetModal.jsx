@@ -67,7 +67,7 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
                     backgroundColor: 'white',
                     padding: 3,
                     borderRadius: 2,
-                    width: 400,
+                    width: 420,
                     boxShadow: 3,
                     display: 'flex',
                     flexDirection: 'column',

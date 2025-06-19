@@ -5,7 +5,6 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, 
 import RenderAvatar from '../../../../generalcomponents/RenderAvatar';
 
 const DeleteProgramModal = ({ open, onClose, program, onDelete }) => {
-    console.log("programa a eliminar", program);
     const [showModal, setShowModal] = useState(open);
 
     useEffect(() => {
@@ -59,6 +58,7 @@ const DeleteProgramModal = ({ open, onClose, program, onDelete }) => {
                                         image={project.image_url}
                                         fallbackText={project.name}
                                         size={38}
+                                        type="project"
                                     />
                                     <Box sx={{ width: '30%' }}>
                                         <Box

@@ -44,7 +44,7 @@ const CreateNewProjectPage = () => {
     const [search, setSearch] = useState('');
     const [anchorEl, setAnchorEl] = useState(null);
     const [filterState, setFilterState] = useState('todos');
-    const [filterRole, setFilterRole] = useState('todos'); 
+    const [filterRole, setFilterRole] = useState('todos');
 
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
@@ -113,8 +113,8 @@ const CreateNewProjectPage = () => {
     const handleCreateProject = async () => {
         try {
             const formData = new FormData();
-            formData.append('name', name);
-            formData.append('description', description);
+            formData.append('name', name.trim());
+            formData.append('description', description.trim());
             if (responsables.length > 0) {
                 responsables.forEach((r, index) => {
                     formData.append(`responsibles[${index}]`, r.id);
@@ -181,53 +181,55 @@ const CreateNewProjectPage = () => {
         <Box sx={{ maxWidth: 600, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2, p: 4 }}>
             <Typography variant="h4" align="center">Crear Nuevo Proyecto</Typography>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, position: 'relative', width: 120, height: 120 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, position: 'relative' }}>
+                <Box sx={{ display: 'flex', position: 'relative', width: 120, height: 120 }}>
+                    <RenderAvatar
+                        image={imagePreview}
+                        fallbackText={name}
+                        size={120}
+                        alt={name || "avatar proyecto"}
+                        type="project"
+                    />
 
-                <RenderAvatar
-                    image={imagePreview}
-                    fallbackText={name}
-                    size={120}
-                    alt={name || "avatar proyecto"}
-                    type="project"
-                />
+                    {imagePreview && (
+                        <IconButton
+                            size="small"
+                            onClick={handleRemoveImage}
+                            sx={{
+                                position: 'absolute',
+                                bottom: 4,
+                                right: 4,
+                                backgroundColor: 'white',
+                                border: '1px solid #ccc',
+                                '&:hover': { backgroundColor: 'error.main', color: 'white' },
+                            }}
+                            aria-label="borrar imagen"
+                        >
+                            <CloseIcon fontSize="small" />
+                        </IconButton>
+                    )}
+                </Box>
 
-                {imagePreview && (
-                    <IconButton
-                        size="small"
-                        onClick={handleRemoveImage}
-                        sx={{
-                            position: 'absolute',
-                            bottom: 4,
-                            right: 4,
-                            backgroundColor: 'white',
-                            border: '1px solid #ccc',
-                            '&:hover': { backgroundColor: 'error.main', color: 'white' },
-                        }}
-                        aria-label="borrar imagen"
-                    >
-                        <CloseIcon fontSize="small" />
-                    </IconButton>
-                )}
+
+                <label htmlFor="upload-image">
+                    <Input
+                        accept="image/*"
+                        id="upload-image"
+                        type="file"
+                        sx={{ display: 'none' }}
+                        onChange={handleImageChange}
+                        inputRef={fileInputRef}
+                    />
+                    <Button variant="outlined" component="span">
+                        {imagePreview ? 'Cambiar Imagen' : 'Subir Imagen (Opcional)'}
+                    </Button>
+                </label>
             </Box>
-
-            <label htmlFor="upload-image">
-                <Input
-                    accept="image/*"
-                    id="upload-image"
-                    type="file"
-                    sx={{ display: 'none' }}
-                    onChange={handleImageChange}
-                    inputRef={fileInputRef}
-                />
-                <Button variant="outlined" component="span">
-                    {imagePreview ? 'Cambiar Imagen' : 'Subir Imagen (Opcional)'}
-                </Button>
-            </label>
 
             <TextField
                 label="Nombre del Proyecto"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value.trimStart())}
                 required
                 fullWidth
             />
@@ -235,7 +237,7 @@ const CreateNewProjectPage = () => {
             <TextField
                 label="Descripción"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => setDescription(e.target.value.trimStart())}
                 required
                 multiline
                 rows={2}

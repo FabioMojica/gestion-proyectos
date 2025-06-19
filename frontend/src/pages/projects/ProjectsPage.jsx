@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { fetchAllOperationalProjects } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { useAuth } from '../../contexts/AuthProvider';
+import { useToast } from '../../contexts/ToastContext';
 import RenderAvatar from '../../generalcomponents/RenderAvatar';
 
 const ProjectsPage = () => {
@@ -26,6 +27,7 @@ const ProjectsPage = () => {
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const addToast = useToast();
 
     const { user } = useAuth();
 
@@ -36,6 +38,7 @@ const ProjectsPage = () => {
                 console.log(data);
                 setProjects(data);
             } catch (error) {
+                addToast({ type: "error", message: "Error obteniendo los proyectos. Inténtalo de nuevo más tarde."})
                 console.error('Error al cargar los proyectos:', error);
             } finally {
                 setLoading(false);

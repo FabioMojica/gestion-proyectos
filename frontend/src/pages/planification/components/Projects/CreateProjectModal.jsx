@@ -7,7 +7,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { fetchAllOperationalProjects } from "../../../../api/operationalProjects.js";
 import RenderAvatar from '../../../../generalcomponents/RenderAvatar.jsx';
 
-const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = []}) => {
+const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = [] }) => {
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -17,7 +17,6 @@ const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = []}) =
     if (open) {
       loadProjects();
     } else {
-      // limpiar estado cuando se cierra el modal
       setProjects([]);
       setSelectedProjectId(null);
       setErrorLoading(false);
@@ -30,7 +29,6 @@ const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = []}) =
       setLoading(true);
       setErrorLoading(false);
       const data = await fetchAllOperationalProjects();
-      console.log("data de un ", data)
       setProjects(data);
     } catch (error) {
       console.error('Error al cargar proyectos operativos:', error);
@@ -92,25 +90,29 @@ const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = []}) =
               disabled={loading}
             >
               {projects.map(project => {
-                const alreadyAssigned = !!project.program || assignedProyectIds.includes(project.id);
-                const tooltipText = project.program
-                  // ? `Este proyecto ya pertenece al programa: ${project.program.name}`
-                  ? `Este proyecto ya pertenece al programa: ${project.program.name}, planificación estratégica ${project.program.objective?.strategicPlan?.year ?? 'desconocida'}`
-                  : assignedProyectIds.includes(project.id)
+                const alreadyAssigned = assignedProyectIds.includes(project.id);
+                const hasProgram = !!project.program;
+
+                const disabled = hasProgram || alreadyAssigned;
+
+                const tooltipText = hasProgram
+                  ? `Este proyecto ya pertenece al programa: "${project.program.name}", planificación estratégica ${project.program.objective?.strategicPlan?.year ?? 'desconocida'}`
+                  : alreadyAssigned
                     ? `Este proyecto ya ha sido asignado previamente`
                     : '';
 
                 const menuItemContent = (
-                  <Box display="flex" alignItems="center" width="100%" opacity={alreadyAssigned ? 0.5 : 1}>
+                  <Box display="flex" alignItems="center" width="100%" opacity={disabled ? 0.5 : 1}>
                     <Box display="flex" alignItems="center" gap={1}>
                       <RenderAvatar
                         image={project.image}
                         fallbackText={project.name}
                         size={30}
+                        type="project"
                       />
                       <Typography variant="body1">{project.name}</Typography>
                     </Box>
-                    {alreadyAssigned && (
+                    {disabled && (
                       <Box ml="auto">
                         <InfoOutlinedIcon color="warning" fontSize="small" />
                       </Box>
@@ -118,7 +120,7 @@ const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = []}) =
                   </Box>
                 );
 
-                return alreadyAssigned ? (
+                return disabled ? (
                   <Tooltip
                     key={project.id}
                     title={tooltipText}

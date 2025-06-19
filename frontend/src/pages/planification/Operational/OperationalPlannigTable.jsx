@@ -41,6 +41,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     const [projects, setProjects] = useState([]);
     const [saving, setSaving] = useState(false);
     const [initialRows, setInitialRows] = useState([]);
+    const [hasLoadError, setHasLoadError] = useState(false);
 
     useEffect(() => {
         if (!projectId) {
@@ -73,9 +74,11 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                 }));
                 setRows(transformedRows);
                 setInitialRows(transformedRows);
+                setHasLoadError(false);
             } catch (error) {
-                addToast({ type: 'error', message: 'Error al cargar el proyecto' });
+                addToast({ type: 'error', message: 'Error al cargar el proyecto. Inténtalo de nuevo más tarde' });
                 console.error("Error al cargar proyecto", error);
+                setHasLoadError(true);
             } finally {
                 setLoadingProjectDetails(false);
             }
@@ -90,7 +93,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                 const res = await fetchAllOperationalProjects();
                 setProjects(res);
             } catch (error) {
-                addToast({ type: 'error', message: 'Error al cargar lista de proyectos' });
+                addToast({ type: 'error', message: 'Error al cargar lista de proyectos. Inténtalo de nuevo más tarde.' });
             } finally {
                 setLoadingProjectsList(false);
             }
@@ -478,9 +481,9 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
             setInitialRows(updatedRows);
             setRows(updatedRows);
 
-            addToast({ type: 'success', message: 'Filas guardadas correctamente.' });
+            addToast({ type: 'success', message: 'Plan operativo guardado correctamente.' });
         } catch (error) {
-            addToast({ type: 'error', message: 'Ocurrió un error al guardar.' });
+            addToast({ type: 'error', message: 'Ocurrió un error al guardar el plan opertivo. Inténtalo de nuevo más tarde' });
             console.error("Error al guardar filas", error);
         } finally {
             setSaving(false);
@@ -496,6 +499,9 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
         );
     }
 
+    if (hasLoadError) {
+        return null;
+    }
 
     return (
         <>
@@ -513,7 +519,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                                         handleProjectChange(newId);
                                     }}
                                     renderInput={(params) => (
-                                        <TextField {...params} label="Proyecto" placeholder="Buscar proyecto..." />
+                                        <TextField {...params} label="Selecciona un proyecto" placeholder="Buscar proyecto..." />
                                     )}
                                 />
                             ) : (
@@ -530,6 +536,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                                             image={selectedProject.image}
                                             fallbackText={selectedProject.name}
                                             size={56}
+                                            type="project"
                                         />
                                     </IconButton>
                                 </Tooltip>
@@ -568,83 +575,125 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                     )}
                 </Box>
                 <Divider sx={{ mb: 1 }} />
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                    {columns.map(({ title, key, component: Component }) => (
-                        <Paper
-                            key={key}
-                            sx={{ minWidth: 200, padding: 2, boxShadow: 3, borderRadius: 2 }}
-                        >
-                            <Box
-                                sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 40 }}
-                            >
-                                <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                                    {title}
-                                </Typography>
-                            </Box>
-                            <Divider sx={{ mb: 1 }} />
-                            {rows.map((row, index) => (
-                                <Box
-                                    key={index}
-                                    onMouseEnter={() => handleMouseEnter(index)}
-                                    onMouseLeave={handleMouseLeave}
-                                    onContextMenu={(e) => handleContextMenu(e, index)}
-                                    sx={{
-                                        backgroundColor: hoveredRow === index ? 'rgba(0, 0, 255, 0.2)' : 'transparent',
-                                        borderRadius: 1,
-                                        padding: 0.5,
-                                        transition: 'background-color 0.2s',
-                                        cursor: 'pointer',
-                                        height: 180,
-                                        marginBottom: 1
-                                    }}
-                                >
-                                    <Component
-                                        value={row[key]}
-                                        index={index}
-                                        sx={{ height: "100%", overflow: 'auto' }}
-                                    />
-                                </Box>
-                            ))}
-                        </Paper>
-                    ))}
-                </Box>
-            </Box>
-            {projectId && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
-                    <Tooltip
-                        title="Añadir fila"
-                        arrow
-                        componentsProps={{
-                            tooltip: {
-                                sx: {
-                                    fontSize: '0.8rem',
-                                    backgroundColor: 'rgba(0,0,0,0.75)',
-                                    color: 'white',
-                                    px: 2,
-                                    py: 0.5
-                                },
-                            },
+                {rows.length === 0 && !loadingProjectDetails && projectId ? (
+                    <Box
+                        sx={{
+                            width: '100%',
+                            minHeight: 200,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            backgroundColor: '#f9f9f9',
+                            border: '2px dashed #ccc',
+                            borderRadius: 2,
+                            py: 4,
+                            my: 2,
                         }}
                     >
-                        <IconButton
-                            onClick={handleAddRow}
-                            color="primary"
-                            sx={{
-                                borderRadius: '50%',
-                                width: 50,
-                                height: 50,
-                                padding: 0,
-                                '&:hover': {
-                                    backgroundColor: 'rgba(25, 118, 210, 0.15)',
+                        <Typography variant="h6" color="text.secondary" gutterBottom>
+                            Sin plan operativo registrado
+                        </Typography>
+                        <Tooltip title="Crear nuevo plan operativo">
+                            <IconButton
+                                color="primary"
+                                onClick={handleAddRow}
+                                sx={{
+                                    mt: 1,
+                                    border: '2px dashed #1976d2',
                                     borderRadius: '50%',
-                                },
-                            }}
-                        >
-                            <AddIcon />
-                        </IconButton>
-                    </Tooltip>
-                </Box>
-            )}
+                                    width: 60,
+                                    height: 60,
+                                    '&:hover': {
+                                        backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                                    },
+                                }}
+                            >
+                                <AddIcon sx={{ fontSize: 32 }} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                ) : (
+                    projectId && (
+                        <>
+                            <Box sx={{ display: 'flex', gap: 2 }}>
+                                {columns.map(({ title, key, component: Component }) => (
+                                    <Paper
+                                        key={key}
+                                        sx={{ minWidth: 200, padding: 2, boxShadow: 3, borderRadius: 2 }}
+                                    >
+                                        <Box
+                                            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 40 }}
+                                        >
+                                            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                                                {title}
+                                            </Typography>
+                                        </Box>
+                                        <Divider sx={{ mb: 1 }} />
+                                        {rows.map((row, index) => (
+                                            <Box
+                                                key={index}
+                                                onMouseEnter={() => handleMouseEnter(index)}
+                                                onMouseLeave={handleMouseLeave}
+                                                onContextMenu={(e) => handleContextMenu(e, index)}
+                                                sx={{
+                                                    backgroundColor: hoveredRow === index ? 'rgba(0, 0, 255, 0.2)' : 'transparent',
+                                                    borderRadius: 1,
+                                                    padding: 0.5,
+                                                    transition: 'background-color 0.2s',
+                                                    cursor: 'pointer',
+                                                    height: 180,
+                                                    marginBottom: 1
+                                                }}
+                                            >
+                                                <Component
+                                                    value={row[key]}
+                                                    index={index}
+                                                    sx={{ height: "100%", overflow: 'auto' }}
+                                                />
+                                            </Box>
+                                        ))}
+                                    </Paper>
+                                ))}
+                            </Box>
+
+                            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+                                <Tooltip
+                                    title="Añadir fila"
+                                    arrow
+                                    componentsProps={{
+                                        tooltip: {
+                                            sx: {
+                                                fontSize: '0.8rem',
+                                                backgroundColor: 'rgba(0,0,0,0.75)',
+                                                color: 'white',
+                                                px: 2,
+                                                py: 0.5
+                                            },
+                                        },
+                                    }}
+                                >
+                                    <IconButton
+                                        onClick={handleAddRow}
+                                        color="primary"
+                                        sx={{
+                                            borderRadius: '50%',
+                                            width: 50,
+                                            height: 50,
+                                            padding: 0,
+                                            '&:hover': {
+                                                backgroundColor: 'rgba(25, 118, 210, 0.15)',
+                                                borderRadius: '50%',
+                                            },
+                                        }}
+                                    >
+                                        <AddIcon />
+                                    </IconButton>
+                                </Tooltip>
+                            </Box>
+                        </>
+                    ))}
+            </Box>
 
             <Menu
                 open={contextMenu !== null}

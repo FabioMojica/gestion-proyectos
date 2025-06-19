@@ -7,7 +7,6 @@ import ViewEditTarget from './ViewEditTarget';
  
 const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
 
-    console.log("----11111>", target);
     const [showViewTarget, setShowViewTarget] = useState(false);
 
     const handleViewTarget = () => {

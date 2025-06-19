@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthProvider';
 import { loginUserApi } from '../../../api/auth';
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
 import { TextField, Button, Card, CardContent, Typography, IconButton, InputAdornment } from '@mui/material';
-import { useToast } from '../../../contexts/ToastContext';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -13,7 +12,13 @@ const LoginPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   const navigate = useNavigate();
-  const { loginUser } = useAuth();
+  const { loginUser, isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const togglePasswordVisibility = () => {
     setShowPassword((prevState) => !prevState);
@@ -21,16 +26,11 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("que pasa")
-    
+  
     const userData = { email, password };
-
-    console.log(userData);
     
     try {
       const data = await loginUserApi(userData);
-      
-      console.log(data)
 
       if (data?.token) {
         const { token, user } = data;
