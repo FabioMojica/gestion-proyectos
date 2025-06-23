@@ -7,17 +7,19 @@ import StrategicPlanningTreeView from "./StrategicPlanningTreeView";
 import { getAllStrategicPlans, getStrategicPlanByYear } from "../../api/strategicPlans";
 import AddIcon from '@mui/icons-material/Add';
 import { useToast } from "../../contexts/ToastContext";
+import { useAuth } from "../../contexts/AuthProvider";
 import { normalizePlanData } from "../../utils/normalizePlanData";
 import { useNavigate, useParams } from "react-router-dom";
 
 const StrategicPlanningDashboardPage = () => {
   const { year } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const currentYear = new Date().getFullYear();
   const initialYear = year ? parseInt(year, 10) : currentYear;
   const [selectedYear, setSelectedYear] = useState(initialYear);
-  
+
   const addToast = useToast();
   // const currentYear = new Date().getFullYear();
   // const [selectedYear, setSelectedYear] = useState(currentYear);
@@ -28,7 +30,11 @@ const StrategicPlanningDashboardPage = () => {
   const [isChildDirty, setIsChildDirty] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-
+  useEffect(() => {
+    if (user?.role === "coordinator") {
+      setSelectedView("Documento");
+    }
+  }, [user]);
 
   useEffect(() => {
     const fetchAllPlans = async () => {
@@ -36,6 +42,7 @@ const StrategicPlanningDashboardPage = () => {
         const res = await getAllStrategicPlans();
         setAllPlans(res);
       } catch (error) {
+        addToast({ type: 'error', message: 'Error obteniendo planes estratégicos.' });
         console.error("Error fetching all plans:", error);
       }
     };
@@ -43,6 +50,8 @@ const StrategicPlanningDashboardPage = () => {
   }, []);
 
   const handleViewChange = async (event) => {
+    if (user?.role !== "admin") return;
+
     const confirmed = await confirmIfUnsavedChanges();
     if (!confirmed) return;
 
@@ -81,7 +90,7 @@ const StrategicPlanningDashboardPage = () => {
       }
     };
     fetchPlan();
-  }, [selectedYear]);
+  }, [selectedYear, selectedView]);
 
 
   const onChangeToColumnsView = () => {
@@ -97,7 +106,7 @@ const StrategicPlanningDashboardPage = () => {
   return (
     <Container maxWidth={false} sx={{ paddingTop: 3, position: 'relative' }}>
       <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1, my: 3 }}>
-        {planData && (
+        {(planData && selectedView === "Columna" && user.role === 'admin') && (
           <Tooltip title={`Borrar el plan estratégico del año ${selectedYear}`}>
             <IconButton
               color="error"
@@ -140,13 +149,23 @@ const StrategicPlanningDashboardPage = () => {
               })}
             </Select>
           </FormControl>
-          <FormControl sx={{ minWidth: 150 }} variant="outlined">
+          {user?.role !== "coordinator" && (
+            <FormControl sx={{ minWidth: 150 }} variant="outlined">
+              <InputLabel>Seleccionar Vista</InputLabel>
+              <Select value={selectedView} onChange={handleViewChange} label="Seleccionar Vista">
+                <MenuItem value="Columna">Columna</MenuItem>
+                <MenuItem value="Documento">Documento</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+
+          {/* <FormControl sx={{ minWidth: 150 }} variant="outlined">
             <InputLabel>Seleccionar Vista</InputLabel>
             <Select value={selectedView} onChange={handleViewChange} label="Seleccionar Vista">
               <MenuItem value="Columna">Columna</MenuItem>
               <MenuItem value="Documento">Documento</MenuItem>
             </Select>
-          </FormControl>
+          </FormControl> */}
         </Box>
       </Box>
 
@@ -155,15 +174,19 @@ const StrategicPlanningDashboardPage = () => {
           <Typography variant="h6" gutterBottom>
             Año sin plan estratégico registrado
           </Typography>
-          <Tooltip title="Agregar plan estratégico">
-            <IconButton
-              color="primary"
-              onClick={onChangeToColumnsView}
-              sx={{ border: '1px dashed', p: 2 }}
-            >
-              <AddIcon sx={{ fontSize: 40 }} />
-            </IconButton>
-          </Tooltip>
+          {
+            (user?.role !== "coordinator") && (
+              <Tooltip title="Agregar plan estratégico">
+                <IconButton
+                  color="primary"
+                  onClick={onChangeToColumnsView}
+                  sx={{ border: '1px dashed', p: 2 }}
+                >
+                  <AddIcon sx={{ fontSize: 40 }} />
+                </IconButton>
+              </Tooltip>
+            )
+          }
         </Box>
       )}
 

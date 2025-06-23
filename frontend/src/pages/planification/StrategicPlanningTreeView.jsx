@@ -1,6 +1,21 @@
 import React from 'react';
 import { Box, Paper, Typography, Divider } from '@mui/material';
 
+const Bullet = () => (
+  <Box
+    component="span"
+    sx={{
+      display: 'inline-block',
+      width: 6,
+      height: 6,
+      backgroundColor: 'text.primary',
+      borderRadius: '50%',
+      mr: 1,
+      mt: '6px',
+    }}
+  />
+);
+
 const StrategicPlanningTreeView = ({ data, year }) => {
   if (!data) {
     return (
@@ -10,97 +25,114 @@ const StrategicPlanningTreeView = ({ data, year }) => {
     );
   }
 
-  const renderProjects = (projects) => (
-    projects.map(project => (
-      <Box key={project.id} sx={{ position: 'relative', pl: 3, mt: 1 }}>
-        <Box sx={{
-          position: 'absolute',
-          top: 0,
-          left: 10,
-          width: '2px',
-          height: '100%',
-          backgroundColor: '#ccc'
-        }} />
-        <Typography variant="body2" sx={{ pl: 2 }}>
-          📁 <strong>Proyecto:</strong> {project.name}
+  const renderProjects = (projects) =>
+    projects.map((project) => (
+      <Box
+        key={project.id}
+        sx={{
+          pl: 4,
+          py: 0.5,
+        }}
+      >
+        <Typography variant="body2" sx={{ display: 'flex', alignItems: 'start' }}>
+          <Bullet />
+          <strong>Proyecto:</strong>&nbsp;{project.name}
         </Typography>
       </Box>
-    ))
-  );
+    ));
 
-  const renderProgramas = (programas) => (
-    programas.map(programa => (
-      <Box key={programa.id} sx={{ position: 'relative', pl: 3, mt: 2 }}>
-        <Box sx={{
-          position: 'absolute',
-          top: 0,
-          left: 10,
-          width: '2px',
-          height: '100%',
-          backgroundColor: '#bbb'
-        }} />
-        <Typography variant="subtitle1" sx={{ pl: 2, fontWeight: 'bold' }}>
-          📋 Programa: {programa.name}
+  const renderPrograms = (programs) =>
+    programs.map((program) => (
+      <Box
+        key={program.id}
+        sx={{
+          backgroundColor: '#e3f2fd',
+          borderLeft: '4px solid #1976d2',
+          borderRadius: 1,
+          pl: 2,
+          py: 1,
+          mt: 2,
+        }}
+      >
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          <Bullet />
+          Programa: {program.description}
         </Typography>
-        {programa.operationalProjects && renderProjects(programa.operationalProjects)}
+        {program.operationalProjects && renderProjects(program.operationalProjects)}
       </Box>
-    ))
-  );
+    ));
 
-  const renderObjetivos = (objetivos) => (
-    objetivos.map(objetivo => (
-      <Box key={objetivo.id} sx={{ position: 'relative', pl: 2, mt: 3 }}>
-        <Box sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '2px',
-          height: '100%',
-          backgroundColor: '#999'
-        }} />
-        <Typography variant="h6" sx={{ pl: 2 }}>
-          🎯 Objetivo: {objetivo.objectiveTitle}
+  const renderObjectives = (objectives) =>
+    objectives.map((objective, index) => (
+      <Box
+        key={objective.id}
+        sx={{
+          backgroundColor: '#f5f5f5',
+          borderLeft: '5px solid #424242',
+          borderRadius: 1,
+          pl: 2,
+          py: 2,
+          mt: 3,
+        }}
+      >
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Bullet />
+          {`Objetivo ${index + 1}: ${objective.objectiveTitle}`}
         </Typography>
-        <Box sx={{ pl: 2 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 'bold', mt: 1 }}>🔍 Indicadores:</Typography>
-          {objetivo.indicators.map(ind => (
-            <Typography key={ind.id} variant="body2" sx={{ ml: 2 }}>
-              - <strong>Cantidad:</strong> {ind.amount} | <strong>Concepto:</strong> {ind.concept}
+
+        {objective.indicators?.length > 0 && (
+          <Box sx={{ mt: 1, pl: 2 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
+              Indicadores:
             </Typography>
-          ))}
-        </Box>
-        {objetivo.programs && renderProgramas(objetivo.programs)}
+            {objective.indicators.map((ind) => (
+              <Typography key={ind.id} variant="body2" sx={{ display: 'flex', alignItems: 'start', ml: 2 }}>
+                <Bullet />
+                <strong>Cantidad:</strong>&nbsp;{ind.amount} &nbsp;|&nbsp; <strong>Concepto:</strong>&nbsp;{ind.concept}
+              </Typography>
+            ))}
+          </Box>
+        )}
+
+        {objective.programs && renderPrograms(objective.programs)}
       </Box>
-    ))
-  );
+    ));
 
   return (
     <Box sx={{ padding: 3 }}>
       <Paper sx={{ padding: 3, boxShadow: 4, borderRadius: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 2, textAlign: 'center' }}>
-          🌟 Planificación Estratégica {year && `(${year})`} 🌟
+          Planificación Estratégica {year && `(${year})`}
         </Typography>
         <Divider sx={{ mb: 2 }} />
 
         {/* Misión */}
         {data?.mission && (
           <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-              🚀 Misión:
+            <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>
+              Misión:
             </Typography>
-            <Typography variant="body1" sx={{ ml: 2 }}>
-              {data.mission}
-            </Typography>
+            <Box
+              sx={{
+                backgroundColor: '#f0f0f0',
+                borderLeft: '4px solid #616161',
+                borderRadius: 1,
+                px: 2,
+                py: 1,
+              }}
+            >
+              <Typography variant="body1">{data.mission}</Typography>
+            </Box>
           </Box>
         )}
 
         {/* Objetivos */}
         {data?.objectives && data.objectives.length > 0 ? (
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 1 }}>
-              🎯 Objetivos:
+            <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>
+              Objetivos:
             </Typography>
-            {renderObjetivos(data.objectives)}
+            {renderObjectives(data.objectives)}
           </Box>
         ) : (
           <Typography variant="body2" color="textSecondary">
