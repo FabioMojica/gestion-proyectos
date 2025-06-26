@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createOperationalProject, getAllOperationalProjects, assignProjectResponsibles, updateOperationalProject, getProjectById, deleteProjectById,removeProjectResponsible, getOperationalProjectRows, saveOperationalRowsOfProject} from '../controllers/operationalProjects.controller.js';
+import { createOperationalProject, getAllOperationalProjects, assignProjectResponsibles, updateOperationalProject, getProjectById, deleteProjectById,removeProjectResponsible, getOperationalProjectRows, saveOperationalRowsOfProject, deleteOperationalPlanning } from '../controllers/operationalProjects.controller.js';
 import { upload } from '../middlewares/uploads.js';
 import { verifyJwt } from '../middlewares/verifyJwt.js';
 
@@ -17,6 +17,7 @@ operationalProjectRoutes.delete('/:id', deleteProjectById);
 operationalProjectRoutes.get('/complete-project/:id', getOperationalProjectRows);
 
 operationalProjectRoutes.post('/complete-project/save-rows/:id', saveOperationalRowsOfProject);
+operationalProjectRoutes.delete('/delete-operational-planning/:id', deleteOperationalPlanning);
 
 
 export default operationalProjectRoutes;

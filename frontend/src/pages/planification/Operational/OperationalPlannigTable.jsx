@@ -11,10 +11,12 @@ import TeamItem from './TeamItem';
 import ResourceItem from './ResourceItem';
 import BudgetItem from './BudgetItem';
 import PeriodItem from './PeriodItem';
-import { fetchAllOperationalProjects, fetchOperationalPlanOfProject, saveOperationalRowsApi } from '../../../api/operationalProjects';
+import { fetchAllOperationalProjects, fetchOperationalPlanOfProject, saveOperationalRowsApi, deleteOperationalPlanning } from '../../../api/operationalProjects';
 import { isRowEmpty, toNullableNumber } from '../../../utils/rowsFuncions';
 import { useToast } from '../../../contexts/ToastContext';
 import RenderAvatar from '../../../generalcomponents/RenderAvatar';
+import DeleteOperationalPlanningTableDialog from './DeleteOperationalPlanningTableDialog';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useNavigate } from 'react-router-dom';
 
 const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
@@ -24,6 +26,8 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
     const [rows, setRows] = useState([]);
     const [hoveredRow, setHoveredRow] = useState(null);
     const [contextMenu, setContextMenu] = useState(null);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
 
     const handleProjectChange = (newId) => {
         if (onProjectIdChange) {
@@ -272,6 +276,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
 
 
     const handleAddRow = () => {
+        if (!projectId) return;
         setRows(prev => [
             ...prev,
             {
@@ -503,6 +508,18 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
         return null;
     }
 
+    const handleDeleteOperationalPlanningTable = async () => {
+        try {
+            await deleteOperationalPlanning(projectId);
+            setRows([]);
+            setInitialRows([]);
+            addToast({ type: 'success', message: 'Planificación operativa del proyecto eliminada correctamente.'});
+        } catch (err) {
+            addToast({ type: 'error', message: 'Error al eliminar la planificación operativa del proyecto. Inténtalo de nuevo más tarde.'});
+            console.error("Error al eliminar la planificación operativa del proyecto:", err);
+        }
+    }
+
     return (
         <>
             <Box sx={{ width: '100%', overflowX: 'auto', padding: 1, border: 1, borderColor: "rgba(0, 0, 0, 0.12)", padding: 1, borderRadius: 2 }}>
@@ -542,6 +559,18 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                                 </Tooltip>
                             );
                         })()}
+                        
+                        {projectId && initialRows.length > 0 && (
+                            <Tooltip title="Eliminar plan operativo">
+                                <IconButton
+                                    color="error"
+                                    onClick={() => setDeleteDialogOpen(true)}
+                                    sx={{ ml: 1 }}
+                                >
+                                    <DeleteOutlineIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                     </Box>
 
                     {projectId && hasChanges() && (
@@ -707,6 +736,13 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
             >
                 <MenuItem onClick={handleDeleteRow}>Eliminar fila</MenuItem>
             </Menu>
+
+            <DeleteOperationalPlanningTableDialog
+                open={deleteDialogOpen}
+                onClose={() => setDeleteDialogOpen(false)}
+                project={projects.find(p => p.id === Number(projectId))}
+                onDeletePlan={handleDeleteOperationalPlanningTable}
+            />
         </>
     );
 };

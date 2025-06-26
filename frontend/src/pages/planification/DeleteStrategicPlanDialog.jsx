@@ -4,12 +4,14 @@ import {
 } from '@mui/material';
 import { useRef, useState, useEffect } from 'react';
 import { deleteStrategicPlanByYear } from '../../api/strategicPlans.js';
+import { useToast } from '../../contexts/ToastContext.jsx';
 
 const DeleteStrategicPlanDialog = ({ open, onClose, year, onDeleted }) => {
   const yearDigits = String(year).split('');
   const [inputDigits, setInputDigits] = useState(Array(4).fill(''));
   const [loading, setLoading] = useState(false);
   const inputRefs = useRef([]);
+  const addToast = useToast();
 
     useEffect(() => {
         if (open) {
@@ -45,7 +47,9 @@ const DeleteStrategicPlanDialog = ({ open, onClose, year, onDeleted }) => {
       await deleteStrategicPlanByYear(year);
       onDeleted();
       onClose();
+      addToast({ type: 'success', message: `Plan estratégico del año ${year} eliminado correctamente.` });
     } catch (err) {
+      addToast({ type: 'error', message: `Error eliminando el plan estratégico del año ${year}. Inténtalo de nuevo más tarde.` });
       console.error("Error eliminando plan:", err);
     } finally {
       setLoading(false);

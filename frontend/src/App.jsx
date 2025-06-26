@@ -16,8 +16,8 @@ import UserDetailsPage from './pages/users/UserDetailsPage';
 import { ToastProvider } from './contexts/ToastContext';
 import NotFoundPage from './pages/NotFoundPage';
 
-const PrivateRoute = ({ element }) => {
-  const { isAuthenticated, loading } = useAuth();
+const PrivateRoute = ({ element, requiredPermission }) => {
+  const { isAuthenticated, loading, user } = useAuth();
 
   if (loading) {
     return (

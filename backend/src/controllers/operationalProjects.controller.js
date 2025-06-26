@@ -543,3 +543,45 @@ export const saveOperationalRowsOfProject = async (req, res) => {
     await queryRunner.release();
   }
 };
+
+export const deleteOperationalPlanning = async (req, res) => {
+  const { id } = req.params;
+  const queryRunner = AppDataSource.createQueryRunner();
+
+  try {
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    const projectRepository = queryRunner.manager.getRepository(OperationalProject);
+    const rowRepository = queryRunner.manager.getRepository(OperationalRow);
+
+    const project = await projectRepository.findOneBy({ id: parseInt(id) });
+
+    if (!project) {
+      await queryRunner.rollbackTransaction();
+      return res.status(404).json({ message: 'Proyecto operativo no encontrado' });
+    }
+
+    // Buscar todas las filas asociadas
+    const rowsToDelete = await rowRepository.find({
+      where: { operationalProject: { id: parseInt(id) } },
+    });
+
+    if (rowsToDelete.length === 0) {
+      await queryRunner.rollbackTransaction();
+      return res.status(400).json({ message: 'El proyecto no tiene filas operativas registradas' });
+    }
+
+    // Eliminar todas las filas operativas asociadas
+    await rowRepository.remove(rowsToDelete);
+
+    await queryRunner.commitTransaction();
+    return res.status(200).json({ message: 'Planificación operativa eliminada correctamente' });
+  } catch (error) {
+    await queryRunner.rollbackTransaction();
+    console.error('Error al eliminar planificación operativa:', error);
+    return res.status(500).json({ message: 'Error al eliminar la planificación operativa' });
+  } finally {
+    await queryRunner.release();
+  }
+};

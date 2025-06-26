@@ -135,7 +135,7 @@ const CreateNewProjectPage = () => {
             navigate('/proyectos');
 
         } catch (error) {
-            addToast({ type: 'error', message: 'Error al crear el proyecto. Intente de nuevo mas tarde' });
+            addToast({ type: 'error', message: 'Error al crear el proyecto. Inténtalo de nuevo más tarde.' });
             console.error('Error al crear proyecto:', error);
         }
     };

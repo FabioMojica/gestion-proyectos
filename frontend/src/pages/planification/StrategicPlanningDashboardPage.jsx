@@ -13,16 +13,14 @@ import { useNavigate, useParams } from "react-router-dom";
 
 const StrategicPlanningDashboardPage = () => {
   const { year } = useParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const currentYear = new Date().getFullYear();
   const initialYear = year ? parseInt(year, 10) : currentYear;
   const [selectedYear, setSelectedYear] = useState(initialYear);
 
   const addToast = useToast();
-  // const currentYear = new Date().getFullYear();
-  // const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedView, setSelectedView] = useState("Columna");
   const [allPlans, setAllPlans] = useState([]);
   const [showColumnsView, setShowColumnsView] = useState(false);
@@ -42,7 +40,7 @@ const StrategicPlanningDashboardPage = () => {
         const res = await getAllStrategicPlans();
         setAllPlans(res);
       } catch (error) {
-        addToast({ type: 'error', message: 'Error obteniendo planes estratégicos.' });
+        addToast({ type: 'error', message: 'Error obteniendo planes estratégicos. Inténtalo de nuevo más tarde.' });
         console.error("Error fetching all plans:", error);
       }
     };
@@ -84,7 +82,7 @@ const StrategicPlanningDashboardPage = () => {
           setShowColumnsView(false);
           setPlanData(null);
         } else {
-          addToast({ type: 'error', message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}` });
+          addToast({ type: 'error', message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}. Inténtalo de nuevo más tarde.` });
           console.error("Error obteniendo plan por año:", error);
         }
       }
@@ -149,7 +147,7 @@ const StrategicPlanningDashboardPage = () => {
               })}
             </Select>
           </FormControl>
-          {user?.role !== "coordinator" && (
+          {user?.role === "admin" && (
             <FormControl sx={{ minWidth: 150 }} variant="outlined">
               <InputLabel>Seleccionar Vista</InputLabel>
               <Select value={selectedView} onChange={handleViewChange} label="Seleccionar Vista">
@@ -158,14 +156,6 @@ const StrategicPlanningDashboardPage = () => {
               </Select>
             </FormControl>
           )}
-
-          {/* <FormControl sx={{ minWidth: 150 }} variant="outlined">
-            <InputLabel>Seleccionar Vista</InputLabel>
-            <Select value={selectedView} onChange={handleViewChange} label="Seleccionar Vista">
-              <MenuItem value="Columna">Columna</MenuItem>
-              <MenuItem value="Documento">Documento</MenuItem>
-            </Select>
-          </FormControl> */}
         </Box>
       </Box>
 
@@ -175,7 +165,7 @@ const StrategicPlanningDashboardPage = () => {
             Año sin plan estratégico registrado
           </Typography>
           {
-            (user?.role !== "coordinator") && (
+            (user?.role === "admin" && selectedView === "Columna") && (
               <Tooltip title="Agregar plan estratégico">
                 <IconButton
                   color="primary"
@@ -197,6 +187,7 @@ const StrategicPlanningDashboardPage = () => {
               data={planData}
               year={selectedYear}
               onDirtyChange={setIsChildDirty}
+              onPlanSaved={(newPlan) => setPlanData(newPlan)}
             />
           )}
           {selectedView === "Documento" && (
@@ -210,7 +201,6 @@ const StrategicPlanningDashboardPage = () => {
         onClose={() => setDeleteDialogOpen(false)}
         year={selectedYear}
         onDeleted={() => {
-          addToast({ type: 'success', message: `Plan del año ${selectedYear} eliminado correctamente` });
           setPlanData(null);
           setShowColumnsView(false);
           setAllPlans((prev) => prev.filter(p => p.year !== selectedYear));

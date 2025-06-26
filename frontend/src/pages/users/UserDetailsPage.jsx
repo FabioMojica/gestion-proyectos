@@ -20,6 +20,7 @@ import {
 } from '@mui/icons-material';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { fetchUserByEmail, updateUser } from '../../api/users';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { useToast } from '../../contexts/ToastContext';
@@ -30,6 +31,7 @@ import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
 import Link from '@mui/material/Link';
+import DeleteUserDialog from './DeleteUserDialog.jsx';
 
 
 const UserDetailsPage = () => {
@@ -50,9 +52,10 @@ const UserDetailsPage = () => {
   const [passwordValid, setPasswordValid] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
-
   const [localImage, setLocalImage] = useState(null);
   const fileInputRef = useRef(null);
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -71,7 +74,7 @@ const UserDetailsPage = () => {
         setIsEditing(false);
       })
       .catch(() => {
-        addToast({ type: 'error', message: 'Error al cargar el usuario.' });
+        addToast({ type: 'error', message: 'Error al cargar el usuario. Inténtalo de nuevo más tarde.' });
       })
       .finally(() => setLoading(false));
   }, [email]);
@@ -141,43 +144,30 @@ const UserDetailsPage = () => {
     setEditData((prev) => ({ ...prev, image_url: '' }));
   };
 
-  // const getChangedFields = () => {
-  //   const changed = {};
-  //   for (const key in editData) {
-  //     if (key === 'image_url' && localImage) {
-  //       changed['file'] = localImage;
-  //       continue;
-  //     }
-  //     if (editData[key] !== user[key]) {
-  //       changed[key] = editData[key];
-  //     }
-  //   }
-  //   return changed;
-  // };
 
   const getChangedFields = () => {
-  const changed = {};
-  for (const key in editData) {
-    if (key === 'image_url' && localImage) {
-      changed['file'] = localImage;
-      continue;
-    }
+    const changed = {};
+    for (const key in editData) {
+      if (key === 'image_url' && localImage) {
+        changed['file'] = localImage;
+        continue;
+      }
 
-    // Si es uno de los campos que queremos trimEnd, lo limpiamos antes de comparar
-    if (['firstName', 'lastName', 'email'].includes(key)) {
-      const trimmedValue = editData[key].trimEnd();
-      if (trimmedValue !== (user[key] || '')) {
-        changed[key] = trimmedValue;
-      }
-    } else {
-      // Para los demás campos comparamos normalmente
-      if (editData[key] !== user[key]) {
-        changed[key] = editData[key];
+      // Si es uno de los campos que queremos trimEnd, lo limpiamos antes de comparar
+      if (['firstName', 'lastName', 'email'].includes(key)) {
+        const trimmedValue = editData[key].trimEnd();
+        if (trimmedValue !== (user[key] || '')) {
+          changed[key] = trimmedValue;
+        }
+      } else {
+        // Para los demás campos comparamos normalmente
+        if (editData[key] !== user[key]) {
+          changed[key] = editData[key];
+        }
       }
     }
-  }
-  return changed;
-};
+    return changed;
+  };
 
 
   const handleSave = async () => {
@@ -290,6 +280,28 @@ const UserDetailsPage = () => {
 
   return (
     <>
+      {authRole === 'admin' && !isEditing && (
+        <Tooltip title="Eliminar usuario">
+          <IconButton
+            color="error"
+            onClick={() => setDeleteDialogOpen(true)}
+            sx={{
+              position: 'absolute',
+              top: 82,
+              right: 16,
+              zIndex: 10,
+              backgroundColor: '#fff',
+              boxShadow: 3,
+              '&:hover': {
+                backgroundColor: '#fdd',
+              },
+            }}
+          >
+            <DeleteOutlineIcon />
+          </IconButton>
+        </Tooltip>
+      )}
+
       <Box sx={{ p: 2, maxWidth: 600, mx: 'auto' }}>
         <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
 
@@ -422,12 +434,7 @@ const UserDetailsPage = () => {
           <TextField
             label="Nombre"
             value={editData.firstName}
-            // onChange={(e) => {
-            //   const val = e.target.value;
-            //   if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-            //     setEditData(prev => ({ ...prev, firstName: val }));
-            //   }
-            // }}
+            
             onChange={(e) => {
               const val = e.target.value;
               // Bloquea si empieza con espacio
@@ -437,8 +444,9 @@ const UserDetailsPage = () => {
                 setEditData(prev => ({ ...prev, firstName: val }));
               }
             }}
-             InputProps={{
-            readOnly: !canEditFields || !isEditing,}}
+            InputProps={{
+              readOnly: !canEditFields || !isEditing,
+            }}
             required
             fullWidth
             inputProps={{ maxLength: 30 }}
@@ -447,23 +455,19 @@ const UserDetailsPage = () => {
           <TextField
             label="Apellido"
             value={editData.lastName}
-            // onChange={(e) => {
-            //   const val = e.target.value;
-            //   if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-            //     setEditData(prev => ({ ...prev, lastName: val }));
-            //   }
-            // }}
+            
             onChange={(e) => {
-  const val = e.target.value;
-  // Bloquea si empieza con espacio
-  if (val.startsWith(' ')) return;
+              const val = e.target.value;
+              // Bloquea si empieza con espacio
+              if (val.startsWith(' ')) return;
 
-  if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-    setEditData(prev => ({ ...prev, lastName: val }));
-  }
-}}
- InputProps={{
-            readOnly: !canEditFields || !isEditing,}}
+              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
+                setEditData(prev => ({ ...prev, lastName: val }));
+              }
+            }}
+            InputProps={{
+              readOnly: !canEditFields || !isEditing,
+            }}
             required
             fullWidth
             inputProps={{ maxLength: 30 }}
@@ -668,6 +672,13 @@ const UserDetailsPage = () => {
           )}
         </Box>
       </Box>
+      <DeleteUserDialog
+        open={deleteDialogOpen}
+        user={user}
+        onClose={() => setDeleteDialogOpen(false)}
+        onDeleted={() => {
+        }}
+      />
     </>
   );
 };

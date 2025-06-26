@@ -122,7 +122,7 @@ const CreateNewUserPage = () => {
                 addToast({ type: 'error', message: 'El correo electrónico ya tiene una cuenta. Intenténtalo de nuevo con otro correo' });
             } else {
                 console.log(error);
-                addToast({ type: 'error', message: 'Error al crear el usuario. Inténtelo de nuevo más tarde' });
+                addToast({ type: 'error', message: 'Error al crear el usuario. Inténtelo de nuevo más tarde.' });
             }
         }
     };

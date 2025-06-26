@@ -26,7 +26,7 @@ import DeleteProgramModal from './components/Programs/DeleteProgramModal';
 import { useToast } from '../../contexts/ToastContext';
 import { buildPayloadFromData, isEqual, getAllAssignedProjectIds, buildPayload, updateTargetsWithEditedTarget, updateTargetsWithNewProgram, updateTargetsWithEditedProject, assignProjectToProgram, deleteProjectFromProgram } from "../../utils/strategicPlanningColumnsViewUtils.js";
 
-const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
+const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }) => {
   const originalDataRef = useRef(null);
 
   const [selectedMision, setSelectedMision] = useState(data?.mission || '');
@@ -80,6 +80,9 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
       addToast({ type: 'success', message: 'Plan estratégico guardado correctamente' });
       originalDataRef.current = currentPayload;
       setIsDirty(false);
+
+      onPlanSaved?.(currentPayload);
+
     } catch (error) {
       console.error(error);
       const data = error?.response?.data;
@@ -90,7 +93,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange }) => {
           message: `Error al guardar plan estratégico: El proyecto ${projectName} ya está asignado a un programa (Programa: "${assignedProgramName}", Año: "${year}")`,
         });
       } else {
-        addToast({ type: 'error', message: 'Ocurrió un error al guardar el plan estratégico. Intente de nuevo más tarde.' });
+        addToast({ type: 'error', message: 'Ocurrió un error al guardar el plan estratégico. Inténtalo de nuevo más tarde.' });
       }
     } finally {
       setSaving(false);

@@ -51,7 +51,7 @@ const UsersPage = () => {
             })
             .catch((err) => {
                 console.log(err);
-                addToast({ type: 'error', message: 'Error obteniendo usuarios. Intente de nuevo mas tarde' })
+                addToast({ type: 'error', message: 'Error obteniendo usuarios. Inténtalo de nuevo más tarde.' })
             })
             .finally(() => setLoading(false));
     }, []);

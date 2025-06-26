@@ -54,7 +54,6 @@ export const fetchOperationalPlanOfProject = async (id) => {
 
 export const saveOperationalRowsApi = async (projectId, rowsPayload) => {
   try {
-    // rowsPayload es un objeto { create: [], update: [], delete: [] }
     const response = await axiosInstance.post(
       `/operational-projects/complete-project/save-rows/${projectId}`,
       rowsPayload
@@ -66,7 +65,15 @@ export const saveOperationalRowsApi = async (projectId, rowsPayload) => {
   }
 };
 
-
+export const deleteOperationalPlanning = async (projectId) => {
+  try {
+    const response = await axiosInstance.delete(`/operational-projects/delete-operational-planning/${projectId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error al guardar filas operativas:", error);
+    throw error;
+  }
+}
 
 export const updateProject = async (id, updatedData, file = null) => {
   try {
@@ -89,7 +96,6 @@ export const updateProject = async (id, updatedData, file = null) => {
     throw error;
   }
 };
-
 
 export const removeResponsible = async (projectId, responsibleId) => {
   try {
