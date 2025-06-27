@@ -56,9 +56,15 @@ const Header = () => {
         <IconButton edge="start" color="inherit" onClick={toggleNav}>
           {isNavOpen ? <IoClose /> : <FaBars />}
         </IconButton>
-        <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: "bold" }}>
+
+        <Typography
+          variant="h6"
+          sx={{ flexGrow: 1, fontWeight: "bold", cursor: 'pointer' }}
+          onClick={() => navigate('/dashboard')}
+        >
           Lab Tecno Social
         </Typography>
+
         <Box display="flex" alignItems="center">
           <Tooltip title={user?.email || ""} arrow>
             <IconButton
