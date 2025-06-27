@@ -25,7 +25,7 @@ export const fetchUserByEmail = async (email) => {
     const response = await axiosInstance.get(`/auth-users/users/${encodeURIComponent(email)}`);
     return response.data;
   } catch (error) {
-    console.error('Error al obtener el coordinador por email:', error);
+    console.error('Error al obtener el usuario por email:', error);
     throw error;
   }
 };
@@ -43,3 +43,19 @@ export const updateUser = async (email, data) => {
     throw error;
   }
 };
+
+export const deleteUserByEmail = async ({ email, password, requesterEmail }) => {
+  try {
+    const response = await axiosInstance.delete(
+      `/auth-users/users/${encodeURIComponent(email)}`,
+      {
+        data: { password, requesterEmail },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al eliminar el usuario:', error);
+    throw error;
+  }
+};
+

@@ -29,7 +29,18 @@ export const login = async (req, res) => {
       return res.status(401).json({ message: 'Credenciales incorrectas' });
     }
 
-    const token = jwt.sign({ email: user.email, id: user.id, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
+   // const token = jwt.sign({ email: user.email, id: user.id, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
+    const token = jwt.sign(
+      {
+        email: user.email,
+        id: user.id,
+        role: user.role,
+        sessionVersion: user.session_version, 
+      },
+      SECRET_KEY,
+      { expiresIn: '1h' }
+    );
+
 
     return res.status(200).json({
       message: 'Login exitoso',
@@ -41,6 +52,7 @@ export const login = async (req, res) => {
         role: user.role,
         image_url: user.image_url,
         state: user.state,
+        session_version: user.session_version,
       },
       token,
     });

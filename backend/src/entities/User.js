@@ -53,6 +53,11 @@ export const User = new EntitySchema({
       updateDate: true,
       default: () => 'NOW()',
     },
+    session_version: {
+      type: Number,
+      nullable: false,
+      default: 1,
+    },
   },
   relations: {
     projectResponsibles: {

@@ -21,12 +21,20 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // window.location.href = '/';
-      triggerLogout();
+    const status = error.response?.status;
+    const message = error.response?.data?.message;
+
+    if (status === 401 && (message === 'Token inválido' || message === 'Sesión expirada por cambios en el perfil. Por favor vuelve a iniciar sesión.' || message === 'Usuario no encontrado')) {
+      triggerLogout(message);
     }
+    if (status === 403 && message === 'Token requerido') {
+      triggerLogout(message);
+    }
+
     return Promise.reject(error);
   }
 );
+
+
 
 export default axiosInstance;

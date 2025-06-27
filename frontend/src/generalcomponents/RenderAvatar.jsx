@@ -52,9 +52,6 @@ const RenderAvatar = React.forwardRef(({
     );
   }
 
-  console.log("indefinidao", 
-    type
-  )
   const getInitials = () => {
     if (type === 'user') {
       const firstInitial = firstName.trim()[0]?.toUpperCase() || '';

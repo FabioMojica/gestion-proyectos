@@ -1,17 +1,24 @@
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
-  Button, TextField, Typography, List, ListItem, ListItemText
+  Button, TextField, Typography, List, ListItem, ListItemText,
+  IconButton, InputAdornment
 } from '@mui/material';
 import { useState, useEffect, useRef } from 'react';
 import { useToast } from '../../contexts/ToastContext';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { deleteUserByEmail } from '../../api/users';
+import { useNavigate } from 'react-router-dom'; 
+import { useAuth } from '../../contexts/AuthProvider';
 
-const DeleteUserDialog = ({ open, onClose, user, onDeleteUser }) => {
+const DeleteUserDialog = ({ open, onClose, user }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const emailRef = useRef(null);
   const addToast = useToast();
-
+  const navigate = useNavigate();
+  const { user: authUser, logoutUser } = useAuth(); 
   useEffect(() => {
     if (open) {
       setEmail('');
@@ -25,11 +32,26 @@ const DeleteUserDialog = ({ open, onClose, user, onDeleteUser }) => {
   const handleDelete = async () => {
     try {
       setLoading(true);
-      await onDeleteUser({ email, password });
+      await deleteUserByEmail({
+        email: email,          
+        password: password,   
+        requesterEmail: authUser.email, 
+      });
+      addToast({ type: 'success', message: 'Usuario eliminado correctamente.' });
       onClose();
-      addToast({ type: 'success', message: 'Usuario eliminado correctamente.'});
+      
+      if (authUser.email === user.email) {
+        logoutUser(); 
+      } else {
+        navigate(`/usuarios`);
+      }
+
     } catch (error) {
-      addToast({ type: 'error', message: 'Ocurrió un error al eliminar el usuario. Inténtalo de nuevo más tarde.'});
+      if (error?.response?.data?.message === 'Credenciales inválidas.') {
+        addToast({ type: 'error', message: 'Error al eliminar usuario. Credenciales inválidas' });
+      } else {
+        addToast({ type: 'error', message: 'Ocurrió un error al eliminar el usuario. Inténtalo de nuevo más tarde.' });
+      }
       console.error('Error al eliminar el usuario:', error);
     } finally {
       setLoading(false);
@@ -43,20 +65,33 @@ const DeleteUserDialog = ({ open, onClose, user, onDeleteUser }) => {
       </DialogTitle>
 
       <DialogContent>
-        <Typography gutterBottom>
-          Esta acción eliminará la cuenta del usuario{' '}
-          <strong style={{ color: 'red' }}>{user?.email}</strong>{' '}
-          de forma <strong>permanente e irreversible</strong>.
+        <Typography>
+          Esta acción eliminará <strong style={{ color: 'red' }}>{user?.email}</strong>{' '}
+          del sistema <strong>de forma permanente e irreversible</strong>.
         </Typography>
 
-        <List sx={{ pl: 2, mb: 2 }}>
+        <List sx={{ pl: 2 }}>
           <ListItem sx={{ display: 'list-item', py: 0 }}>
-            <ListItemText primary="* Todos los datos asociados a esta cuenta serán eliminados." />
+            <ListItemText
+              primary="• Se eliminará completamente la cuenta del sistema y de la base de datos."
+            />
           </ListItem>
           <ListItem sx={{ display: 'list-item', py: 0 }}>
-            <ListItemText primary="* Esta operación no se puede deshacer." sx={{ color: 'red' }} />
+            <ListItemText
+              primary="• Se desvinculará al usuario de todos los proyectos a los que esté asociado."
+            />
+          </ListItem>
+          <ListItem sx={{ display: 'list-item', py: 0 }}>
+            <ListItemText
+              primary="• Esta operación es irreversible. No se podrá recuperar la cuenta ni sus datos."
+              sx={{ color: 'red' }}
+            />
           </ListItem>
         </List>
+
+        <Typography variant="body2" sx={{ mt: 1, mb: 2 }}>
+          Si solo desea conservar al usuario pero restringir su acceso, puede cambiar su estado a <strong>"eliminado"</strong> en lugar de borrarlo. Esto mantendrá su información en el sistema pero no tendrá acceso.
+        </Typography>
 
         <Typography variant="subtitle2" sx={{ mb: 1 }}>
           Ingresa las credenciales del usuario para confirmar:
@@ -75,12 +110,25 @@ const DeleteUserDialog = ({ open, onClose, user, onDeleteUser }) => {
 
         <TextField
           label="Contraseña"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           fullWidth
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Contraseña"
           autoComplete="off"
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  onClick={() => setShowPassword(!showPassword)}
+                  edge="end"
+                  aria-label="toggle password visibility"
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </InputAdornment>
+            )
+          }}
         />
       </DialogContent>
 

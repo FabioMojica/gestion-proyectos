@@ -88,7 +88,7 @@ const Header = () => {
               <Box
                 sx={{
                   position: 'absolute',
-                  bottom: 8, 
+                  bottom: 8,
                   left: 8,
                   width: 10,
                   height: 10,
@@ -116,7 +116,20 @@ const Header = () => {
 
           </Tooltip>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeUserMenu}>
-            <MenuItem onClick={() => navigate(`/usuario/${encodeURIComponent(user?.email)}`)}>Mi perfil</MenuItem>
+
+
+            <MenuItem
+              onClick={() => {
+                closeUserMenu();
+                setTimeout(() => {
+                  navigate(`/usuario/${encodeURIComponent(user?.email)}`);
+                }, 100);
+              }}
+            >
+              Mi perfil
+            </MenuItem>
+
+
             <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
           </Menu>
         </Box>

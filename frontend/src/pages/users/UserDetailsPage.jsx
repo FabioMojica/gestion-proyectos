@@ -30,12 +30,11 @@ import { mapRole } from '../../utils/mapRole.js';
 import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
-import Link from '@mui/material/Link';
 import DeleteUserDialog from './DeleteUserDialog.jsx';
 
 
 const UserDetailsPage = () => {
-  const { user: authUser, updateUserContext } = useAuth();
+  const { user: authUser, updateUserContext, logoutUser } = useAuth();
 
   const addToast = useToast();
   const navigate = useNavigate();
@@ -47,7 +46,6 @@ const UserDetailsPage = () => {
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [emailError, setEmailError] = useState('');
-  const [showPasswordInput, setShowPasswordInput] = useState(false);
   const [password, setPassword] = useState('');
   const [passwordValid, setPasswordValid] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
@@ -97,23 +95,31 @@ const UserDetailsPage = () => {
     );
   }
 
-  const isOwnProfile = authUser?.email === user.email;
-
   const authRole = authUser?.role;
 
-  console.log(authRole);
+  const isAdmin = authRole === 'admin';
+  const isCoordinator = authRole === 'coordinator';
 
-  const canEditFields =
-    authRole === 'admin';
+  const isOwnProfile = authUser?.email === user.email;
+  const isUserAdmin = user?.role === 'admin';
+  const isUserCoordinator = user?.role === 'coordinator';
+
+  const isAdminEditingSelf = isAdmin && isOwnProfile;
+  const isAdminEditingCoordinator = isAdmin && isUserCoordinator;
+
+  // Ya no permitimos que admin edite otro admin
+  const canEditFields = isAdminEditingSelf || isAdminEditingCoordinator;
 
   const canEditImage =
-    (authRole === 'admin') || (authRole === 'coordinator' && isOwnProfile);
+    (isAdmin && (isAdminEditingSelf || isAdminEditingCoordinator)) ||
+    (isCoordinator && isOwnProfile);
 
-  const showEditButton = authRole === 'admin' || (authRole === 'coordinator' && isOwnProfile);
+
+  const showEditButton = canEditFields || canEditImage;
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
 
     if (!canEditFields && name !== 'image_url') return;
 
@@ -145,30 +151,58 @@ const UserDetailsPage = () => {
   };
 
 
-  const getChangedFields = () => {
-    const changed = {};
-    for (const key in editData) {
-      if (key === 'image_url' && localImage) {
-        changed['file'] = localImage;
-        continue;
-      }
+  // const getChangedFields = () => {
+  //   const changed = {};
+  //   for (const key in editData) {
+  //     if (key === 'image_url' && localImage) {
+  //       changed['file'] = localImage;
+  //       continue;
+  //     }
 
-      // Si es uno de los campos que queremos trimEnd, lo limpiamos antes de comparar
-      if (['firstName', 'lastName', 'email'].includes(key)) {
-        const trimmedValue = editData[key].trimEnd();
-        if (trimmedValue !== (user[key] || '')) {
-          changed[key] = trimmedValue;
-        }
-      } else {
-        // Para los demás campos comparamos normalmente
-        if (editData[key] !== user[key]) {
-          changed[key] = editData[key];
-        }
+  //     if (['firstName', 'lastName', 'email'].includes(key)) {
+  //       const trimmedValue = editData[key].trimEnd();
+  //       if (trimmedValue !== (user[key] || '')) {
+  //         changed[key] = trimmedValue;
+  //       }
+  //     } else {
+  //       if (editData[key] !== user[key]) {
+  //         changed[key] = editData[key];
+  //       }
+  //     }
+  //   }
+  //   return changed;
+  // };
+
+  const getChangedFields = () => {
+  const changed = {};
+
+  for (const key in editData) {
+    if (key === 'image_url') {
+      // Si hay una nueva imagen local, es un cambio
+      if (localImage) {
+        changed['file'] = localImage;
+      } else if (editData.image_url && editData.image_url !== user.image_url) {
+        // Solo si hay un valor explícito distinto (no vacío) y distinto al actual
+        changed['image_url'] = editData.image_url;
+      }
+      continue;
+    }
+
+    if (['firstName', 'lastName', 'email'].includes(key)) {
+      const trimmedEdit = editData[key].trim();
+      const trimmedUser = (user[key] || '').trim();
+      if (trimmedEdit !== trimmedUser) {
+        changed[key] = trimmedEdit;
+      }
+    } else {
+      if (editData[key] !== user[key]) {
+        changed[key] = editData[key];
       }
     }
-    return changed;
-  };
+  }
 
+  return changed;
+};
 
   const handleSave = async () => {
     setSaving(true);
@@ -204,9 +238,28 @@ const UserDetailsPage = () => {
 
       const updatedUser = await fetchUserByEmail(editData.email);
       setUser(updatedUser);
-      if (authUser?.email === user.email) {
-        updateUserContext(updatedUser);
+      // if (authUser?.email === user.email) {
+      //   updateUserContext(updatedUser);
+      // }
+      const editedSelf = authUser?.email === user.email;
+
+      if (editedSelf) {
+        const selfSensitiveChanged =
+          changedData.email || changedData.password || changedData.role || changedData.state;
+
+        if (selfSensitiveChanged) {
+          addToast({
+            type: 'warning',
+            message: 'Tu sesión ha sido cerrada por un cambio en tu perfil. Vuelve a iniciar sesión.',
+          });
+
+          logoutUser();
+          return;
+        } else {
+          updateUserContext(updatedUser);
+        }
       }
+
       setEditData({
         firstName: updatedUser.firstName || '',
         lastName: updatedUser.lastName || '',
@@ -241,13 +294,16 @@ const UserDetailsPage = () => {
       if (editData.email !== email) {
         navigate(`/usuario/${encodeURIComponent(editData.email)}`, { replace: true });
       }
-    } catch {
-      addToast({ type: 'error', message: 'Error al actualizar el usuario.' });
+
+    } catch (error) {
+      console.log("error", error);
+      if (error?.response?.data?.message !== 'Sesión expirada por cambios en el perfil. Por favor vuelve a iniciar sesión.') {
+        addToast({ type: 'error', message: 'Error al actualizar el usuario.' });
+      }
     } finally {
       setSaving(false);
     }
   };
-
   const handleCancel = () => {
     setEditData({
       firstName: user.firstName || '',
@@ -257,11 +313,11 @@ const UserDetailsPage = () => {
       image_url: user.image_url || '',
       state: user.state || 'habilitado',
     });
+    setPassword('');
     setLocalImage(null);
     setIsEditing(false);
     setEmailError('');
   };
-
   const handleGeneratePassword = () => {
     const newPass = generateSecurePassword();
     setPassword(newPass);
@@ -272,15 +328,19 @@ const UserDetailsPage = () => {
     navigator.clipboard.writeText(text);
   };
 
-
-
   const changedFields = getChangedFields();
-  const isSaveDisabled =
-    !isEditing || saving || Object.keys(changedFields).length === 0 || !!emailError;
+  const isPasswordValidForSave = password.length > 0 && passwordValid;
 
+  const isSaveDisabled =
+    !isEditing ||
+    saving ||
+    (Object.keys(changedFields).length === 0 && !isPasswordValidForSave) ||
+    !!emailError;
+
+  console.log("changedFields", getChangedFields());
   return (
     <>
-      {authRole === 'admin' && !isEditing && (
+      {authRole === 'admin' && !isEditing && (isAdminEditingSelf || isAdminEditingCoordinator) && (
         <Tooltip title="Eliminar usuario">
           <IconButton
             color="error"
@@ -383,20 +443,23 @@ const UserDetailsPage = () => {
             </Typography>
           </Box>
 
-          {authRole === 'coordinator' && (
-            <Typography variant="body2" color="textSecondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-              <strong>Rol:</strong> {mapRole(authRole)}
-              <Box
-                sx={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  bgcolor: stateColors[user.state] || 'grey',
-                  border: '1px solid #ccc',
-                }}
-              />
-            </Typography>
-          )}
+          {(
+            authRole === 'coordinator' ||
+            (authRole === 'admin' && user?.role === 'admin' && !isOwnProfile)
+          ) && (
+              <Typography variant="body2" color="textSecondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                <strong>Rol:</strong> {mapRole(user?.role)}
+                <Box
+                  sx={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    bgcolor: stateColors[user.state] || 'grey',
+                    border: '1px solid #ccc',
+                  }}
+                />
+              </Typography>
+            )}
         </Box>
 
         <Box sx={{ textAlign: 'center', mb: 1 }}>
@@ -434,7 +497,7 @@ const UserDetailsPage = () => {
           <TextField
             label="Nombre"
             value={editData.firstName}
-            
+
             onChange={(e) => {
               const val = e.target.value;
               // Bloquea si empieza con espacio
@@ -455,7 +518,7 @@ const UserDetailsPage = () => {
           <TextField
             label="Apellido"
             value={editData.lastName}
-            
+
             onChange={(e) => {
               const val = e.target.value;
               // Bloquea si empieza con espacio
@@ -497,16 +560,19 @@ const UserDetailsPage = () => {
           helperText={emailError}
         />
 
-        {(authRole === 'admin' && isEditing) && (
+        {(authRole === 'admin' && isEditing && canEditFields) && (
           <Box sx={{ display: 'flex', flexDirection: 'row' }}>
-
             <TextField
               label="Nueva contraseña"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => {
-                setPassword(e.target.value);
-                setPasswordValid(validatePassword(e.target.value));
+                let newValue = e.target.value;
+                if (newValue.includes(' ')) {
+                  return;
+                }
+                setPassword(newValue);
+                setPasswordValid(validatePassword(newValue));
               }}
               error={password.length > 0 && !passwordValid}
               helperText={
@@ -515,6 +581,7 @@ const UserDetailsPage = () => {
                   : ''
               }
               required
+              inputProps={{ maxLength: 20 }}
               fullWidth
               InputProps={{
                 endAdornment: (
@@ -550,7 +617,7 @@ const UserDetailsPage = () => {
           </Box>
         )}
 
-        {authRole === 'admin' && (
+        {authRole === 'admin' && canEditFields && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <TextField
               label="Rol"
@@ -561,10 +628,32 @@ const UserDetailsPage = () => {
               fullWidth
               margin="normal"
               disabled={!canEditFields || !isEditing}
+              SelectProps={{
+                renderValue: (selected) => {
+                  if (selected === 'admin') return 'Administrador';
+                  if (selected === 'coordinator') return 'Coordinador de Proyecto';
+                  return selected;
+                },
+              }}
             >
-              <MenuItem value="coordinator">Coordinador de Proyecto</MenuItem>
-              <MenuItem value="admin">Administrador</MenuItem>
+              <MenuItem value="coordinator" sx={{ fontSize: '0.85rem' }}>
+                Coordinador de Proyecto
+              </MenuItem>
+
+              <MenuItem
+                value="admin"
+                sx={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
+              >
+                Administrador
+                <Tooltip
+                  title="Advertencia: Si vuelve al usuario administrador ya no podrá editar ninguno de sus campos nunca más"
+                  placement="right"
+                >
+                  <InfoOutlined sx={{ color: 'red', fontSize: 18 }} />
+                </Tooltip>
+              </MenuItem>
             </TextField>
+
 
             <TextField
               label="Estado"
@@ -653,16 +742,24 @@ const UserDetailsPage = () => {
         )}
 
         <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center', gap: 2 }}>
-          {!isEditing && showEditButton && (
-            <Button variant="contained" onClick={() => setIsEditing(true)}>
-              {authRole === 'coordinator' ? 'Editar imagen' : 'Editar'
-              }
+          {!isEditing && showEditButton && (canEditFields || canEditImage) && (
+
+            <Button variant="contained" onClick={() => {
+              setLocalImage(null);  
+              setIsEditing(true);
+            }}>
+              {authRole === 'coordinator' ? 'Editar imagen' : 'Editar'}
             </Button>
           )}
 
           {isEditing && (canEditFields || canEditImage) && (
             <>
-              <Button variant="contained" color="primary" onClick={handleSave} disabled={isSaveDisabled}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleSave}
+                disabled={isSaveDisabled}
+              >
                 {saving ? 'Guardando...' : 'Guardar'}
               </Button>
               <Button variant="outlined" color="secondary" onClick={handleCancel} disabled={saving}>
@@ -670,14 +767,13 @@ const UserDetailsPage = () => {
               </Button>
             </>
           )}
+
         </Box>
       </Box>
       <DeleteUserDialog
         open={deleteDialogOpen}
         user={user}
         onClose={() => setDeleteDialogOpen(false)}
-        onDeleted={() => {
-        }}
       />
     </>
   );

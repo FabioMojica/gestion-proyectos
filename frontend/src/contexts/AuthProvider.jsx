@@ -1,7 +1,7 @@
 import { createContext, useState, useContext, useEffect, useRef } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { useToast } from './ToastContext';
-import { setLogoutFunction } from '../utils/authHelper';
+import { setLogoutFunction, setToastFunction } from '../utils/authHelper';
 import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
@@ -16,7 +16,8 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     setLogoutFunction(logoutUser);
-  }, []);
+    setToastFunction(addToast);
+  }, [addToast]);
 
   const scheduleTokenWarning = (expTime) => {
     const timeLeft = expTime - Date.now();
