@@ -44,7 +44,10 @@ export const buildPayload = (selectedMision, targets) => ({
             id: program.id,
             programDescription: program.programDescription,
             operationalProjects: (program.operationalProjects || []).map(project => ({
-                id: project.id,
+              id: project.id,
+              name: project.name,
+              image_url: project.image_url,
+              description: project.description,
             })),
         })),
     })),
@@ -130,7 +133,6 @@ export const assignProjectToProgram = (targets, selectedTargetId, selectedProgra
 export const deleteProjectFromProgram = (targets, selectedTargetId, selectedProgramId, projectId) => {
   return targets.map(target => {
     if (target.id !== selectedTargetId) return target;
-
     const updatedPrograms = target.programs.map(program => {
       if (program.id !== selectedProgramId) return program;
 
@@ -141,7 +143,6 @@ export const deleteProjectFromProgram = (targets, selectedTargetId, selectedProg
         operationalProjects: filteredProjects,
       };
     });
-
     return {
       ...target,
       programs: updatedPrograms,

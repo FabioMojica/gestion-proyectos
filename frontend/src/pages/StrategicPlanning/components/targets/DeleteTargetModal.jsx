@@ -110,22 +110,12 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     <Typography variant="body2" sx={{ fontWeight: 600, marginBottom: 1 }}>
                         Programas:
                     </Typography>
-                    { target?.programas && target.programas.length > 0 && (
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 600, width: '10%' }}>
-                            ID
-                        </Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 600, width: '85%' }}>
-                            Programa
-                        </Typography>
-                        </Box>
-                    )}
                     {target?.programs && target.programs.length > 0 ? (
                         <Box sx={{ maxHeight: '70px', overflowY: 'auto' }}>
                             {target.programs.map((program, index) => (
-                                <Box key={index} sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1}}>
+                                <Box key={index} sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1}}>
                                     <Box sx={{display: 'flex', justifyContent: 'flex-start', alignItems: 'center', fontWeight: 600, width: "10%"}}>
-                                            {program.id}.
+                                        {index + 1}.
                                     </Box>
                                     <Box sx={{ width: '85%' }}>
                                         <Box

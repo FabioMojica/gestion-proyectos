@@ -10,7 +10,7 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
   const [inputName, setInputName] = useState('');
   const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
-  addToast = useToast();
+  const addToast = useToast();
 
   useEffect(() => {
     if (open) {

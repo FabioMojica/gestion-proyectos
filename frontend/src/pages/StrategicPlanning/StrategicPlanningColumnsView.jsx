@@ -53,16 +53,18 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
     }
   }, [data]);
 
-  useEffect(() => {
-    const misionChanged = !isEqual(selectedMision, originalMisionRef.current);
-    const targetsChanged = !isEqual(targets, originalTargetsRef.current);
+  const hasChanges = () => {
+    return !isEqual(selectedMision, originalMisionRef.current) ||
+      !isEqual(targets, originalTargetsRef.current);
+  };
 
-    if (misionChanged || targetsChanged) {
-      setIsDirty(true);
-    } else {
-      setIsDirty(false);
+  useEffect(() => {
+    const dirty = hasChanges();
+    if (dirty !== isDirty) {
+      setIsDirty(dirty);
     }
   }, [selectedMision, targets]);
+
 
   useEffect(() => {
     if (typeof onDirtyChange === "function") {
@@ -77,12 +79,20 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
 
       await updateStrategicPlan(year, currentPayload);
 
-      addToast({ type: 'success', message: 'Plan estratégico guardado correctamente' });
-      originalDataRef.current = currentPayload;
+      
+      originalDataRef.current = buildPayloadFromData({
+        mission: selectedMision,
+        objectives: targets,
+      });
+      
+      originalMisionRef.current = selectedMision;
+      originalTargetsRef.current = targets;
+      
       setIsDirty(false);
-
+      
       onPlanSaved?.(currentPayload);
-
+      
+      addToast({ type: 'success', message: 'Plan estratégico guardado correctamente' });
     } catch (error) {
       const data = error?.response?.data;
       if (data && data.message && data.assignedProgramName) {
@@ -148,7 +158,6 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
   const handleEditTarget = (updatedTarget) => {
 
     const updatedTargets = updateTargetsWithEditedTarget(targets, updatedTarget);
-
 
     setTargets(updatedTargets);
 
@@ -289,25 +298,18 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
   };
 
   const handleDeleteProject = (project) => {
-
-
     if (!selectedTarget || !selectedProgram) return;
-
     const updatedTargets = deleteProjectFromProgram(
       targets,
       selectedTarget.id,
       selectedProgram.id,
       project?.id
     );
-
     setTargets(updatedTargets);
-
     const updatedSelectedTarget = updatedTargets.find(t => t.id === selectedTarget.id);
     const updatedSelectedProgram = updatedSelectedTarget.programs.find(p => p.id === selectedProgram.id);
-
     setSelectedTarget(updatedSelectedTarget);
     setSelectedProgram(updatedSelectedProgram);
-
     setIsDirty(true);
   };
 
@@ -339,6 +341,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
             setTargets(originalDataRef.current.objectives || []);
             originalMisionRef.current = originalDataRef.current.mission || '';
             originalTargetsRef.current = originalDataRef.current.objectives || [];
+            console.log(originalTargetsRef.current);
           } else {
             setSelectedMision('');
             setTargets([]);
@@ -500,6 +503,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
             target={selectedTarget}
             onDelete={(targetId) => {
               setTargets(targets.filter(target => target.id !== targetId));
+              if(selectedProgram) setSelectedProgram(null);
               setIsDeleteTargetModalOpen(false);
             }}
           />

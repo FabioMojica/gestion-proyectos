@@ -31,8 +31,7 @@ import RenderAvatar from '../../components/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
 import DeleteUserDialog from './components/DeleteUserDialog.jsx';
-
-
+ 
 const UserDetailsPage = () => {
   const { user: authUser, updateUserContext, logoutUser } = useAuth();
 
@@ -107,7 +106,6 @@ const UserDetailsPage = () => {
   const isAdminEditingSelf = isAdmin && isOwnProfile;
   const isAdminEditingCoordinator = isAdmin && isUserCoordinator;
 
-  // Ya no permitimos que admin edite otro admin
   const canEditFields = isAdminEditingSelf || isAdminEditingCoordinator;
 
   const canEditImage =
@@ -149,29 +147,6 @@ const UserDetailsPage = () => {
     setLocalImage(null);
     setEditData((prev) => ({ ...prev, image_url: '' }));
   };
-
-
-  // const getChangedFields = () => {
-  //   const changed = {};
-  //   for (const key in editData) {
-  //     if (key === 'image_url' && localImage) {
-  //       changed['file'] = localImage;
-  //       continue;
-  //     }
-
-  //     if (['firstName', 'lastName', 'email'].includes(key)) {
-  //       const trimmedValue = editData[key].trimEnd();
-  //       if (trimmedValue !== (user[key] || '')) {
-  //         changed[key] = trimmedValue;
-  //       }
-  //     } else {
-  //       if (editData[key] !== user[key]) {
-  //         changed[key] = editData[key];
-  //       }
-  //     }
-  //   }
-  //   return changed;
-  // };
 
   const getChangedFields = () => {
   const changed = {};
