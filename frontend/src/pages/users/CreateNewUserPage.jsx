@@ -23,7 +23,7 @@ import { confirm } from 'material-ui-confirm';
 import { createUserApi } from '../../api/auth';
 import { validateEmail, validatePassword, generateSecurePassword } from '../../utils/createUserUtils';
 import { stateColors } from '../../utils/stateColors';
-import RenderAvatar from '../../generalcomponents/RenderAvatar';
+import RenderAvatar from '../../components/RenderAvatar';
 import { useToast } from '../../contexts/ToastContext';
 
 

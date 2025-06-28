@@ -20,7 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import { fetchAllUsers } from '../../api/users';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { stateColors } from '../../utils/stateColors';
-import RenderAvatar from '../../generalcomponents/RenderAvatar';
+import RenderAvatar from '../../components/RenderAvatar';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useToast } from '../../contexts/ToastContext';
 

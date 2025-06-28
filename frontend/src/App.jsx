@@ -1,18 +1,21 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import LoginPage from './pages/auth/login/LoginPage';
-import Dashboard from './pages/dashboard/DashboardPage';
+import LoginPage from './pages/LoginPage';
+import Dashboard from './pages/DashboardPage';
 import { AuthProvider } from './contexts/AuthProvider';
 import { useAuth } from './contexts/AuthProvider';
-import ProjectsPage from './pages/projects/ProjectsPage';
-import StrategicPlanningDashboardPage from './pages/planification/StrategicPlanningDashboardPage';
-import OperationalPlanningDashboardPage from './pages/planification/Operational/OperationalPlanningDashboardPage';
+import StrategicPlanningDashboardPage from './pages/StrategicPlanning/StrategicPlanningDashboardPage';
+import OperationalPlanningDashboardPage from './pages/OperationalPlanning/OperationalPlanningDashboardPage';
 import { Box, CircularProgress } from '@mui/material';
-import Header from './generalcomponents/header/Header';
-import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
-import CreateNewProjectPage from './pages/projects/CreateNewProjectPage';
-import UsersPage from './pages/users/UsersPage';
-import CreateNewUserPage from './pages/users/CreateNewUserPage';
-import UserDetailsPage from './pages/users/UserDetailsPage';
+import Header from './components/header/Header';
+
+import ProjectsPage from './pages/Projects/ProjectsPage';
+import ProjectDetailsPage from './pages/Projects/ProjectDetailsPage';
+import CreateNewProjectPage from './pages/Projects/CreateNewProjectPage';
+
+import UsersPage from './pages/Users/UsersPage';
+import UserDetailsPage from './pages/Users/UserDetailsPage';
+import CreateNewUserPage from './pages/Users/CreateNewUserPage';
+
 import { ToastProvider } from './contexts/ToastContext';
 import NotFoundPage from './pages/NotFoundPage';
 

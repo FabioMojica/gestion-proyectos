@@ -3,6 +3,7 @@ import axiosInstance from "./axios.config";
 export const loginUserApi = async (userData) => {
   try {
     const response = await axiosInstance.post('/auth/login', userData);
+    console.log(response);
 
     if (response.status === 200) {
       return response.data; 
@@ -11,6 +12,7 @@ export const loginUserApi = async (userData) => {
       return null; 
     }
   } catch (error) {
+    console.log(error);
     if (error.response) {
       if (error.response.status === 401) {
         throw new Error('Credenciales incorrectas');

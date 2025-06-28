@@ -21,16 +21,16 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { fetchUserByEmail, updateUser } from '../../api/users';
-import { formatDateTime } from '../../utils/formatDateTime';
-import { useToast } from '../../contexts/ToastContext';
+import { fetchUserByEmail, updateUser } from '../../api/users.js';
+import { formatDateTime } from '../../utils/formatDateTime.js';
+import { useToast } from '../../contexts/ToastContext.jsx';
 import { validateEmail } from '../../utils/createUserUtils.js';
 import { stateColors } from '../../utils/stateColors.js';
 import { mapRole } from '../../utils/mapRole.js';
-import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
+import RenderAvatar from '../../components/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
-import DeleteUserDialog from './DeleteUserDialog.jsx';
+import DeleteUserDialog from './components/DeleteUserDialog.jsx';
 
 
 const UserDetailsPage = () => {

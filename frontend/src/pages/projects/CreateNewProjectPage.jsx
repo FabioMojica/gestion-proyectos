@@ -20,7 +20,7 @@ import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import GroupIcon from '@mui/icons-material/Group';
 import { useNavigate } from 'react-router-dom';
 import { confirm } from 'material-ui-confirm';
-import RenderAvatar from '../../generalcomponents/RenderAvatar';
+import RenderAvatar from '../../components/RenderAvatar';
 import { fetchAllUsers } from '../../api/users';
 import { createOperationalProject } from '../../api/operationalProjects';
 import { useToast } from '../../contexts/ToastContext';

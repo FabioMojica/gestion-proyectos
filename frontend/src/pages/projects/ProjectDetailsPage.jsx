@@ -28,18 +28,18 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import GroupIcon from '@mui/icons-material/Group';
 
-import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible, deleteProjectById } from '../../api/operationalProjects';
-import { formatDateTime } from '../../utils/formatDateTime';
+import { fetchProjectById, updateProject, assignProjectResponsibles, removeResponsible, deleteProjectById } from '../../api/operationalProjects.js';
+import { formatDateTime } from '../../utils/formatDateTime.js';
 import { confirm } from 'material-ui-confirm';
-import { fetchAllUsers } from '../../api/users';
-import { stateColors } from '../../utils/stateColors';
+import { fetchAllUsers } from '../../api/users.js';
+import { stateColors } from '../../utils/stateColors.js';
 
-import RenderAvatar from '../../generalcomponents/RenderAvatar.jsx';
-import IconCircle from './IconCircle.jsx';
+import RenderAvatar from '../../components/RenderAvatar.jsx';
+import IconCircle from './components/IconCircle.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
+import DeleteProjectDialog from './components/DeleteProjectDialog.jsx';
 
-import DeleteProjectDialog from './DeleteProjectDialog.jsx';
 
 const roleIcon = (role) => {
   if (role === 'admin') { return <AdminPanelSettingsIcon fontSize="small" color="primary" /> }

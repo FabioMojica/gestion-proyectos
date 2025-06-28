@@ -19,7 +19,7 @@ import { fetchAllOperationalProjects } from '../../api/operationalProjects';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useToast } from '../../contexts/ToastContext';
-import RenderAvatar from '../../generalcomponents/RenderAvatar';
+import RenderAvatar from '../../components/RenderAvatar';
 
 const ProjectsPage = () => {
     const [search, setSearch] = useState('');
