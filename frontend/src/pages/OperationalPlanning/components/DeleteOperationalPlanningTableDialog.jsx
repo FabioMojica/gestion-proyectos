@@ -24,7 +24,6 @@ const DeleteOperationalPlanningTableDialog = ({ open, onClose, project, onDelete
       await onDeletePlan();
       onClose();
     } catch (error) {
-      console.error('Error al eliminar el plan operativo:', error);
     } finally {
       setLoading(false);
     }

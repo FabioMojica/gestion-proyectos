@@ -44,7 +44,6 @@ const LoginPage = () => {
         setErrorMessage('Ocurrió un error al iniciar sesión. Intenta de nuevo.');
       }
     } catch (error) {
-      console.log(error)
       if(error.message === 'Credenciales incorrectas'){
         setErrorMessage("Credenciales incorrectas");
         return;

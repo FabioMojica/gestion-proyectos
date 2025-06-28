@@ -46,11 +46,9 @@ const UsersPage = () => {
     useEffect(() => {
         fetchAllUsers()
             .then(data => {
-                console.log(data)
                 setUsers(data);
             })
             .catch((err) => {
-                console.log(err);
                 addToast({ type: 'error', message: 'Error obteniendo usuarios. Inténtalo de nuevo más tarde.' })
             })
             .finally(() => setLoading(false));

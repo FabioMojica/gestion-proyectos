@@ -52,7 +52,6 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
       } else {
         addToast({ type: 'error', message: 'Ocurrió un error al eliminar el usuario. Inténtalo de nuevo más tarde.' });
       }
-      console.error('Error al eliminar el usuario:', error);
     } finally {
       setLoading(false);
     }

@@ -5,11 +5,13 @@ import {
 } from '@mui/material';
 import { fetchAllOperationalProjects } from '../../../../api/operationalProjects.js';
 import RenderAvatar from '../../../../components/RenderAvatar.jsx';
+import { useToast } from '../../../../contexts/ToastContext.jsx';
 
 const EditProjectModal = ({ open, onClose, project, onSave }) => {
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [loading, setLoading] = useState(true);
+  const addToast = useToast();
 
   useEffect(() => {
     if (open) {
@@ -24,8 +26,7 @@ const EditProjectModal = ({ open, onClose, project, onSave }) => {
       const data = await fetchAllOperationalProjects();
       setProjects(data);
     } catch (error) {
-
-      console.error('Error al cargar proyectos operativos:', error);
+      addToast({ type: 'error', message: 'Error al cargar los proyectos operativos. Inténtalo de nuevo más tarde.' });
     } finally {
       setLoading(false);
     }

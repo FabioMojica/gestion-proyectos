@@ -6,12 +6,14 @@ import {
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { fetchAllOperationalProjects } from "../../../../api/operationalProjects.js";
 import RenderAvatar from '../../../../components/RenderAvatar.jsx';
+import { useToast } from '../../../../contexts/ToastContext.jsx';
 
 const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = [] }) => {
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errorLoading, setErrorLoading] = useState(false);
+  const addToast = useToast();
 
   useEffect(() => {
     if (open) {
@@ -31,7 +33,7 @@ const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = [] }) 
       const data = await fetchAllOperationalProjects();
       setProjects(data);
     } catch (error) {
-      console.error('Error al cargar proyectos operativos:', error);
+      addToast({ type: 'error', message: 'Error al obtener los proyectos operativos. Inténtalo de nuevo más tarde.' });
       setErrorLoading(true);
     } finally {
       setLoading(false);

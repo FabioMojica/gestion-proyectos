@@ -49,7 +49,6 @@ const roleIcon = (role) => {
 const ProjectDetailsPage = () => {
   const { id } = useParams();
   const { user } = useAuth();
-  console.log(user)
   const addToast = useToast();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
@@ -82,7 +81,6 @@ const ProjectDetailsPage = () => {
         setResponsables(data);
       } catch (err) {
         addToast({ type: 'error', message: 'Error al cargar usuarios' });
-        console.error('Error al cargar usuarios:', err);
       }
     };
 
@@ -237,7 +235,6 @@ const ProjectDetailsPage = () => {
         ),
       });
     } catch (err) {
-      console.error(err);
       addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
     } finally {
       setSaving(false);
@@ -283,7 +280,7 @@ const ProjectDetailsPage = () => {
       addToast({ type: 'success', message: 'Proyecto eliminado correctamente.' });
       navigate('/proyectos');
     } catch (err) {
-      addToast({ type: 'error', message: 'Error al eliminar proyecto.' });
+      addToast({ type: 'error', message: 'Error al eliminar proyecto. Inténtalo de nuevo más tarde.' });
     }
   }
 

@@ -42,7 +42,6 @@ const StrategicPlanningDashboardPage = () => {
         setAllPlans(res);
       } catch (error) {
         addToast({ type: 'error', message: 'Error obteniendo planes estratégicos. Inténtalo de nuevo más tarde.' });
-        console.error("Error fetching all plans:", error);
       }
     };
     fetchAllPlans();
@@ -75,7 +74,6 @@ const StrategicPlanningDashboardPage = () => {
     const fetchPlan = async () => {
       try {
         const res = await getStrategicPlanByYear(selectedYear);
-        console.log(res);
         setShowColumnsView(true);
         setPlanData(normalizePlanData(res));
       } catch (error) {
@@ -84,7 +82,6 @@ const StrategicPlanningDashboardPage = () => {
           setPlanData(null);
         } else {
           addToast({ type: 'error', message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}. Inténtalo de nuevo más tarde.` });
-          console.error("Error obteniendo plan por año:", error);
         }
       }
     };

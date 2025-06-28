@@ -84,7 +84,6 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
       onPlanSaved?.(currentPayload);
 
     } catch (error) {
-      console.error(error);
       const data = error?.response?.data;
       if (data && data.message && data.assignedProgramName) {
         const { projectName, assignedProgramName, year } = data;

@@ -59,7 +59,7 @@ const CreateNewProjectPage = () => {
                 const data = await fetchAllUsers();
                 setAllUsers(data);
             } catch (error) {
-                console.error('Error cargando usuarios:', error);
+                addToast({ type: 'error', message: 'Error al cargar los usuarios. Inténtalo de nuevo más tarde.' });
             } finally {
                 setLoadingUsers(false);
             }
@@ -131,12 +131,9 @@ const CreateNewProjectPage = () => {
                 type: 'success',
                 message: 'Proyecto creado exitosamente.',
             });
-
             navigate('/proyectos');
-
         } catch (error) {
             addToast({ type: 'error', message: 'Error al crear el proyecto. Inténtalo de nuevo más tarde.' });
-            console.error('Error al crear proyecto:', error);
         }
     };
 

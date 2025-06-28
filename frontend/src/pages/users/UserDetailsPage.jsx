@@ -296,7 +296,6 @@ const UserDetailsPage = () => {
       }
 
     } catch (error) {
-      console.log("error", error);
       if (error?.response?.data?.message !== 'Sesión expirada por cambios en el perfil. Por favor vuelve a iniciar sesión.') {
         addToast({ type: 'error', message: 'Error al actualizar el usuario.' });
       }
@@ -337,7 +336,6 @@ const UserDetailsPage = () => {
     (Object.keys(changedFields).length === 0 && !isPasswordValidForSave) ||
     !!emailError;
 
-  console.log("changedFields", getChangedFields());
   return (
     <>
       {authRole === 'admin' && !isEditing && (isAdminEditingSelf || isAdminEditingCoordinator) && (

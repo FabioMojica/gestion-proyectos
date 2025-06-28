@@ -35,11 +35,9 @@ const ProjectsPage = () => {
         const fetchProjects = async () => {
             try {
                 const data = await fetchAllOperationalProjects();
-                console.log(data);
                 setProjects(data);
             } catch (error) {
                 addToast({ type: "error", message: "Error obteniendo los proyectos. Inténtalo de nuevo más tarde."})
-                console.error('Error al cargar los proyectos:', error);
             } finally {
                 setLoading(false);
             }
@@ -83,7 +81,6 @@ const ProjectsPage = () => {
     }, [search, filter, projects]);
 
     const handleProjectClick = (id) => {
-        console.log(id)
         navigate(`/proyectos/${id}`);
     };
 

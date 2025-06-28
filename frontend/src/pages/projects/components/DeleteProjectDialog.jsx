@@ -4,11 +4,13 @@ import {
 } from '@mui/material';
 import { useState, useEffect, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { useToast } from '../../../contexts/ToastContext';
 
 const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
   const [inputName, setInputName] = useState('');
   const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
+  addToast = useToast();
 
   useEffect(() => {
     if (open) {
@@ -26,7 +28,6 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
       await onDeleted();
       onClose();
     } catch (err) {
-      console.error('Error eliminando proyecto:', err);
     } finally {
       setLoading(false);
     }

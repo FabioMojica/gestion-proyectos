@@ -50,7 +50,6 @@ const DeleteStrategicPlanDialog = ({ open, onClose, year, onDeleted }) => {
       addToast({ type: 'success', message: `Plan estratégico del año ${year} eliminado correctamente.` });
     } catch (err) {
       addToast({ type: 'error', message: `Error eliminando el plan estratégico del año ${year}. Inténtalo de nuevo más tarde.` });
-      console.error("Error eliminando plan:", err);
     } finally {
       setLoading(false);
     }

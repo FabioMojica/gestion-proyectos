@@ -82,8 +82,7 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
                 setInitialRows(transformedRows);
                 setHasLoadError(false);
             } catch (error) {
-                addToast({ type: 'error', message: 'Error al cargar el proyecto. Inténtalo de nuevo más tarde' });
-                console.error("Error al cargar proyecto", error);
+                addToast({ type: 'error', message: 'Error al cargar el plan operativo. Inténtalo de nuevo más tarde' });
                 setHasLoadError(true);
             } finally {
                 setLoadingProjectDetails(false);
@@ -491,7 +490,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
             addToast({ type: 'success', message: 'Plan operativo guardado correctamente.' });
         } catch (error) {
             addToast({ type: 'error', message: 'Ocurrió un error al guardar el plan opertivo. Inténtalo de nuevo más tarde' });
-            console.error("Error al guardar filas", error);
         } finally {
             setSaving(false);
         }
@@ -518,7 +516,6 @@ const OperationalPlanningTable = ({ projectId, onProjectIdChange }) => {
             addToast({ type: 'success', message: 'Planificación operativa del proyecto eliminada correctamente.'});
         } catch (err) {
             addToast({ type: 'error', message: 'Error al eliminar la planificación operativa del proyecto. Inténtalo de nuevo más tarde.'});
-            console.error("Error al eliminar la planificación operativa del proyecto:", err);
         }
     }
 

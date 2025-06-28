@@ -5,7 +5,6 @@ export const createOperationalProject = async (projectData) => {
     const response = await axiosInstance.post('/operational-projects/create', projectData);
     return response.data;
   } catch (error) {
-    console.error('Error al crear el proyecto:', error);
     throw error;
   }
 };
@@ -15,18 +14,15 @@ export const fetchAllOperationalProjects = async () => {
     const response = await axiosInstance.get('/operational-projects');
     return response.data;
   } catch (error) {
-    console.error('Error al obtener los proyectos operativos:', error);
     throw error;
   }
 };
 
 export const fetchProjectById = async (id) => {
-  console.log(id)
   try {
     const response = await axiosInstance.get(`/operational-projects/${id}`);
     return response.data;
   } catch (error) {
-    console.error('Error al obtener el proyecto por ID:', error);
     throw error;
   }
 };
@@ -36,18 +32,15 @@ export const deleteProjectById = async (id) => {
     const response = await axiosInstance.delete(`/operational-projects/${id}`);
     return response.data;
   } catch (error) {
-    console.error('Error al borrar el proyecto por ID:', error);
     throw error;
   }
 };
 
 export const fetchOperationalPlanOfProject = async (id) => {
-  console.log(id)
   try {
     const response = await axiosInstance.get(`/operational-projects/complete-project/${id}`);
     return response.data;
   } catch (error) {
-    console.error('Error al obtener el proyecto por ID:', error);
     throw error;
   }
 };
@@ -60,7 +53,6 @@ export const saveOperationalRowsApi = async (projectId, rowsPayload) => {
     );
     return response.data;
   } catch (error) {
-    console.error("Error al guardar filas operativas:", error);
     throw error;
   }
 };
@@ -70,7 +62,6 @@ export const deleteOperationalPlanning = async (projectId) => {
     const response = await axiosInstance.delete(`/operational-projects/delete-operational-planning/${projectId}`);
     return response.data;
   } catch (error) {
-    console.error("Error al guardar filas operativas:", error);
     throw error;
   }
 }
@@ -92,7 +83,6 @@ export const updateProject = async (id, updatedData, file = null) => {
 
     return response.data;
   } catch (error) {
-    console.error('Error al actualizar el proyecto:', error);
     throw error;
   }
 };
@@ -102,7 +92,6 @@ export const removeResponsible = async (projectId, responsibleId) => {
     const response = await axiosInstance.delete(`/operational-projects/delete-responsible/${projectId}/responsibles/${responsibleId}`);
     return response.data;
   } catch (error) {
-    console.error('Error al eliminar responsable:', error);
     throw error;
   }
 };
@@ -115,7 +104,6 @@ export const assignProjectResponsibles = async ({ projectId, responsibles }) => 
     );
     return response.data;
   } catch (error) {
-    console.error('Error al asignar responsables:', error);
     throw error;
   }
 };

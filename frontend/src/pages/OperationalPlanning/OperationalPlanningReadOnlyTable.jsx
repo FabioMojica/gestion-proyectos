@@ -200,7 +200,6 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
         setProjects(projectsData);
       } catch (error) {
         addToast({ type: 'error', message: 'Error obteniendo los proyectos. Inténtalo de nuevo más tarde.'})
-        console.error("Error cargando proyectos", error);
       } finally {
         setLoadingProjectsList(false);
       }
@@ -243,7 +242,6 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
       } catch (error) {
         setHasLoadError(true);
         addToast({ type: 'error', message: 'Error al obtener la planificacíon operativa del proyecto. Inténtalo de nuevo más tarde.' });
-        console.error("Error al cargar filas del proyecto", error);
       } finally {
         setLoadingRows(false);
       }

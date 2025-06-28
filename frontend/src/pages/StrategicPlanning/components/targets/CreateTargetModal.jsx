@@ -36,7 +36,6 @@ const CreateTargetModal = ({ open, onClose, onSave }) => {
     // Maneja el guardado del modal
     const handleSave = () => {
         if (targetText.trim()) {
-            console.log(targetText,indicators)
             onSave({ targetText, indicators });
             setTargetText('');
             setIndicators([]); 

@@ -121,7 +121,6 @@ const CreateNewUserPage = () => {
             if (error.message === 'El correo ya está registrado') {
                 addToast({ type: 'error', message: 'El correo electrónico ya tiene una cuenta. Intenténtalo de nuevo con otro correo' });
             } else {
-                console.log(error);
                 addToast({ type: 'error', message: 'Error al crear el usuario. Inténtelo de nuevo más tarde.' });
             }
         }
