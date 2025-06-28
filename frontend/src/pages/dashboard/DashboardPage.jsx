@@ -45,7 +45,7 @@ const Dashboard = () => {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
+        minHeight: "90vh",
         backgroundImage: `url(${logoBackground})`,
         backgroundRepeat: "no-repeat",
         backgroundSize: "50%",
