@@ -4,7 +4,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditMisionItemModal from './EditMisionItemModal.jsx';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
-const MisionItem = ({ text, onEdit, onDelete }) => {
+const MisionItem = ({ text, onEdit, onDelete, isSelected, onSelect }) => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
     const handleOpenEditModal = () => {
@@ -23,28 +23,37 @@ const MisionItem = ({ text, onEdit, onDelete }) => {
     return (
         <>
             <Box
+                onClick={onSelect}
                 sx={{
-                    padding: 2,
-                    borderRadius: 2,
-                    boxShadow: 2,
-                    width: "100%",
-                    height: "auto",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    backgroundColor: "#f5f5f5",
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    padding: 1,
+                    '&:hover': { backgroundColor: '#f5f5f5' },
+                    borderRadius: 1,
+                    marginBottom: 1,
                     cursor: 'pointer',
+                    border: '1px solid #e0e0e0',
+                    boxShadow: isSelected
+                        ? '0 6px 15px rgba(25, 118, 210, 0.5)'
+                        : '0px 2px 5px rgba(0, 0, 0, 0.1)',
+                    transition: 'box-shadow 0.3s ease',
+                    maxHeight: '300px',
                 }}
+
             >
-                {/* Mostrar el texto directamente sin Typography */}
-                <Box 
-                    sx={{ 
-                        marginBottom: 2, 
+                <Box
+                    sx={{
+                        padding: 1,
+                        marginBottom: 2,
                         maxWidth: "100%",
-                        maxHeight: 200, 
-                        overflowY: "auto", 
-                        whiteSpace: "pre-wrap", 
-                        wordWrap: "break-word" 
+                        maxHeight: 300,
+                        overflowY: "auto",
+                        whiteSpace: "pre-wrap",
+                        wordWrap: "break-word",
+                        wordBreak: 'break-word',
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: 1,
                     }}
                 >
                     {text}
@@ -61,13 +70,15 @@ const MisionItem = ({ text, onEdit, onDelete }) => {
                     </Tooltip>
                     <Tooltip title="Eliminar solo la misión">
                         <IconButton
-                            size="small"
-                            onClick={(e) => { onDelete(); }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete();
+                            }}
                         >
                             <DeleteIcon fontSize="small" />
                         </IconButton>
                     </Tooltip>
-                    
+
                 </Box>
             </Box>
 

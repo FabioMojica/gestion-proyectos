@@ -9,7 +9,6 @@ import {
   Menu,
   MenuItem,
   Tooltip,
-  Avatar,
 } from "@mui/material";
 import { FaBars } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";

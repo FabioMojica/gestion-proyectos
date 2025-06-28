@@ -1,4 +1,3 @@
-import React from "react";
 import { Menu, MenuItem as MuiMenuItem } from "@mui/material";
 
 const MenuItem = ({ position, onClose }) => {

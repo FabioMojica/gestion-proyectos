@@ -1,24 +1,49 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button } from "@mui/material";
+import useKeyboardShortcuts from "../../../../hooks/useKeyBoardShortcuts";
+
+const MAX_LENGTH = 3000;
 
 const CreateMisionItemModal = ({ open, onClose, onSave }) => {
   const [misionText, setMisionText] = useState("");
+  const [charsLeft, setCharsLeft] = useState(MAX_LENGTH);
 
   useEffect(() => {
     if (!open) {
-      setMisionText(""); 
+      setMisionText("");
+      setCharsLeft(MAX_LENGTH);
     }
-  }, [open]); 
+  }, [open]);
 
   const handleSave = () => {
     if (misionText.trim()) {
-      onSave(misionText);
+      onSave(misionText.trim());
       onClose();
     }
   };
 
+  const handleChange = (e) => {
+    const text = e.target.value;
+    if (text.length <= MAX_LENGTH) {
+      setMisionText(text);
+      setCharsLeft(MAX_LENGTH - text.length);
+    }
+  };
+
+  useKeyboardShortcuts({
+    enabled: open,
+    onEnter: handleSave,
+    onEscape: onClose,
+  });
+
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      open={open}
+      onClose={(event, reason) => {
+        if (reason === "backdropClick") return;
+        onClose();
+      }}
+    >
       <Box
         sx={{
           position: "absolute",
@@ -42,15 +67,23 @@ const CreateMisionItemModal = ({ open, onClose, onSave }) => {
           multiline
           rows={4}
           value={misionText}
-          onChange={(e) => setMisionText(e.target.value)}
+          onChange={handleChange}
         />
-
+        <Typography
+          variant="caption"
+          color={charsLeft === 0 ? "error" : "textSecondary"}
+          sx={{ mt: 0.5 }}
+        >
+           Caracteres: {misionText.length} / {MAX_LENGTH}
+        </Typography>
         <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
-          <Button onClick={onClose} sx={{ mr: 1 }}>Cancelar</Button>
-          <Button 
-            variant="contained" 
-            color="primary" 
-            onClick={handleSave} 
+          <Button onClick={onClose} sx={{ mr: 1 }}>
+            Cancelar
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleSave}
             disabled={!misionText.trim()}
           >
             Guardar

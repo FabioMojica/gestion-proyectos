@@ -16,6 +16,7 @@ export const StrategicPlan = new EntitySchema({
     },
     mission: {
       type: String,
+      length: 3000,
       nullable: false,
     },
     created_at: {

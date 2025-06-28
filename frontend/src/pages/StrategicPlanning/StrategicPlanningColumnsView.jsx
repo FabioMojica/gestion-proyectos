@@ -109,6 +109,8 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
     }
   };
 
+  console.log('selectedMision:', JSON.stringify(selectedMision));
+
 
   const handleTargetClick = (target) => {
     setSelectedTarget({ ...target, programs: target.programs || [] });
@@ -122,7 +124,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
   // MISION mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
   const handleAddMision = () => { setIsModalMisionOpen(true); };
   const handleSaveMision = (text) => { setSelectedMision(text); setIsModalMisionOpen(false); };
-  const handleDeleteMision = () => setSelectedMision('');
+  const handleDeleteMision = () => {setSelectedMision('')};
   const handleCloseMisionModal = () => { setIsModalMisionOpen(false); };
   // OBJETIVOS oooooooooooooooooooooooooooo
   const handleAddTarget = () => { setIsTargetModalOpen(true); };
@@ -427,7 +429,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
             <Divider sx={{ marginBottom: 1 }} />
 
             {selectedMision ? (
-              <MisionItem text={selectedMision} onEdit={handleSaveMision} onDelete={handleDeleteMision} />
+              <MisionItem text={selectedMision} onEdit={handleSaveMision} onDelete={handleDeleteMision} isSelected={true} onSelect={() => setSelectedMision(selectedMision)} />
             ) : (
               <Typography variant="body1" color="textSecondary">
                 No hay misión seleccionada
@@ -509,7 +511,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
           />
 
           {/* Columna Programas */}
-          <Paper sx={{
+          {/* <Paper sx={{
             width: "25%",
             padding: 2,
             boxShadow: 3,
@@ -562,7 +564,85 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
             ) : (
               <Typography variant="body2" color="textSecondary">No hay programas disponibles</Typography>
             )}
+          </Paper> */}
+          {/* Columna Programas */}
+          <Paper sx={{ width: "25%", padding: 2, boxShadow: 3, borderRadius: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 40 }}>
+              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                Programas
+              </Typography>
+              {selectedTarget && (
+                <IconButton onClick={handleAddProgram}>
+                  <AddIcon fontSize="small" />
+                </IconButton>
+              )}
+            </Box>
+            <Divider />
+            <Typography
+              variant="body2"
+              color="textSecondary"
+              sx={{
+                padding: '4px',
+                display: '-webkit-box',
+                overflow: 'hidden',
+                WebkitBoxOrient: 'vertical',
+                lineHeight: 1.5,
+                height: 45,
+                whiteSpace: 'normal',
+                wordBreak: 'break-word',
+                WebkitLineClamp: 2,
+              }}
+            >
+              Todos los programas
+            </Typography>
+            <Divider sx={{ marginBottom: 1 }} />
+
+            {targets && targets.length > 0 ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {targets.map((target) => (
+                  <Box
+                    key={target.id}
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      padding: 1,
+                      '&:hover': { backgroundColor: '#f5f5f5' },
+                      borderRadius: 1,
+                      marginBottom: 1,
+                      cursor: 'pointer',
+                      border: '1px solid #e0e0e0',
+                      boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
+                    }}
+                  >
+                    <Typography variant="subtitle2" sx={{ fontWeight: 'bold', mb: 1 }}>
+                      🎯 {target.objectiveTitle}
+                    </Typography>
+                    {target.programs && target.programs.length > 0 ? (
+                      target.programs.map((program, index) => (
+                        <ProgramItem
+                          program={program}
+                          key={program.id}
+                          index={index + 1}
+                          onClick={() => handleProgramClick(program)}
+                          onEdit={handleEditProgram}
+                          onDelete={() => {
+                            setSelectedTarget(target); // importante: establecer de qué objetivo es
+                            handleDeleteOpenProgramModal(program.id);
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <Typography variant="body2" color="textSecondary">Sin programas</Typography>
+                    )}
+                  </Box>
+                ))}
+              </Box>
+            ) : (
+              <Typography variant="body2" color="textSecondary">No hay programas disponibles</Typography>
+            )}
           </Paper>
+
 
           <CreateProgramModal
             open={isProgramModalOpen}

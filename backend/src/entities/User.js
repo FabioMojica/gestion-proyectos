@@ -20,8 +20,8 @@ export const User = new EntitySchema({
       nullable: false,
     },
     role: {
-      type: String,
-      length: 50,
+      type: 'enum',
+      enum: ['admin', 'coordinator'],
       nullable: false,
     },
     email: {
