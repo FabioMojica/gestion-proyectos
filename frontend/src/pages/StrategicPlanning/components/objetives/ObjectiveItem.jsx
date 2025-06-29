@@ -2,24 +2,23 @@ import React, { useState } from 'react';
 import { Box, Typography, IconButton, List, ListItem, Tooltip } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import ViewEditObjective from './ViewEditObjective';
 
-import ViewEditTarget from './ViewEditTarget';
- 
-const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
+const ObjectiveItem = ({ objective, onClick, onEdit, onDelete, isSelected }) => {
 
-    const [showViewTarget, setShowViewTarget] = useState(false);
+    const [showViewObjective, setShowViewObjective] = useState(false);
 
-    const handleViewTarget = () => {
-        setShowViewTarget(true);
+    const handleViewObjective = () => {
+        setShowViewObjective(true);
+    }; 
+
+    const handleCloseViewObjective = () => {
+        setShowViewObjective(false);
     };
 
-    const handleCloseViewTarget = () => {
-        setShowViewTarget(false);
-    };
-
-    const handleSaveChanges = (editedTarget) => {
-        onEdit(editedTarget);
-        setShowViewTarget(false);
+    const handleSaveChanges = (editedObjective) => {
+        onEdit(editedObjective);
+        setShowViewObjective(false);
     };
 
     return (
@@ -34,7 +33,9 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                 marginBottom: 1,
                 cursor: 'pointer',
                 border: '1px solid #e0e0e0',
-                boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
+                boxShadow: isSelected
+                    ? '0 6px 15px rgba(25, 118, 210, 0.5)'
+                    : '0px 2px 5px rgba(0, 0, 0, 0.1)',
                 maxHeight: '300px',
             }}
             onClick={onClick}
@@ -57,7 +58,7 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                         height: 'auto',
                     }}
                 >
-                    {target.objectiveTitle}
+                    {objective.objectiveTitle}
                 </Box>
             </Box>
 
@@ -72,9 +73,9 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                     overflowY: 'auto',
                 }}
             >
-                {target.indicators?.length > 0 ? (
+                {objective.indicators?.length > 0 ? (
                     <List dense>
-                        {target.indicators.map((indicator, index) => (
+                        {objective.indicators.map((indicator, index) => (
                             <ListItem key={index} sx={{ padding: 0, display: 'flex', justifyContent: 'space-between' }}>
                                 <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
                                     <Box sx={{ width: '5%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', marginRight: 1 }}>
@@ -140,7 +141,7 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                 <Tooltip title="Ver o editar objetivo">
                     <IconButton
                         size="small"
-                        onClick={(e) => { e.stopPropagation(); handleViewTarget(); }}
+                        onClick={(e) => { e.stopPropagation(); handleViewObjective(); }}
                     >
                         <VisibilityIcon fontSize="small" />
                     </IconButton>
@@ -155,14 +156,14 @@ const TargetItem = ({ target, onClick, onEdit, onDelete }) => {
                 </Tooltip>
             </Box>
 
-            <ViewEditTarget
-                open={showViewTarget}
-                onClose={handleCloseViewTarget}
-                target={target}
+            <ViewEditObjective
+                open={showViewObjective}
+                onClose={handleCloseViewObjective}
+                objective={objective}
                 onSave={handleSaveChanges}
             />
         </Box>
     );
 };
 
-export default TargetItem;
+export default ObjectiveItem;

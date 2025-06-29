@@ -11,6 +11,7 @@ export const Objective = new EntitySchema({
     },
     title: {
       type: String,
+      length: 1000,
       nullable: false,
     },
   },

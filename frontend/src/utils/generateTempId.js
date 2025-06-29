@@ -1,0 +1,1 @@
+export const generateTempId = () => `temp-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

@@ -17,7 +17,7 @@ const DeleteProgramModal = ({ open, onClose, program, onDelete }) => {
     };
 
     const handleDelete = () => {
-        onDelete(program.id); 
+        onDelete(); 
         setShowModal(false);
     };
 
@@ -55,7 +55,7 @@ const DeleteProgramModal = ({ open, onClose, program, onDelete }) => {
                                         {index + 1}.
                                     </Box>
                                     <RenderAvatar
-                                        image={project.image_url}
+                                        image={project.image_url || project.image }
                                         fallbackText={project.name}
                                         size={38}
                                         type="project"

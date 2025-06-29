@@ -7,30 +7,22 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { fetchAllOperationalProjects } from "../../../../api/operationalProjects.js";
 import RenderAvatar from '../../../../components/RenderAvatar.jsx';
 import { useToast } from '../../../../contexts/ToastContext.jsx';
+import { getAllAssignedProjectIds } from '../../../../utils/strategicPlanningColumnsViewUtils.js';
 
-const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = [] }) => {
+const CreateProjectModal = ({ open, onClose, onSave, targets }) => {
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);  
   const [errorLoading, setErrorLoading] = useState(false);
   const addToast = useToast();
-
-  useEffect(() => {
-    if (open) {
-      loadProjects();
-    } else {
-      setProjects([]);
-      setSelectedProjectId(null);
-      setErrorLoading(false);
-      setLoading(false);
-    }
-  }, [open]);
+  const [assignedProyectIds, setAssignedProyectIds] = useState([]);
 
   const loadProjects = async () => {
     try {
       setLoading(true);
       setErrorLoading(false);
       const data = await fetchAllOperationalProjects();
+
       setProjects(data);
     } catch (error) {
       addToast({ type: 'error', message: 'Error al obtener los proyectos operativos. Inténtalo de nuevo más tarde.' });
@@ -52,6 +44,22 @@ const CreateProjectModal = ({ open, onClose, onSave, assignedProyectIds = [] }) 
     setSelectedProjectId(null);
     onClose();
   };
+
+  useEffect(() => {
+    if (open && targets) {
+      const ids = getAllAssignedProjectIds(targets);
+      
+      setAssignedProyectIds(ids);
+      loadProjects();
+    } else {
+      setProjects([]);
+      setSelectedProjectId(null);
+      setErrorLoading(false);
+      setLoading(false);
+      setAssignedProyectIds([]);
+    }
+  }, [open, targets]);
+
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">

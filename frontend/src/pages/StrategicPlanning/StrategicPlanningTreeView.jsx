@@ -56,7 +56,7 @@ const StrategicPlanningTreeView = ({ data, year }) => {
       >
         <Typography variant="body2">
           <Bullet />
-          <strong>Programa:</strong> {program.description}
+          <strong>Programa:</strong> {program.programDescription || program.programDescription}
         </Typography>
         {program.operationalProjects && renderProjects(program.operationalProjects)}
       </Box>

@@ -24,6 +24,7 @@ const EditProjectModal = ({ open, onClose, project, onSave }) => {
     try {
       setLoading(true);
       const data = await fetchAllOperationalProjects();
+      
       setProjects(data);
     } catch (error) {
       addToast({ type: 'error', message: 'Error al cargar los proyectos operativos. Inténtalo de nuevo más tarde.' });

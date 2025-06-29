@@ -14,7 +14,6 @@ strategicPlanRoutes.use(verifyJwt);
 // Strategic Plan routes
 strategicPlanRoutes.get('/', getAllStrategicPlans);
 strategicPlanRoutes.get('/:year', getStrategicPlanByYear);
-//strategicPlanRoutes.post('/:year', createStrategicPlan);
 strategicPlanRoutes.put('/:year', updateStrategicPlan);
 strategicPlanRoutes.delete('/:year', deleteStrategicPlanByYear);
 

@@ -1,73 +1,117 @@
-import React, { useState, useEffect } from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Typography } from "@mui/material";
+import React, { useState, useEffect, useRef } from "react";
+import { Modal, Box, Typography, Button, TextField } from "@mui/material";
 import useKeyboardShortcuts from "../../../../hooks/useKeyBoardShortcuts";
 
-const MAX_LENGTH = 3000;
+import {
+  sanitizeText,
+  isValidSanitizedText,
+  hasSanitizedChanges,
+} from "../../../../utils/textSanitizer.js";
 
-const EditMisionItemModal = ({ open, onClose, onSave, initialText }) => {
-  const [text, setText] = useState(initialText || "");
-  const [charsLeft, setCharsLeft] = useState(MAX_LENGTH);
+const EditMisionItemModal = ({ open, onClose, onSave, initialText = "", maxLength = 3000 }) => {
+  const [text, setText] = useState(initialText);
+  const [charsLeft, setCharsLeft] = useState(maxLength);
+
+  const initialTextRef = useRef(initialText);
 
   useEffect(() => {
-    setText(initialText || "");
-    setCharsLeft(MAX_LENGTH - (initialText ? initialText.length : 0));
-  }, [initialText, open]);
+    setText(initialText);
+    setCharsLeft(maxLength - (initialText ? initialText.length : 0));
+    initialTextRef.current = initialText;
+  }, [initialText, maxLength, open]);
 
   const handleChange = (event) => {
     const newText = event.target.value;
-    if (newText.length <= MAX_LENGTH) {
+    if (newText.length <= maxLength) {
       setText(newText);
-      setCharsLeft(MAX_LENGTH - newText.length);
+      setCharsLeft(maxLength - newText.length);
     }
+  };
+
+  const isSaveDisabled = () => {
+    // Validar texto válido y que haya cambios respecto al inicial
+    if (!isValidSanitizedText(text, maxLength)) return true;
+    if (!hasSanitizedChanges(text, initialTextRef.current)) return true;
+    return false;
   };
 
   const handleSave = () => {
-    if (text.trim() && !/^\s+[a-zA-Z]/.test(text)) {
-      onSave(text.trim());
-      onClose();
-    }
+    if (isSaveDisabled()) return;
+    const cleaned = sanitizeText(text);
+    onSave(cleaned);
+    onClose();
   };
 
   useKeyboardShortcuts({
-    enabled: open,
+    enabled: open && !isSaveDisabled(),
     onEnter: handleSave,
     onEscape: onClose,
   });
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Editar Misión</DialogTitle>
-      <DialogContent>
+    <Modal
+      open={open}
+      onClose={(event, reason) => {
+        if (reason === "backdropClick") return;
+        onClose();
+      }}
+      aria-labelledby="edit-mision-modal-title"
+      aria-describedby="edit-mision-modal-description"
+    >
+      <Box
+        sx={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          width: 600,
+          bgcolor: "background.paper",
+          borderRadius: 2,
+          boxShadow: 24,
+          p: 4,
+          outline: "none",
+        }}
+      >
+        <Typography id="edit-mision-modal-title" variant="h6" component="h2" gutterBottom>
+          Editar Misión
+        </Typography>
+
         <TextField
+          id="edit-mision-modal-description"
           fullWidth
           multiline
           rows={4}
           value={text}
           onChange={handleChange}
           placeholder="Escribe la misión aquí..."
-          inputProps={{ maxLength: MAX_LENGTH }}
+          inputProps={{ maxLength }}
+          error={!isValidSanitizedText(text, maxLength) && text.length > 0}
+          helperText={
+            !isValidSanitizedText(text, maxLength) && text.length > 0
+              ? "Texto inválido: no uses múltiples espacios o caracteres no permitidos."
+              : ""
+          }
+          sx={{ mb: 1 }}
         />
+
         <Typography
           variant="caption"
           color={charsLeft === 0 ? "error" : "textSecondary"}
-          sx={{ mt: 0.5, display: "block", textAlign: "right" }}
+          sx={{ display: "block", textAlign: "right", mb: 2 }}
         >
-          Caracteres: {text.length} / {MAX_LENGTH}
+          Caracteres: {text.length} / {maxLength}
         </Typography>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} color="secondary">
-          Cancelar
-        </Button>
-        <Button
-          onClick={handleSave}
-          color="primary"
-          disabled={!text.trim() || /^\s+[a-zA-Z]/.test(text)}
-        >
-          Guardar
-        </Button>
-      </DialogActions>
-    </Dialog>
+
+        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
+          <Button onClick={onClose} color="secondary">
+            Cancelar
+          </Button>
+          <Button onClick={handleSave} color="primary" disabled={isSaveDisabled()}>
+            Guardar
+          </Button>
+        </Box>
+      </Box>
+    </Modal>
   );
 };
 

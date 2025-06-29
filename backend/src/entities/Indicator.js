@@ -15,6 +15,7 @@ export const Indicator = new EntitySchema({
     },
     concept: {
       type: String,
+      length: 500,
       nullable: true,
     },
   },

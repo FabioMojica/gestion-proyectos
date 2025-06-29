@@ -3,15 +3,22 @@ import { Box, Typography, IconButton, Tooltip } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditProgramModal from './EditProgramModal';
+import DeleteProgramModal from './DeleteProgramModal';
 
-const ProgramItem = ({ program, index, onClick, onDelete, onView, onEdit }) => {
+const ProgramItem = ({ program, index, onClick, onDelete, onView, onEdit, isSelected }) => {
   if (!program) return null; 
   const [showViewProgram, setShowViewProgram] = useState(false);
+  const [showDeleteProgram, setShowDeleteProgram] = useState(false);
+
 
   const handleViewProgram = () => {
     setShowViewProgram(true);
     onView?.();
   };
+  
+  const handleViewDeleteProgram = () => {
+    setShowDeleteProgram(true);
+  }
 
   const handleCloseViewProgram = () => {
     setShowViewProgram(false);
@@ -29,11 +36,11 @@ const ProgramItem = ({ program, index, onClick, onDelete, onView, onEdit }) => {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: 1,
-        '&:hover': { backgroundColor: '#f5f5f5' },
+        '&:hover': { backgroundColor: '#e5e5e5' },
+        border: isSelected ? '2px solid #90caf9' : '1px solid #e0e0e0', 
         borderRadius: 1,
         marginBottom: 1,
         cursor: 'pointer',
-        border: '1px solid #e0e0e0',
         boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
       }}
       onClick={onClick}

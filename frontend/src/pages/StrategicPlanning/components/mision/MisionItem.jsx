@@ -40,7 +40,6 @@ const MisionItem = ({ text, onEdit, onDelete, isSelected, onSelect }) => {
                     transition: 'box-shadow 0.3s ease',
                     maxHeight: '300px',
                 }}
-
             >
                 <Box
                     sx={{

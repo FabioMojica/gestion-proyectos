@@ -55,7 +55,7 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
         <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Proyecto:</Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <RenderAvatar
-            image={project.image_url}
+            image={project.image_url || project.image}
             fallbackText={project.name}
             size={38}
             type={"project"}

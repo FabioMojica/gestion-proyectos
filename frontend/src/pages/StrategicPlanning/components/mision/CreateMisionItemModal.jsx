@@ -2,31 +2,38 @@ import React, { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button } from "@mui/material";
 import useKeyboardShortcuts from "../../../../hooks/useKeyBoardShortcuts";
 
-const MAX_LENGTH = 3000;
+import {
+  sanitizeText,
+  isValidSanitizedText,
+} from "../../../../utils/textSanitizer.js";
 
-const CreateMisionItemModal = ({ open, onClose, onSave }) => {
+const CreateMisionItemModal = ({ open, onClose, onSave, maxLength = 3000 }) => {
   const [misionText, setMisionText] = useState("");
-  const [charsLeft, setCharsLeft] = useState(MAX_LENGTH);
+  const [charsLeft, setCharsLeft] = useState(maxLength);
+  const [isValid, setIsValid] = useState(false);
 
   useEffect(() => {
     if (!open) {
       setMisionText("");
-      setCharsLeft(MAX_LENGTH);
+      setCharsLeft(maxLength);
+      setIsValid(false);
     }
-  }, [open]);
+  }, [open, maxLength]);
 
   const handleSave = () => {
-    if (misionText.trim()) {
-      onSave(misionText.trim());
+    const cleaned = sanitizeText(misionText);
+    if (isValidSanitizedText(cleaned, maxLength)) {
+      onSave(cleaned);
       onClose();
     }
   };
 
   const handleChange = (e) => {
-    const text = e.target.value;
-    if (text.length <= MAX_LENGTH) {
-      setMisionText(text);
-      setCharsLeft(MAX_LENGTH - text.length);
+    const rawText = e.target.value;
+    if (rawText.length <= maxLength) {
+      setMisionText(rawText);
+      setCharsLeft(maxLength - rawText.length);
+      setIsValid(isValidSanitizedText(rawText, maxLength));
     }
   };
 
@@ -68,13 +75,20 @@ const CreateMisionItemModal = ({ open, onClose, onSave }) => {
           rows={4}
           value={misionText}
           onChange={handleChange}
+          inputProps={{ maxLength }}
+          error={!isValid && misionText.length > 0}
+          helperText={
+            !isValid && misionText.length > 0
+              ? "El texto debe contener palabras válidas, sin múltiples espacios ni solo símbolos."
+              : ""
+          }
         />
         <Typography
           variant="caption"
           color={charsLeft === 0 ? "error" : "textSecondary"}
           sx={{ mt: 0.5 }}
         >
-           Caracteres: {misionText.length} / {MAX_LENGTH}
+          Caracteres: {misionText.length} / {maxLength}
         </Typography>
         <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
           <Button onClick={onClose} sx={{ mr: 1 }}>
@@ -84,7 +98,7 @@ const CreateMisionItemModal = ({ open, onClose, onSave }) => {
             variant="contained"
             color="primary"
             onClick={handleSave}
-            disabled={!misionText.trim()}
+            disabled={!isValid}
           >
             Guardar
           </Button>

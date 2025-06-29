@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box } from '@mui/material';
 
-const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
+const DeleteObjectiveModal = ({ open, onClose, objective, onDelete }) => {
     const [showModal, setShowModal] = useState(open);
 
     useEffect(() => {
@@ -14,7 +14,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
     };
 
     const handleDelete = () => {
-        onDelete(target.id); 
+        onDelete(objective.id); 
         setShowModal(false);
     };
 
@@ -37,7 +37,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
             <DialogContent sx={{ padding: 2 }}>
 
                 <Typography variant="body2" sx={{ marginBottom: 1 }}>
-                    <strong>Título del objetivo:</strong> {target?.objectiveTitle || 'Sin texto'}
+                    <strong>Título del objetivo:</strong> {objective?.objectiveTitle || 'Sin texto'}
                 </Typography>
 
                 {/* Indicadores */}
@@ -45,7 +45,7 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     <Typography variant="body2" sx={{ fontWeight: 600, marginBottom: 1 }}>
                         Indicadores:
                     </Typography>
-                    { target?.indicators && target.indicators.length > 0 && (
+                    { objective?.indicators && objective.indicators.length > 0 && (
                     <Box sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1}}>
                         <Typography variant="body2" sx={{ fontWeight: 600, width: '30%', marginLeft: 2.2 }}>
                             Cantidad
@@ -56,9 +56,9 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     </Box>
                     )
                     }
-                    {target?.indicators && target.indicators.length > 0 ? (
+                    {objective?.indicators && objective.indicators.length > 0 ? (
                         <Box sx={{ maxHeight: '70px', overflowY: 'auto' }}>
-                            {target.indicators.map((indicator, index) => (
+                            {objective.indicators.map((indicator, index) => (
                                 <Box key={index} sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1, gap: 1}}>
                                     <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 600}}>
                                         {index + 1}.
@@ -110,9 +110,9 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
                     <Typography variant="body2" sx={{ fontWeight: 600, marginBottom: 1 }}>
                         Programas:
                     </Typography>
-                    {target?.programs && target.programs.length > 0 ? (
+                    {objective?.programs && objective.programs.length > 0 ? (
                         <Box sx={{ maxHeight: '70px', overflowY: 'auto' }}>
-                            {target.programs.map((program, index) => (
+                            {objective.programs.map((program, index) => (
                                 <Box key={index} sx={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 1}}>
                                     <Box sx={{display: 'flex', justifyContent: 'flex-start', alignItems: 'center', fontWeight: 600, width: "10%"}}>
                                         {index + 1}.
@@ -150,4 +150,4 @@ const DeleteTargetModal = ({ open, onClose, target, onDelete }) => {
     );
 };
 
-export default DeleteTargetModal;
+export default DeleteObjectiveModal;
