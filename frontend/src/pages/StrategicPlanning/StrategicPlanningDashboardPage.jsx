@@ -214,7 +214,22 @@ const StrategicPlanningDashboardPage = () => {
       {showColumnsView && selectedView && (
         <Box>
           {selectedView === "Columna" && (
-            <StrategicPlanningColumnsView data={planData} year={selectedYear} onDirtyChange={setIsChildDirty} onPlanSaved={(newPlan) => setPlanData(newPlan)} />
+            //<StrategicPlanningColumnsView data={planData} year={selectedYear} onDirtyChange={setIsChildDirty} onPlanSaved={(newPlan) => setPlanData(newPlan)} />
+            <StrategicPlanningColumnsView
+              data={planData}
+              year={selectedYear}
+              onDirtyChange={setIsChildDirty}
+              onPlanSaved={(newPlan) => {
+                if (!newPlan) {
+                  setPlanData(null);
+                  setShowColumnsView(false);
+                  setAllPlans((prev) => prev.filter((p) => p.year !== selectedYear));
+                  return;
+                }
+                setPlanData(newPlan);
+              }}
+            />
+
           )}
           {selectedView === "Documento" && <StrategicPlanningTreeView data={planData} year={selectedYear} />}
         </Box>

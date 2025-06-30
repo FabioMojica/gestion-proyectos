@@ -295,9 +295,9 @@ export const updateStrategicPlan = async (req, res) => {
 
       let objective = isExistingObjective
         ? await objectiveRepo.findOne({
-            where: { id: objId },
-            relations: ['indicators', 'programs', 'programs.operationalProjects'],
-          })
+          where: { id: objId },
+          relations: ['indicators', 'programs', 'programs.operationalProjects'],
+        })
         : null;
 
       if (!objective) {
@@ -362,9 +362,9 @@ export const updateStrategicPlan = async (req, res) => {
 
         let program = isExistingProgram
           ? await programRepo.findOne({
-              where: { id: progId },
-              relations: ['operationalProjects'],
-            })
+            where: { id: progId },
+            relations: ['operationalProjects'],
+          })
           : null;
 
         if (!program) {
@@ -422,7 +422,39 @@ export const updateStrategicPlan = async (req, res) => {
       }
     }
 
-    return res.status(200).json({ message: 'Plan estratégico actualizado correctamente' });
+    // const updatedPlan = await repo.findOne({
+    //   where: { year },
+    //   relations: [
+    //     'objectives',
+    //     'objectives.indicators',
+    //     'objectives.programs',
+    //     'objectives.programs.operationalProjects',
+    //   ],
+    // });
+
+
+    // return res.status(200).json(updatedPlan);
+    // Verificamos si el plan quedó vacío
+const updatedPlan = await repo.findOne({
+  where: { year },
+  relations: [
+    'objectives',
+    'objectives.indicators',
+    'objectives.programs',
+    'objectives.programs.operationalProjects',
+  ],
+});
+
+// Si el plan quedó completamente vacío, lo eliminamos
+const planIsEmpty = (!mission || mission.trim() === '') && (!updatedPlan?.objectives || updatedPlan.objectives.length === 0);
+
+if (planIsEmpty) {
+  await repo.delete(plan.id);
+  return res.status(200).json(null);
+}
+
+return res.status(200).json(updatedPlan);
+
   } catch (error) {
     console.error('Error al actualizar plan estratégico:', error);
     return res.status(500).json({ message: 'Error interno del servidor' });
