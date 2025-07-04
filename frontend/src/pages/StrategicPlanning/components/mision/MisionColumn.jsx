@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Tooltip, IconButton } from '@mui/material';
+import { Box, Typography, Tooltip, IconButton, Divider } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import MisionItem from './MisionItem';
 
@@ -17,16 +17,19 @@ const MisionColumn = ({ mission, onEdit, onDelete, onCreate, isSelected, onSelec
         boxShadow: 3,
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h6">Misión</Typography>
-
-        {!mission && (
-          <Tooltip title="Agregar misión">
-            <IconButton onClick={onCreate} size="small" color="primary">
-              <AddIcon />
-            </IconButton>
-          </Tooltip>
-        )}
+      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 1.5}}>
+          <Typography variant="h6">Misión</Typography>
+          {!mission && (
+            <Tooltip title="Agregar misión">
+              <IconButton onClick={onCreate} size="small" color="primary">
+                <AddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+        <Divider sx={{ marginBottom: 5.9 }} />
+        <Divider sx={{ marginBottom: 1 }} />
       </Box>
 
       {mission ? (
@@ -38,7 +41,7 @@ const MisionColumn = ({ mission, onEdit, onDelete, onCreate, isSelected, onSelec
           onSelect={onSelect}
         />
       ) : (
-        <Typography variant="body2" color="textSecondary">
+        <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', marginTop: 5}}>
           No se ha definido una misión.
         </Typography>
       )}

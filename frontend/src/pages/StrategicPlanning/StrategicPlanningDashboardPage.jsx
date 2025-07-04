@@ -72,20 +72,7 @@ const StrategicPlanningDashboardPage = () => {
     fetchAllPlans();
   }, [addToast]);
 
-  const handleViewChange = async (event) => {
-    if (user?.role !== "admin") return;
-
-    const confirmed = await confirmIfUnsavedChanges();
-    if (!confirmed) return;
-
-    setIsChildDirty(false);
-    setSelectedView(event.target.value);
-  };
-
-  const handleYearChange = async (event) => {
-    const confirmed = await confirmIfUnsavedChanges();
-    if (!confirmed) return;
-
+  const handleYearChange = (event) => {
     setIsChildDirty(false);
 
     const newYear = event.target.value;
@@ -95,14 +82,41 @@ const StrategicPlanningDashboardPage = () => {
     navigate(`/planificacion/estrategica/${newYear}`, { replace: true });
   };
 
+
+  // useEffect(() => {
+  //   if (!year) return; // Esperar redirect
+
+  //   const fetchPlan = async () => {
+  //     try {
+  //       const res = await getStrategicPlanByYear(selectedYear);
+  //       setShowColumnsView(true);
+  //       setPlanData(normalizePlanData(res));
+  //     } catch (error) {
+  //       if (error.response && error.response.status === 404) {
+  //         setShowColumnsView(false);
+  //         setPlanData(null);
+  //       } else {
+  //         addToast({
+  //           type: "error",
+  //           message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}. Inténtalo de nuevo más tarde.`,
+  //         });
+  //       }
+  //     }
+  //   };
+  //   fetchPlan();
+  // }, [selectedYear, selectedView, year, addToast]);
+
   useEffect(() => {
-    if (!year) return; // Esperar redirect
+    if (!year) return;
 
     const fetchPlan = async () => {
       try {
-        const res = await getStrategicPlanByYear(selectedYear);
-        setShowColumnsView(true);
+        setShowColumnsView(false); // <-- importante: limpiar antes de pedir
+        setPlanData(null);         // <-- limpiar antes de pedir
+
+        const res = await getStrategicPlanByYear(parseInt(year, 10));
         setPlanData(normalizePlanData(res));
+        setShowColumnsView(true);
       } catch (error) {
         if (error.response && error.response.status === 404) {
           setShowColumnsView(false);
@@ -110,25 +124,30 @@ const StrategicPlanningDashboardPage = () => {
         } else {
           addToast({
             type: "error",
-            message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}. Inténtalo de nuevo más tarde.`,
+            message: `Error desconocido obteniendo el plan estratégico del año ${year}.`,
           });
         }
       }
     };
+
     fetchPlan();
-  }, [selectedYear, selectedView, year, addToast]);
+  }, [year, selectedView, addToast]);
+
 
   const onChangeToColumnsView = () => {
     setShowColumnsView(true);
     setSelectedView("Columna");
   };
 
-  const confirmIfUnsavedChanges = async () => {
-    if (!isChildDirty) return true;
-    return window.confirm("Tienes cambios sin guardar. ¿Deseas descartarlos?");
+  const handleViewChange = (event) => {
+    if (user?.role !== "admin") return;
+
+    setIsChildDirty(false);
+    setSelectedView(event.target.value);
   };
 
-  // No renderizar mientras redirige para evitar render inconsistente
+
+
   if (!year) {
     return null;
   }
@@ -214,7 +233,6 @@ const StrategicPlanningDashboardPage = () => {
       {showColumnsView && selectedView && (
         <Box>
           {selectedView === "Columna" && (
-            //<StrategicPlanningColumnsView data={planData} year={selectedYear} onDirtyChange={setIsChildDirty} onPlanSaved={(newPlan) => setPlanData(newPlan)} />
             <StrategicPlanningColumnsView
               data={planData}
               year={selectedYear}
@@ -242,7 +260,7 @@ const StrategicPlanningDashboardPage = () => {
         onDeleted={() => {
           setPlanData(null);
           setShowColumnsView(false);
-          setAllPlans((prev) => prev.filter((p) => p.year !== selectedYear));
+          setAllPlans((prev) => prev.filter((p) => p.year !== parseInt(year, 10)));
         }}
       />
     </Container>

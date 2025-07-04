@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, IconButton, Tooltip } from '@mui/material';
+import { Box, Typography, IconButton, Tooltip, Divider } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ProjectItem from './ProjectItem';
 
@@ -28,20 +28,39 @@ const ProjectsColumn = ({
         boxShadow: 3,
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h6">Proyectos</Typography>
 
-        {selectedProgram && (
-          <Tooltip title="Agregar proyecto operativo">
-            <IconButton onClick={onAddProject}>
-              <AddIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        )}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1}}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+          <Typography variant="h6">Proyectos</Typography>
+          {selectedProgram && (
+            <Tooltip title="Agregar proyecto operativo">
+              <IconButton onClick={onAddProject}>
+                <AddIcon fontSize="small" color="primary"/>
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+
+        <Divider />
+        <Typography variant="caption" color="text.secondary" sx={{
+          display: '-webkit-box',
+          overflow: 'hidden',
+          WebkitBoxOrient: 'vertical',
+          lineHeight: 1.5,
+          height: '35px',
+          whiteSpace: 'normal',
+          wordBreak: 'break-word',
+          WebkitLineClamp: 2,
+        }}>
+          {selectedProgram
+            ? `Programa seleccionado: ${selectedProgram.programDescription}`
+            : 'Seleccione un programa'}
+        </Typography>
+        <Divider sx={{ mb: 1 }} />
       </Box>
 
       {!selectedProgram ? (
-        <Typography variant="body2" color="textSecondary" align="center">
+        <Typography variant="body2" color="textSecondary" align="center" sx={{ marginTop: 5 }}>
           Selecciona un programa para ver sus proyectos.
         </Typography>
       ) : selectedProgram.operationalProjects?.length > 0 ? (

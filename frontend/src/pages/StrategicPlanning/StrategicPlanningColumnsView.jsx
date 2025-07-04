@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Box, Button } from '@mui/material';
 import MisionColumn from './components/mision/MisionColumn';
 import CreateMisionItemModal from './components/mision/CreateMisionItemModal';
@@ -17,7 +17,7 @@ import { generateTempId } from '../../utils/strategicPlanningColumnsViewUtils.js
 import { normalizePlanData } from '../../utils/normalizePlanData.js';
 
 const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }) => {
-  console.log(data);
+  console.log("***>", data)
   const [mission, setMission] = useState(data?.mission || '');
   const [selectedItem, setSelectedItem] = useState('mision');
   const [isDirty, setIsDirty] = useState(false);
@@ -25,16 +25,21 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
 
   const [objectives, setObjectives] = useState(data?.objectives || []);
   const [selectedObjectiveId, setSelectedObjectiveId] = useState(null);
+  const selectedObjective = objectives.find(o => o.id === selectedObjectiveId) || null;
 
   const [isCreateObjectiveModalOpen, setIsCreateObjectiveModalOpen] = useState(false);
   const [objectiveToDelete, setObjectiveToDelete] = useState(null);
 
   const [isCreateProgramModalOpen, setIsCreateProgramModalOpen] = useState(false);
-  const [programToDelete, setProgramToDelete] = useState(null);
+  const [programToDelete, setProgramToDelete] = useState(null);  
+  const [selectedProgramId, setSelectedProgramId] = useState(null);
+  const selectedProgram = selectedObjective?.programs?.find(p => p.id === selectedProgramId) || null;
 
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
   const addToast = useToast();
+
+  const containerRef = useRef(null);
 
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -44,14 +49,6 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
     setMission(data?.mission || '');
     setIsDirty(false);
   }, [data]);
-  // useEffect(() => {
-  //   setMission(data?.mission ?? '');
-  //   setObjectives(data?.objectives ?? []);
-  //   setSelectedObjectiveId(null);
-  //   setSelectedProgramId(null);
-  //   setIsDirty(false);
-  // }, [data]);
-
 
   const handleEditMission = (newText) => {
     setMission(newText);
@@ -77,11 +74,13 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
     setSelectedItem('mision');
   };
 
-
   const handleSelectObjective = (id) => {
-    setSelectedObjectiveId(id);
-    setSelectedItem('objetivo');
-  };
+  setSelectedObjectiveId(id);
+  setSelectedItem('objetivo');
+  containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+
 
   const handleEditObjective = (id, editedObj) => {
     setObjectives((prev) =>
@@ -127,13 +126,16 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
     return objectives.flatMap((obj) => obj.programs || []);
   });
 
-  const [selectedProgramId, setSelectedProgramId] = useState(null);
-
-
+  // const handleSelectProgram = (id) => {
+  //   setSelectedProgramId(id);
+  //   setSelectedItem('programa');
+  // };
   const handleSelectProgram = (id) => {
-    setSelectedProgramId(id);
-    setSelectedItem('programa');
-  };
+  setSelectedProgramId(id);
+  setSelectedItem('programa');
+};
+
+
 
   const handleEditProgram = (editedProgram) => {
     // Actualizamos el programa dentro del objetivo correspondiente
@@ -263,7 +265,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
           Guardar Plan
         </Button>
       </Box>
-      <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', p: 2 }}>
+      <Box ref={containerRef} sx={{ display: 'flex', gap: 2, overflowX: 'auto', p: 2 }}>
         <MisionColumn
           mission={mission}
           onEdit={handleEditMission}
@@ -280,6 +282,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
           onEditObjective={handleEditObjective}
           onDeleteObjective={handleDeleteObjective}
           onCreateObjective={handleCreateObjective}
+          mission={mission}
         />
 
         <ProgramsColumn
@@ -291,6 +294,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
           onDeleteProgram={handleDeleteProgram}
           onViewProgram={() => { }}
           onCreateProgram={() => setIsCreateProgramModalOpen(true)}
+          selectedObjective={selectedObjective}
         />
 
         <ProjectsColumn
@@ -317,6 +321,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
           }}
           onViewProject={(id) => window.open(`/proyectos/${id}`, '_blank')}
           onAddProject={() => setIsCreateProjectModalOpen(true)}
+          selectedProgram={selectedProgram}
         />
 
       </Box>

@@ -153,15 +153,24 @@ const UserDetailsPage = () => {
 
   for (const key in editData) {
     if (key === 'image_url') {
-      // Si hay una nueva imagen local, es un cambio
       if (localImage) {
         changed['file'] = localImage;
-      } else if (editData.image_url && editData.image_url !== user.image_url) {
-        // Solo si hay un valor explícito distinto (no vacío) y distinto al actual
-        changed['image_url'] = editData.image_url;
+      } else if ((user.image_url && !editData.image_url) || (editData.image_url !== user.image_url)) {
+        // Detecta si la imagen fue eliminada o cambiada
+        changed['image_url'] = '';
       }
       continue;
     }
+    // if (key === 'image_url') {
+    //   // Si hay una nueva imagen local, es un cambio
+    //   if (localImage) {
+    //     changed['file'] = localImage;
+    //   } else if (editData.image_url && editData.image_url !== user.image_url) {
+    //     // Solo si hay un valor explícito distinto (no vacío) y distinto al actual
+    //     changed['image_url'] = editData.image_url;
+    //   }
+    //   continue;
+    // }
 
     if (['firstName', 'lastName', 'email'].includes(key)) {
       const trimmedEdit = editData[key].trim();
