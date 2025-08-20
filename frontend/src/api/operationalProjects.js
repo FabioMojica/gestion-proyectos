@@ -16,7 +16,7 @@ export const fetchAllOperationalProjects = async () => {
   } catch (error) {
     throw error;
   }
-};
+}; 
 
 export const fetchProjectById = async (id) => {
   try {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthProvider';
 import { loginUserApi } from '../api/auth';
@@ -14,39 +14,57 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { loginUser, isAuthenticated } = useAuth();
 
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+
   useEffect(() => {
     if (isAuthenticated) {
       navigate('/dashboard', { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
+  // Maneja teclas arriba/abajo de forma circular
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowDown') {
+      if (e.target === emailRef.current) {
+        passwordRef.current.focus();
+        e.preventDefault();
+      } else if (e.target === passwordRef.current) {
+        emailRef.current.focus(); // circular
+        e.preventDefault();
+      }
+    } else if (e.key === 'ArrowUp') {
+      if (e.target === passwordRef.current) {
+        emailRef.current.focus();
+        e.preventDefault();
+      } else if (e.target === emailRef.current) {
+        passwordRef.current.focus(); // circular
+        e.preventDefault();
+      }
+    }
+  };
+
   const togglePasswordVisibility = () => {
-    setShowPassword((prevState) => !prevState);
+    setShowPassword((prev) => !prev);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
     const userData = { email, password };
-    
+
     try {
       const data = await loginUserApi(userData);
 
       if (data?.token) {
-        const { token, user } = data;
-        const { firstName, lastName, ...restUserData } = user;
-
-        loginUser(token, { firstName, lastName, ...restUserData });
-
+        loginUser(data.token, data.user);
         setErrorMessage('');
         navigate('/dashboard');
       } else {
         setErrorMessage('Ocurrió un error al iniciar sesión. Intenta de nuevo.');
       }
     } catch (error) {
-      if(error.message === 'Credenciales incorrectas'){
-        setErrorMessage("Credenciales incorrectas");
-        return;
+      if (error.message === 'Credenciales incorrectas') {
+        setErrorMessage('Credenciales incorrectas');
       } else {
         setErrorMessage('Hubo un error en el servidor. Intenta de nuevo más tarde.');
       }
@@ -66,11 +84,10 @@ const LoginPage = () => {
             variant="outlined"
             margin="normal"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setErrorMessage('');
-            }}
+            onChange={(e) => { setEmail(e.target.value); setErrorMessage(''); }}
             required
+            inputRef={emailRef}
+            onKeyDown={handleKeyDown}
           />
           <TextField
             fullWidth
@@ -79,11 +96,10 @@ const LoginPage = () => {
             margin="normal"
             type={showPassword ? 'text' : 'password'}
             value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setErrorMessage('');
-            }}
+            onChange={(e) => { setPassword(e.target.value); setErrorMessage(''); }}
             required
+            inputRef={passwordRef}
+            onKeyDown={handleKeyDown}
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">

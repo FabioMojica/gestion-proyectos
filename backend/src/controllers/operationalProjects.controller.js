@@ -2,17 +2,82 @@ import { AppDataSource } from '../../data-source.js';
 import { OperationalProject } from '../entities/OperationalProject.js';
 import { User } from '../entities/User.js';
 import { ProjectResponsible } from '../entities/ProjectResponsible.js';
+import { ProjectIntegration } from '../entities/ProjectIntegration.js';
 import { Program } from '../entities/Program.js';
 import { assignResponsibles } from '../utils/assignResponsibles.js';
+import { createProjectIntegrations } from '../utils/createProjectIntegrations.js';
 import { OperationalRow } from '../entities/OperationalRow.js';
 import fs from 'fs';
 import path from 'path';
 
+// export const createOperationalProject = async (req, res) => {
+//   const queryRunner = AppDataSource.createQueryRunner();
+
+//   try {
+//     const { name, description, program_id, responsibles } = req.body;
+
+//     if (!name) {
+//       return res.status(400).json({ message: 'Faltan datos requeridos: name es obligatorio' });
+//     }
+
+//     await queryRunner.connect();
+//     await queryRunner.startTransaction();
+
+//     const projectRepository = queryRunner.manager.getRepository(OperationalProject);
+//     const programRepository = queryRunner.manager.getRepository(Program);
+//     const userRepository = queryRunner.manager.getRepository(User);
+//     const responsibleRepository = queryRunner.manager.getRepository(ProjectResponsible);
+
+//     let program = null;
+
+//     if (program_id) {
+//       program = await programRepository.findOneBy({ id: parseInt(program_id) });
+
+//       if (!program) {
+//         await queryRunner.rollbackTransaction();
+//         return res.status(404).json({ message: 'Programa no encontrado' });
+//       }
+//     }
+
+//     let imageUrl = null;
+//     if (req.file) {
+//       imageUrl = `/uploads/${req.file.filename}`;
+//     }
+
+//     const newProject = projectRepository.create({
+//       name,
+//       description,
+//       program,
+//       image_url: imageUrl,
+//     });
+
+//     const savedProject = await projectRepository.save(newProject);
+
+//     try {
+//       await assignResponsibles(responsibles, savedProject.id, userRepository, responsibleRepository);
+//     } catch (error) {
+//       await queryRunner.rollbackTransaction();
+//       return res.status(404).json({ message: error.message });
+//     }
+
+//     await queryRunner.commitTransaction();
+//     return res.status(201).json(savedProject);
+
+//   } catch (error) {
+//     await queryRunner.rollbackTransaction();
+//     console.error('Error al crear proyecto operativo:', error);
+//     return res.status(500).json({ message: 'Error interno del servidor' });
+//   } finally {
+//     await queryRunner.release();
+//   }
+// };
+
+/*
 export const createOperationalProject = async (req, res) => {
   const queryRunner = AppDataSource.createQueryRunner();
 
   try {
-    const { name, description, program_id, responsibles } = req.body;
+    const { name, description, program_id, responsibles, githubProjectId, facebookProjectId } = req.body;
 
     if (!name) {
       return res.status(400).json({ message: 'Faltan datos requeridos: name es obligatorio' });
@@ -25,12 +90,11 @@ export const createOperationalProject = async (req, res) => {
     const programRepository = queryRunner.manager.getRepository(Program);
     const userRepository = queryRunner.manager.getRepository(User);
     const responsibleRepository = queryRunner.manager.getRepository(ProjectResponsible);
+    const integrationRepository = queryRunner.manager.getRepository(ProjectIntegration);
 
     let program = null;
-
     if (program_id) {
       program = await programRepository.findOneBy({ id: parseInt(program_id) });
-
       if (!program) {
         await queryRunner.rollbackTransaction();
         return res.status(404).json({ message: 'Programa no encontrado' });
@@ -42,6 +106,7 @@ export const createOperationalProject = async (req, res) => {
       imageUrl = `/uploads/${req.file.filename}`;
     }
 
+    // Crear proyecto operativo
     const newProject = projectRepository.create({
       name,
       description,
@@ -51,15 +116,76 @@ export const createOperationalProject = async (req, res) => {
 
     const savedProject = await projectRepository.save(newProject);
 
-    try {
-      await assignResponsibles(responsibles, savedProject.id, userRepository, responsibleRepository);
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      return res.status(404).json({ message: error.message });
+    // Asignar responsables
+    if (responsibles?.length) {
+      try {
+        await assignResponsibles(responsibles, savedProject.id, userRepository, responsibleRepository);
+      } catch (error) {
+        await queryRunner.rollbackTransaction();
+        return res.status(404).json({ message: error.message });
+      }
     }
 
+    // Crear integraciones opcionales si existen
+    // const integrationsToCreate = [];
+
+    // if (githubProjectId) {
+    //   integrationsToCreate.push(
+    //     integrationRepository.create({
+    //       platform: 'github',
+    //       url: githubProjectId, 
+    //       project: savedProject,
+    //     })
+    //   );
+    // }
+
+    // if (facebookProjectId) {
+    //   integrationsToCreate.push(
+    //     integrationRepository.create({
+    //       platform: 'facebook',
+    //       url: facebookProjectId,
+    //       project: savedProject,
+    //     })
+    //   );
+    // }
+
+    // if (integrationsToCreate.length) {
+    //   await integrationRepository.save(integrationsToCreate);
+    // }
+
+    // Crear integraciones opcionales si existen
+const integrationsToCreate = [];
+
+const { integrations } = req.body; // integrations viene del frontend
+
+if (integrations && typeof integrations === 'object') {
+  Object.entries(integrations).forEach(([platform, data]) => {
+    if (data?.id) {
+      integrationsToCreate.push(
+        integrationRepository.create({
+          platform,
+          url: data.id,       // id enviado desde frontend
+          name: data.name || '', // nombre enviado desde frontend
+          project: savedProject,
+        })
+      );
+    }
+  });
+}
+
+if (integrationsToCreate.length) {
+  await integrationRepository.save(integrationsToCreate);
+}
+
+
     await queryRunner.commitTransaction();
-    return res.status(201).json(savedProject);
+
+    const projectWithIntegrations = await projectRepository.findOne({
+      where: { id: savedProject.id },
+      relations: ['integrations', 'program', 'projectResponsibles'],
+    });
+
+    return res.status(201).json(projectWithIntegrations);
 
   } catch (error) {
     await queryRunner.rollbackTransaction();
@@ -69,6 +195,86 @@ export const createOperationalProject = async (req, res) => {
     await queryRunner.release();
   }
 };
+*/
+
+export const createOperationalProject = async (req, res) => {
+  const queryRunner = AppDataSource.createQueryRunner();
+
+  try {
+    const { name, description, program_id, responsibles, integrations } = req.body;
+
+    if (!name) {
+      return res.status(400).json({ message: "Faltan datos requeridos: name es obligatorio" });
+    }
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    const projectRepository = queryRunner.manager.getRepository(OperationalProject);
+    const programRepository = queryRunner.manager.getRepository(Program);
+    const userRepository = queryRunner.manager.getRepository(User);
+    const responsibleRepository = queryRunner.manager.getRepository(ProjectResponsible);
+    const integrationRepository = queryRunner.manager.getRepository(ProjectIntegration);
+
+    // Verificar programa
+    let program = null;
+    if (program_id) {
+      program = await programRepository.findOneBy({ id: parseInt(program_id) });
+      if (!program) {
+        await queryRunner.rollbackTransaction();
+        return res.status(404).json({ message: "Programa no encontrado" });
+      }
+    }
+
+    // Imagen opcional
+    let imageUrl = null;
+    if (req.file) {
+      imageUrl = `/uploads/${req.file.filename}`;
+    }
+
+    // Crear proyecto operativo
+    const newProject = projectRepository.create({
+      name,
+      description,
+      program,
+      image_url: imageUrl,
+    });
+
+    const savedProject = await projectRepository.save(newProject);
+
+    // Asignar responsables
+    if (responsibles?.length) {
+      try {
+        await assignResponsibles(responsibles, savedProject.id, userRepository, responsibleRepository);
+      } catch (error) {
+        await queryRunner.rollbackTransaction();
+        return res.status(404).json({ message: error.message });
+      }
+    }
+
+    // ✅ Llamada al servicio de integraciones
+    await createProjectIntegrations(integrations, savedProject, integrationRepository);
+
+    // Confirmar transacción
+    await queryRunner.commitTransaction();
+
+    const projectWithIntegrations = await projectRepository.findOne({
+      where: { id: savedProject.id },
+      relations: ["integrations", "program", "projectResponsibles"],
+    });
+
+    return res.status(201).json(projectWithIntegrations);
+
+  } catch (error) {
+    await queryRunner.rollbackTransaction();
+    console.error("Error al crear proyecto operativo:", error);
+    return res.status(500).json({ message: "Error interno del servidor" });
+  } finally {
+    await queryRunner.release();
+  }
+};
+
+
 
 export const getAllOperationalProjects = async (req, res) => {
   try {
@@ -88,6 +294,7 @@ export const getAllOperationalProjects = async (req, res) => {
           projectResponsibles: {
             user: true,
           },
+          integrations: true,
         },
         order: { created_at: 'DESC' },
       });
@@ -113,32 +320,72 @@ export const getAllOperationalProjects = async (req, res) => {
         .getMany();
     }
 
-    const formattedProjects = projects.map((project) => ({
-      id: project.id,
-      name: project.name,
-      description: project.description,
-      createdAt: project.created_at,
-      updatedAt: project.updated_at,
-      image: project.image_url,
-      responsables: project.projectResponsibles.map((r) => ({
-        id: r.user.id,
-        name: r.user.name,
-        email: r.user.email,
-      })),
-      program: project.program ? {
-        id: project.program.id,
-        name: project.program.description,
-        objective: project.program.objective ? {
-          id: project.program.objective.id,
-          title: project.program.objective.title,
-          strategicPlan: project.program.objective.strategicPlan ? {
-            id: project.program.objective.strategicPlan.id,
-            year: project.program.objective.strategicPlan.year,
-            mission: project.program.objective.strategicPlan.mission,
+    // const formattedProjects = projects.map((project) => ({
+    //   id: project.id,
+    //   name: project.name,
+    //   description: project.description,
+    //   createdAt: project.created_at,
+    //   updatedAt: project.updated_at,
+    //   image: project.image_url,
+    //   responsables: project.projectResponsibles.map((r) => ({
+    //     id: r.user.id,
+    //     name: r.user.name,
+    //     email: r.user.email,
+    //   })),
+    //   program: project.program ? {
+    //     id: project.program.id,
+    //     name: project.program.description,
+    //     objective: project.program.objective ? {
+    //       id: project.program.objective.id,
+    //       title: project.program.objective.title,
+    //       strategicPlan: project.program.objective.strategicPlan ? {
+    //         id: project.program.objective.strategicPlan.id,
+    //         year: project.program.objective.strategicPlan.year,
+    //         mission: project.program.objective.strategicPlan.mission,
+    //       } : null,
+    //     } : null,
+    //   } : null,
+    // }));
+    const formattedProjects = projects.map((project) => {
+      const base = {
+        id: project.id,
+        name: project.name,
+        description: project.description,
+        createdAt: project.created_at,
+        updatedAt: project.updated_at,
+        image: project.image_url,
+        responsables: project.projectResponsibles.map((r) => ({
+          id: r.user.id,
+          name: r.user.name,
+          email: r.user.email,
+        })),
+        program: project.program ? {
+          id: project.program.id,
+          name: project.program.description,
+          objective: project.program.objective ? {
+            id: project.program.objective.id,
+            title: project.program.objective.title,
+            strategicPlan: project.program.objective.strategicPlan ? {
+              id: project.program.objective.strategicPlan.id,
+              year: project.program.objective.strategicPlan.year,
+              mission: project.program.objective.strategicPlan.mission,
+            } : null,
           } : null,
         } : null,
-      } : null,
-    }));
+      };
+
+      if (role === "admin") {
+        base.integrations = project.integrations.map((i) => ({
+          id: i.id,
+          platform: i.platform,
+          name: i.name,
+          url: i.url,
+        }));
+      }
+
+      return base;
+    });
+
 
     res.status(200).json(formattedProjects);
   } catch (error) {
@@ -246,6 +493,7 @@ export const getProjectById = async (req, res) => {
         projectResponsibles: {
           user: true,
         },
+        integrations: true
       },
     });
 
@@ -270,23 +518,29 @@ export const getProjectById = async (req, res) => {
       })),
       program: project.program
         ? {
-            id: project.program.id,
-            description: project.program.description,
-            objective: project.program.objective
-              ? {
-                  id: project.program.objective.id,
-                  title: project.program.objective.title,
-                  strategicPlan: project.program.objective.strategicPlan
-                    ? {
-                        id: project.program.objective.strategicPlan.id,
-                        year: project.program.objective.strategicPlan.year,
-                        mission: project.program.objective.strategicPlan.mission,
-                      }
-                    : null,
+          id: project.program.id,
+          description: project.program.description,
+          objective: project.program.objective
+            ? {
+              id: project.program.objective.id,
+              title: project.program.objective.title,
+              strategicPlan: project.program.objective.strategicPlan
+                ? {
+                  id: project.program.objective.strategicPlan.id,
+                  year: project.program.objective.strategicPlan.year,
+                  mission: project.program.objective.strategicPlan.mission,
                 }
-              : null,
-          }
+                : null,
+            }
+            : null,
+        }
         : null,
+      integrations: project.integrations.map((i) => ({
+        id: i.id,
+        name: i.name,
+        platform: i.platform,
+        url: i.url,
+      })),
     };
 
     return res.status(200).json(formattedProject);
@@ -585,3 +839,4 @@ export const deleteOperationalPlanning = async (req, res) => {
     await queryRunner.release();
   }
 };
+

@@ -18,6 +18,8 @@ import CreateNewUserPage from './pages/Users/CreateNewUserPage';
 
 import { ToastProvider } from './contexts/ToastContext';
 import NotFoundPage from './pages/NotFoundPage';
+import GithubRepoList from './pages/APIs/ApisPage';
+import ApisPage from './pages/APIs/ApisPage';
 
 const PrivateRoute = ({ element, requiredPermission }) => {
   const { isAuthenticated, loading, user } = useAuth();
@@ -63,6 +65,8 @@ function AppContent() {
         <Route path="/usuarios" element={<PrivateRoute element={<UsersPage />} />} />
         <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} />} />
         <Route path="/usuario/:email" element={<UserDetailsPage />} />
+
+        <Route path="/apis" element={<ApisPage />} />
    
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

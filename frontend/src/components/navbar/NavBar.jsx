@@ -28,6 +28,10 @@ const NavBar = ({ closeNav }) => {
       label: "Usuarios",
       to: "/usuarios",
     },
+    {
+      label: "APIs",
+      to: "/apis",
+    },
   ];
 
   const isAdmin = role === "admin";

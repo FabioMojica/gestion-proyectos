@@ -38,7 +38,7 @@ export const login = async (req, res) => {
         sessionVersion: user.session_version, 
       },
       SECRET_KEY,
-      { expiresIn: '1h' }
+      { expiresIn: '3h' }
     );
 
 

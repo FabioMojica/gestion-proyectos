@@ -31,7 +31,7 @@ import RenderAvatar from '../../components/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
 import DeleteUserDialog from './components/DeleteUserDialog.jsx';
- 
+
 const UserDetailsPage = () => {
   const { user: authUser, updateUserContext, logoutUser } = useAuth();
 
@@ -149,44 +149,33 @@ const UserDetailsPage = () => {
   };
 
   const getChangedFields = () => {
-  const changed = {};
+    const changed = {};
 
-  for (const key in editData) {
-    if (key === 'image_url') {
-      if (localImage) {
-        changed['file'] = localImage;
-      } else if ((user.image_url && !editData.image_url) || (editData.image_url !== user.image_url)) {
-        // Detecta si la imagen fue eliminada o cambiada
-        changed['image_url'] = '';
+    for (const key in editData) {
+      if (key === 'image_url') {
+        if (localImage) {
+          changed['file'] = localImage;
+        } else if ((user.image_url && !editData.image_url) || (editData.image_url !== user.image_url)) {
+          changed['image_url'] = '';
+        }
+        continue;
       }
-      continue;
-    }
-    // if (key === 'image_url') {
-    //   // Si hay una nueva imagen local, es un cambio
-    //   if (localImage) {
-    //     changed['file'] = localImage;
-    //   } else if (editData.image_url && editData.image_url !== user.image_url) {
-    //     // Solo si hay un valor explícito distinto (no vacío) y distinto al actual
-    //     changed['image_url'] = editData.image_url;
-    //   }
-    //   continue;
-    // }
 
-    if (['firstName', 'lastName', 'email'].includes(key)) {
-      const trimmedEdit = editData[key].trim();
-      const trimmedUser = (user[key] || '').trim();
-      if (trimmedEdit !== trimmedUser) {
-        changed[key] = trimmedEdit;
-      }
-    } else {
-      if (editData[key] !== user[key]) {
-        changed[key] = editData[key];
+      if (['firstName', 'lastName', 'email'].includes(key)) {
+        const trimmedEdit = editData[key].trim();
+        const trimmedUser = (user[key] || '').trim();
+        if (trimmedEdit !== trimmedUser) {
+          changed[key] = trimmedEdit;
+        }
+      } else {
+        if (editData[key] !== user[key]) {
+          changed[key] = editData[key];
+        }
       }
     }
-  }
 
-  return changed;
-};
+    return changed;
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -328,9 +317,9 @@ const UserDetailsPage = () => {
             color="error"
             onClick={() => setDeleteDialogOpen(true)}
             sx={{
-              position: 'absolute',
+              position: 'fixed',
               top: 82,
-              right: 16,
+              left: 16,
               zIndex: 10,
               backgroundColor: '#fff',
               boxShadow: 3,
@@ -340,6 +329,31 @@ const UserDetailsPage = () => {
             }}
           >
             <DeleteOutlineIcon />
+          </IconButton>
+        </Tooltip>
+      )}
+
+      {!isEditing && showEditButton && (canEditFields || canEditImage) && (
+        <Tooltip title={authRole === 'coordinator' ? 'Editar imagen' : 'Editar usuario'} placement='right'>
+          <IconButton
+            color="error"
+            sx={{
+              backgroundColor: '#fff',
+              boxShadow: 3,
+              '&:hover': {
+                backgroundColor: '#fdd',
+              },
+               position: 'fixed',
+               top: authRole === 'coordinator' ? 82 : 135, 
+               left: 16,
+               zIndex: 10,
+            }}
+            onClick={() => {
+            setLocalImage(null);
+            setIsEditing(true);
+          }} 
+          >
+            <EditIcon fontSize="medium" />
           </IconButton>
         </Tooltip>
       )}
@@ -418,10 +432,10 @@ const UserDetailsPage = () => {
         <Box sx={{ textAlign: 'center', mb: 1 }}>
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" color="textSecondary">
-              <strong>Creado el: </strong> {formatDateTime(user.created_at)}
+              <strong>Creado el: </strong> {`${formatDateTime(user.created_at).date} ${formatDateTime(user.created_at).time}`}
             </Typography>
             <Typography variant="body2" color="textSecondary">
-              <strong>Última actualización: </strong> {formatDateTime(user.updated_at)}
+              <strong>Última actualización: </strong> {`${formatDateTime(user.updated_at).date} ${formatDateTime(user.updated_at).time}`}
             </Typography>
           </Box>
 
@@ -723,34 +737,33 @@ const UserDetailsPage = () => {
           </Box>
         )}
 
-        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center', gap: 2 }}>
-          {!isEditing && showEditButton && (canEditFields || canEditImage) && (
-
-            <Button variant="contained" onClick={() => {
-              setLocalImage(null);  
-              setIsEditing(true);
-            }}>
-              {authRole === 'coordinator' ? 'Editar imagen' : 'Editar'}
-            </Button>
-          )}
-
-          {isEditing && (canEditFields || canEditImage) && (
-            <>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSave}
-                disabled={isSaveDisabled}
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-              <Button variant="outlined" color="secondary" onClick={handleCancel} disabled={saving}>
+        {isEditing && (canEditFields || canEditImage) && (
+        <Box
+          sx={{
+            position: 'fixed',      // <--- fijo en pantalla
+            top: 80,                // distancia desde el top
+            right: 24,              // distancia desde la derecha
+            zIndex: 999,            // encima de todo
+            display: 'flex',
+            gap: 1,
+            bgcolor: 'background.paper', // opcional: fondo para que no se vea transparente
+            p: 1,
+            borderRadius: 1,
+            boxShadow: 3,
+          }}
+        >
+            <Button variant="outlined" color="secondary" onClick={handleCancel} disabled={saving}>
                 Cancelar
               </Button>
-            </>
-          )}
-
-        </Box>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSave}
+              disabled={isSaveDisabled}
+            >
+              {saving ? 'Guardando...' : 'Guardar'}
+            </Button>
+        </Box >)}
       </Box>
       <DeleteUserDialog
         open={deleteDialogOpen}

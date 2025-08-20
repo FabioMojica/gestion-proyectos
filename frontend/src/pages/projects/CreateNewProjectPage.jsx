@@ -21,6 +21,8 @@ import GroupIcon from '@mui/icons-material/Group';
 import { useNavigate } from 'react-router-dom';
 import { confirm } from 'material-ui-confirm';
 import RenderAvatar from '../../components/RenderAvatar';
+import ProjectIntegrations from './components/ProjectIntegrations';
+
 import { fetchAllUsers } from '../../api/users';
 import { createOperationalProject } from '../../api/operationalProjects';
 import { useToast } from '../../contexts/ToastContext';
@@ -37,7 +39,6 @@ const CreateNewProjectPage = () => {
     const [allUsers, setAllUsers] = useState([]);
     const [loadingUsers, setLoadingUsers] = useState(false);
 
-    const [image, setImage] = useState(null);
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [responsables, setResponsables] = useState([]);
@@ -51,6 +52,8 @@ const CreateNewProjectPage = () => {
     const fileInputRef = useRef(null);
 
     const isFormValid = name.trim() !== '' && description.trim() !== '';
+
+    const [integrationsSelected, setIntegrationsSelected] = useState({});
 
     useEffect(() => {
         const loadUsers = async () => {
@@ -124,6 +127,15 @@ const CreateNewProjectPage = () => {
             if (imageFile) {
                 formData.append('file', imageFile);
             }
+
+            Object.entries(integrationsSelected).forEach(([platform, proj]) => {
+                if (proj) {
+                    console.log(proj)
+                    formData.append(`integrations[${platform}][id]`, proj.id);   
+                    formData.append(`integrations[${platform}][name]`, proj.name); 
+                    formData.append(`integrations[${platform}][url]`, proj.url); 
+                }
+            });
 
             const newProject = await createOperationalProject(formData);
 
@@ -464,6 +476,11 @@ const CreateNewProjectPage = () => {
                 </Popover>
 
             </FormControl>
+
+            <ProjectIntegrations
+                value={integrationsSelected}
+                onChange={setIntegrationsSelected}
+            />
 
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
                 <Button variant="outlined" color="secondary" onClick={handleCancel}>

@@ -9,7 +9,7 @@ export const OperationalProject = new EntitySchema({
       primary: true,
       generated: 'increment',
     },
-    name: {   
+    name: {
       type: String,
       nullable: false,
     },
@@ -38,8 +38,8 @@ export const OperationalProject = new EntitySchema({
       type: 'many-to-one',
       target: 'Program',
       joinColumn: { name: 'program_id' },
-      nullable: true, 
-      onDelete: 'SET NULL', 
+      nullable: true,
+      onDelete: 'SET NULL',
     },
     operationalRows: {
       type: 'one-to-many',
@@ -51,6 +51,12 @@ export const OperationalProject = new EntitySchema({
       type: 'one-to-many',
       target: 'ProjectResponsible',
       inverseSide: 'operationalProject',
+      cascade: true,
+    },
+    integrations: {
+      type: 'one-to-many',
+      target: 'ProjectIntegration',
+      inverseSide: 'project',
       cascade: true,
     },
   },

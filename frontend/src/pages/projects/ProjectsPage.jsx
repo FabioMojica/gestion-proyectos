@@ -20,6 +20,9 @@ import { formatDateTime } from '../../utils/formatDateTime';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useToast } from '../../contexts/ToastContext';
 import RenderAvatar from '../../components/RenderAvatar';
+import GitHubIcon from '@mui/icons-material/GitHub';
+import FacebookIcon from '@mui/icons-material/Facebook';
+import { Tooltip } from '@mui/material';
 
 const ProjectsPage = () => {
     const [search, setSearch] = useState('');
@@ -35,9 +38,10 @@ const ProjectsPage = () => {
         const fetchProjects = async () => {
             try {
                 const data = await fetchAllOperationalProjects();
+                console.log("data", data);
                 setProjects(data);
             } catch (error) {
-                addToast({ type: "error", message: "Error obteniendo los proyectos. Inténtalo de nuevo más tarde."})
+                addToast({ type: "error", message: "Error obteniendo los proyectos. Inténtalo de nuevo más tarde." })
             } finally {
                 setLoading(false);
             }
@@ -161,16 +165,62 @@ const ProjectsPage = () => {
                                         </Box>
                                     </Box>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, mr: 2 }}>
-                                        <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                            Responsables: {project.responsables.length}
-                                        </Typography>
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                                Responsables:
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {project.responsables.length}
+                                            </Typography>
+                                        </Box>
 
-                                        <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                            Creado: {formatDateTime(project.createdAt)}
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                            Actualizado: {formatDateTime(project.updatedAt)}
-                                        </Typography>
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                                Integraciones:
+                                            </Typography>
+                                            {project.integrations.length === 0 ? (
+                                                <Typography variant="body2">-</Typography>
+                                            ) : (
+                                                <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, maxWidth: 200 }}>
+                                                    {project.integrations.map((integration) => {
+                                                        let IconComponent = null;
+                                                        if (integration.platform === 'github') IconComponent = GitHubIcon;
+                                                        if (integration.platform === 'facebook') IconComponent = FacebookIcon;
+
+                                                        return IconComponent ? (
+                                                            <Tooltip key={integration.id} title={integration.name}>
+                                                                <IconComponent fontSize="medium" />
+                                                            </Tooltip>
+                                                        ) : null;
+                                                    })}
+                                                </Box>
+                                            )}
+                                        </Box>
+
+
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                                Creado:
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(project.createdAt).date}
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(project.createdAt).time}
+                                            </Typography>
+                                        </Box>
+
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                                Actualizado:
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(project.updatedAt).date}
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(project.updatedAt).time}
+                                            </Typography>
+                                        </Box>
                                     </Box>
                                 </CardContent>
                             </CardActionArea>

@@ -39,7 +39,9 @@ import IconCircle from './components/IconCircle.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import DeleteProjectDialog from './components/DeleteProjectDialog.jsx';
-
+import EditProjectIntegrations from './components/EditProjectIntegrations.jsx';
+import { updateProjectIntegrations } from '../../api/apis.js';
+import { getIntegrationsDiff } from '../../utils/integrationsUtils/getIntegrationsDiff.js';
 
 const roleIcon = (role) => {
   if (role === 'admin') { return <AdminPanelSettingsIcon fontSize="small" color="primary" /> }
@@ -73,6 +75,11 @@ const ProjectDetailsPage = () => {
   const open = Boolean(anchorEl);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
+  const [integrationsSelected, setIntegrationsSelected] = useState({});
+  const [originalIntegrations, setOriginalIntegrations] = useState({});
+  const { toCreate, toUpdate, toDelete } = integrationsSelected && originalIntegrations
+  ? getIntegrationsDiff(integrationsSelected, originalIntegrations)
+  : { toCreate: [], toUpdate: [], toDelete: [] };
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -88,6 +95,26 @@ const ProjectDetailsPage = () => {
     loadUsers();
   }, []);
 
+  useEffect(() => {
+    if (project) {
+      const initialIntegrations = {};
+      project.integrations?.filter(Boolean).forEach((integration) => {
+  initialIntegrations[integration.platform] = {
+    id: integration.id,
+    name: integration.name,
+    url: integration.url || null,
+  };
+});
+
+
+      setIntegrationsSelected(initialIntegrations);
+      setOriginalIntegrations(JSON.parse(JSON.stringify(initialIntegrations)));
+
+      // setOriginalIntegrations(initialIntegrations);
+    }
+  }, [project]);
+
+
   const handleOpenPopover = (event) => {
     setAnchorEl(event.currentTarget);
   };
@@ -98,7 +125,6 @@ const ProjectDetailsPage = () => {
   };
 
   const filteredResponsables = responsables
-    //.filter(res => !responsibles.some(r => r.id === res.id))
     .filter(res => {
       const fullName = `${res.firstName} ${res.lastName}`.toLowerCase();
       const matchesSearch = fullName.includes(search.toLowerCase());
@@ -118,17 +144,11 @@ const ProjectDetailsPage = () => {
     }
   };
 
-  const getNewResponsibleIds = (original, current) => {
-    const originalIds = original.map(r => r.id);
-    return current
-      .map(r => r.id)
-      .filter(id => !originalIds.includes(id));
-  };
-
   useEffect(() => {
     setLoading(true);
     fetchProjectById(id)
       .then(data => {
+        console.log('Proyecto recibido desde backend:', data);
         setProject(data);
         setEditData({
           name: data.name || '',
@@ -148,7 +168,6 @@ const ProjectDetailsPage = () => {
     const newValue = (name === 'name' || name === 'description') ? value.trimStart() : value;
     setEditData(prev => ({ ...prev, [name]: newValue }));
   };
-
 
   const handleRemoveResponsible = async (respId, respName) => {
     const isOriginal = originalResponsibles.some(r => r.id === respId);
@@ -180,68 +199,71 @@ const ProjectDetailsPage = () => {
   };
 
   const handleSave = async () => {
-    setSaving(true);
-    try {
-      const cleanedData = {
-        ...editData,
-        name: editData.name.trim(),
-        description: editData.description.trim(),
-      };
+  setSaving(true);
+  try {
+    const cleanedData = {
+      ...editData,
+      name: editData.name.trim(),
+      description: editData.description.trim(),
+    };
 
-      await updateProject(id, cleanedData, localImage);
+    // Actualizar datos básicos del proyecto
+    await updateProject(id, cleanedData, localImage);
 
-      // Detectar IDs nuevos y eliminados correctamente
-      const currentIds = responsibles.map(r => r.id);
-      const originalIds = originalResponsibles.map(r => r.id);
+    // Detectar cambios en responsables
+    const currentIds = responsibles.map(r => r.id);
+    const originalIds = originalResponsibles.map(r => r.id);
 
-      const newResponsibleIds = currentIds.filter(id => !originalIds.includes(id));
-      const removedResponsibleIds = originalIds.filter(id => !currentIds.includes(id));
+    const newResponsibleIds = currentIds.filter(id => !originalIds.includes(id));
+    const removedResponsibleIds = originalIds.filter(id => !currentIds.includes(id));
 
-      // Agregar nuevos responsables
-      if (newResponsibleIds.length > 0) {
-        await assignProjectResponsibles({
-          projectId: id,
-          responsibles: newResponsibleIds,
-        });
-      }
-
-      // Eliminar responsables quitados
-      for (const removedId of removedResponsibleIds) {
-        await removeResponsible(id, removedId);
-      }
-
-      const updatedProject = await fetchProjectById(id);
-
-      setProject(updatedProject);
-      setEditData({
-        name: updatedProject.name || '',
-        description: updatedProject.description || '',
-        image_url: updatedProject.image_url || '',
-      });
-      setResponsibles(updatedProject.projectResponsibles || []);
-      setOriginalResponsibles(updatedProject.projectResponsibles || []);
-      setIsEditing(false);
-
-      addToast({
-        type: 'success',
-        message: 'Proyecto actualizado correctamente.',
-        action: (
-          <Button
-            onClick={() => navigate('/proyectos')}
-            sx={{ color: '#fff', textDecoration: 'underline', textTransform: 'none' }}
-          >
-            Ir a proyectos
-          </Button>
-        ),
-      });
-    } catch (err) {
-      addToast({ type: 'error', message: 'Error al actualizar el proyecto.' });
-    } finally {
-      setSaving(false);
+    if (newResponsibleIds.length > 0) {
+      await assignProjectResponsibles({ projectId: id, responsibles: newResponsibleIds });
     }
-  };
 
+    for (const removedId of removedResponsibleIds) {
+      await removeResponsible(id, removedId);
+    }
 
+    await updateProjectIntegrations(id, {
+      toCreate,
+      toUpdate,
+      toDelete,
+    });
+
+    // Refrescar proyecto desde backend
+    const updatedProject = await fetchProjectById(id);
+
+    setProject(updatedProject);
+    setEditData({
+      name: updatedProject.name || '',
+      description: updatedProject.description || '',
+      image_url: updatedProject.image_url || '',
+    });
+    setResponsibles(updatedProject.projectResponsibles || []);
+    setOriginalResponsibles(updatedProject.projectResponsibles || []);
+    setOriginalIntegrations(JSON.parse(JSON.stringify(integrationsSelected)));
+    setIsEditing(false);
+
+    addToast({
+      type: 'success',
+      message: 'Proyecto actualizado correctamente.',
+      action: (
+        <Button
+          onClick={() => navigate('/proyectos')}
+          sx={{ color: '#fff', textDecoration: 'underline', textTransform: 'none' }}
+        >
+          Ir a proyectos
+        </Button>
+      ),
+    });
+  } catch (err) {
+    console.error(err);
+    addToast({ type: 'error', message: 'Error al actualizar el proyecto. Inténtalo de nuevo más tarde.' });
+  } finally {
+    setSaving(false);
+  }
+};
 
   const handleCancel = () => {
     setEditData({
@@ -250,6 +272,7 @@ const ProjectDetailsPage = () => {
       image_url: project.image_url || '',
     });
     setResponsibles(originalResponsibles);
+    setIntegrationsSelected(originalIntegrations);
     setIsEditing(false);
   };
 
@@ -286,55 +309,108 @@ const ProjectDetailsPage = () => {
 
   return (
     <>
-      {!isEditing && (
-        <>
-          <Box
-            sx={{
-              position: 'fixed',
-              top: 80,
-              right: 16,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              cursor: 'pointer',
-              zIndex: 500,
-              userSelect: 'none',
-            }}
-            onClick={() => navigate(`/planificacion/operativa/${id}`)}
-            aria-label="Ver plan operativo"
-            title="Ver plan operativo"
-          >
-            <ArrowUpwardIcon color="primary" sx={{ fontSize: 36, transform: 'rotate(90deg)' }} />
-            <Typography variant="caption" color="primary" sx={{ mt: 0.5 }}>
-              Ver plan operativo
-            </Typography>
-          </Box>
-          {user?.role === 'admin' && (
-            <Tooltip title={`Borrar el proyecto`}>
-              <IconButton
-                color="error"
-                sx={{
-                  position: 'absolute',
-                  top: 80,
-                  left: 20,
-                  zIndex: 500,
-                  backgroundColor: '#fff',
-                  boxShadow: 3,
-                  '&:hover': {
-                    backgroundColor: '#fdd',
-                  },
-                }}
-                onClick={() => setDeleteDialogOpen(true)}
-              >
-                <DeleteOutlineIcon fontSize="medium" />
-              </IconButton>
-            </Tooltip>
-          )}
-        </>
+      {isEditing && (
+        <Box
+          sx={{
+            position: 'fixed',
+            top: 80,
+            right: 24,
+            zIndex: 999,
+            display: 'flex',
+            gap: 1,
+            bgcolor: 'background.paper',
+            p: 1,
+            borderRadius: 1,
+            boxShadow: 3,
+          }}
+        >
+          <Button variant="outlined" color="inherit" onClick={handleCancel} sx={{ ml: 1 }}>
+            Cancelar
+          </Button>
+          <Button variant="contained" color="success" onClick={handleSave} disabled={saving || (editData.name === '' || editData.description === '')}>
+            {saving ? 'Guardando...' : 'Guardar'}
+          </Button>
+        </Box >
       )}
+      {
+        !isEditing && (
+          <>
+            <Box
+              sx={{
+                position: 'fixed',
+                top: 80,
+                right: 16,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                cursor: 'pointer',
+                zIndex: 500,
+                userSelect: 'none',
+              }}
+              onClick={() => navigate(`/planificacion/operativa/${id}`)}
+              aria-label="Ver plan operativo"
+              title="Ver plan operativo"
+            >
+              <ArrowUpwardIcon color="primary" sx={{ fontSize: 36, transform: 'rotate(90deg)' }} />
+              <Typography variant="caption" color="primary" sx={{ mt: 0.5 }}>
+                Ver plan operativo
+              </Typography>
+            </Box>
+            {user?.role === 'admin' && (
+              <Box sx={{
+                position: 'sticky',
+                width: 40,
+                height: 'auto',
+                gap: 2,
+                top: 80,
+                left: 20,
+                zIndex: 500,
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+              >
+                <Tooltip title={`Borrar el proyecto`} placement='right'>
+                  <IconButton
+                    color="error"
+                    sx={{
+                      backgroundColor: '#fff',
+                      boxShadow: 3,
+                      '&:hover': {
+                        backgroundColor: '#fdd',
+                      },
+                    }}
+                    onClick={() => setDeleteDialogOpen(true)}
+                  >
+                    <DeleteOutlineIcon fontSize="medium" />
+                  </IconButton>
+                </Tooltip>
+
+                <Tooltip title={`Editar el proyecto`} placement='right'>
+                  <IconButton
+                    color="error"
+                    sx={{
+                      backgroundColor: '#fff',
+                      boxShadow: 3,
+                      '&:hover': {
+                        backgroundColor: '#fdd',
+                      },
+                    }}
+                    onClick={() => setIsEditing(true)}
+                  >
+                    <EditIcon fontSize="medium" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            )}
+          </>
+        )
+      }
+
+
 
       <Box sx={{ p: 4, maxWidth: 700, mx: 'auto' }}>
         <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
+
           <RenderAvatar
             image={editData.image_url}
             localImage={localImage}
@@ -399,10 +475,10 @@ const ProjectDetailsPage = () => {
 
         <Box sx={{ textAlign: 'center', mb: 3 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            <strong>Creado: </strong> {formatDateTime(project.created_at)}
+            <strong>Creado: </strong> {`${formatDateTime(project.created_at).date} ${formatDateTime(project.created_at).time}`}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            <strong>Última actualización: </strong> {formatDateTime(project.updated_at)}
+            <strong>Última actualización: </strong> {`${formatDateTime(project.updated_at).date} ${formatDateTime(project.updated_at).time}`}
           </Typography>
         </Box>
 
@@ -722,25 +798,13 @@ const ProjectDetailsPage = () => {
           </Popover>
         </Box>
 
-        <Box sx={{ mt: 4, textAlign: 'center' }}>
-          {isEditing ? (
-            <>
-              <Button variant="contained" color="success" onClick={handleSave} disabled={saving || (editData.name === '' || editData.description === '')}>
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-              <Button variant="outlined" color="inherit" onClick={handleCancel} sx={{ ml: 1 }}>
-                Cancelar
-              </Button>
-            </>
-          ) : (
-            user?.role !== 'coordinator' && (
-              <Button variant="outlined" startIcon={<EditIcon />} onClick={() => setIsEditing(true)}>
-                Editar
-              </Button>
-            )
+        <EditProjectIntegrations
+          value={integrationsSelected}
+          onChange={isEditing ? (newVal) => setIntegrationsSelected(newVal) : undefined}
+          editable={isEditing}
+          editProjectPage={true}
+        />
 
-          )}
-        </Box>
       </Box>
 
       <DeleteProjectDialog

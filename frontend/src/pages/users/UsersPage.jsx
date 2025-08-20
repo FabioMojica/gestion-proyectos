@@ -284,15 +284,40 @@ const UsersPage = () => {
                                         </Box>
                                     </Box>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '60%', alignItems: 'center' }}>
-                                        <Typography variant="body2">Proyectos asignados: {user.assignedProjects}</Typography>
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', textAlign: 'right', minWidth: 170 }}>
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
                                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                                Creado: {formatDateTime(user.createdAt)}
+                                                Proyectos asignados:
                                             </Typography>
-                                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                                Actualizado: {formatDateTime(user.updatedAt)}
+                                            <Typography variant="body2">
+                                                {user.assignedProjects}
                                             </Typography>
                                         </Box>
+
+
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                                Creado:
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(user.createdAt).date}
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(user.createdAt).time}
+                                            </Typography>
+                                        </Box>
+
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                                Actualizado:
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(user.updatedAt).date}
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {formatDateTime(user.updatedAt).time}
+                                            </Typography>
+                                        </Box>
+
 
                                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 1 }}>
                                             {(user.role === 'admin' || user.role === 'coordinator') && (
