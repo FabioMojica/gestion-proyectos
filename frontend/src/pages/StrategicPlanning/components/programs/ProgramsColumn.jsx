@@ -33,7 +33,6 @@ const ProgramsColumn = ({
                 boxShadow: 3,
             }}
         >
-            {/* Header con botón + */}
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -69,14 +68,12 @@ const ProgramsColumn = ({
                 <Divider sx={{ marginBottom: 1 }} />
             </Box>
 
-            {/* Mensaje si no hay objetivos */}
             {objectives.length === 0 && (
                 <Typography variant="body2" color="textSecondary" sx={{textAlign:'center', mt: 5}}>
                     No hay objetivos para mostrar programas
                 </Typography>
             )}
 
-            {/* Lista de objetivos con sus programas */}
             {objectives.map((objective) => (
                 <Box
                     key={objective.id}

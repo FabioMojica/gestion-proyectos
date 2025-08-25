@@ -23,14 +23,13 @@ const LoginPage = () => {
     }
   }, [isAuthenticated, navigate]);
 
-  // Maneja teclas arriba/abajo de forma circular
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       if (e.target === emailRef.current) {
         passwordRef.current.focus();
         e.preventDefault();
       } else if (e.target === passwordRef.current) {
-        emailRef.current.focus(); // circular
+        emailRef.current.focus();
         e.preventDefault();
       }
     } else if (e.key === 'ArrowUp') {
@@ -38,7 +37,7 @@ const LoginPage = () => {
         emailRef.current.focus();
         e.preventDefault();
       } else if (e.target === emailRef.current) {
-        passwordRef.current.focus(); // circular
+        passwordRef.current.focus();
         e.preventDefault();
       }
     }

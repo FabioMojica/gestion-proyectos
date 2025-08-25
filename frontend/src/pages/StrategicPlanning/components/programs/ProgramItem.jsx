@@ -45,7 +45,7 @@ const ProgramItem = ({ program, index, onClick, onDelete, onView, onEdit, isSele
       }}
       onClick={onClick}
     >
-      {/* Texto del programa */}
+
       <Box sx={{ marginBottom: 1 }}>
         <Typography sx={{ fontWeight: 600 }}>Programa {index}:</Typography>
         <Box
@@ -65,7 +65,6 @@ const ProgramItem = ({ program, index, onClick, onDelete, onView, onEdit, isSele
         </Box>
       </Box>
 
-      {/* Botones */}
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
         <Tooltip title='Ver o editar programa'>
           <IconButton

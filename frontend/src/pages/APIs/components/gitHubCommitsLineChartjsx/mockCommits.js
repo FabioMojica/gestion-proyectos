@@ -1,10 +1,9 @@
 function generateMockCommits(totalCommits = 500) {
   const commits = [];
   const startDate = new Date();
-  startDate.setFullYear(startDate.getFullYear() - 1); // hace 1 año desde hoy
+  startDate.setFullYear(startDate.getFullYear() - 1);
   let previousSha = "0000000000000000000000000000000000000000";
 
-  // Lista de autores simulados
   const authors = [
     {
       login: "FabioMojica",
@@ -44,10 +43,8 @@ function generateMockCommits(totalCommits = 500) {
   ];
 
   for (let i = 0; i < totalCommits; i++) {
-    // Usuario aleatorio
     const author = authors[Math.floor(Math.random() * authors.length)];
 
-    // Fecha aleatoria en el último año
     const randomTime =
       startDate.getTime() + Math.random() * (Date.now() - startDate.getTime());
     const timestamp = new Date(randomTime).toISOString();

@@ -26,7 +26,6 @@ export const Program = new EntitySchema({
       name: 'operationalProjects',
       type: 'one-to-many',
       target: 'OperationalProject',
-      // inverseSide: 'program',
       inverseSide: (op) => op.program,
       cascade: true,
     },

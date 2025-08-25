@@ -1,4 +1,3 @@
-// src/data-source.js
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { User } from './src/entities/User.js';

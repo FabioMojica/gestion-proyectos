@@ -92,7 +92,6 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
 
     onSave({ objectiveText: cleanedObjective, indicators: cleanedIndicators });
 
-    // Resetear todo
     setObjectiveText('');
     setObjectiveCharsLeft(MAX_OBJECTIVE_LENGTH);
     setIndicators([]);
@@ -141,7 +140,6 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
           Crear Objetivo
         </Typography>
 
-        {/* Título del objetivo */}
         <TextField
           label="Título del Objetivo"
           variant="outlined"
@@ -151,7 +149,7 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
           sx={{ mb: 0.5 }}
           required
           inputProps={{ maxLength: MAX_OBJECTIVE_LENGTH }}
-          // Sin error ni helperText
+          
         />
         <Typography
           variant="caption"
@@ -161,7 +159,6 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
           Caracteres: {objectiveText.length} / {MAX_OBJECTIVE_LENGTH}
         </Typography>
 
-        {/* Indicadores */}
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
             Indicadores
@@ -205,7 +202,7 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
                       inputMode: 'numeric',
                       maxLength: 30,
                     }}
-                    // Sin error visual
+                 
                   />
                 </Grid>
                 <Grid item xs={5}>
@@ -217,7 +214,7 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
                       value={indicator.concept}
                       onChange={(e) => handleIndicatorChange(indicator.id, 'concept', e.target.value)}
                       inputProps={{ maxLength: MAX_CONCEPT_LENGTH }}
-                      // Sin error visual
+                
                     />
                     <Typography
                       variant="caption"
@@ -243,7 +240,6 @@ const CreateObjectiveModal = ({ open, onClose, onSave }) => {
           ))
         )}
 
-        {/* Botones */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
           <Button onClick={handleClose} color="secondary" sx={{ mr: 2 }}>
             Cancelar

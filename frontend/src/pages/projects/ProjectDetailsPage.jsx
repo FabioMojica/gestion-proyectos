@@ -109,8 +109,6 @@ const ProjectDetailsPage = () => {
 
       setIntegrationsSelected(initialIntegrations);
       setOriginalIntegrations(JSON.parse(JSON.stringify(initialIntegrations)));
-
-      // setOriginalIntegrations(initialIntegrations);
     }
   }, [project]);
 
@@ -207,10 +205,8 @@ const ProjectDetailsPage = () => {
       description: editData.description.trim(),
     };
 
-    // Actualizar datos básicos del proyecto
     await updateProject(id, cleanedData, localImage);
 
-    // Detectar cambios en responsables
     const currentIds = responsibles.map(r => r.id);
     const originalIds = originalResponsibles.map(r => r.id);
 
@@ -231,7 +227,6 @@ const ProjectDetailsPage = () => {
       toDelete,
     });
 
-    // Refrescar proyecto desde backend
     const updatedProject = await fetchProjectById(id);
 
     setProject(updatedProject);
@@ -701,7 +696,6 @@ const ProjectDetailsPage = () => {
               </IconButton>
             </Box>
 
-            {/* Segunda fila: filtros */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <Select
                 size="small"
@@ -727,7 +721,6 @@ const ProjectDetailsPage = () => {
               </Select>
             </Box>
 
-            {/* Lista de resultados */}
             <Box
               sx={{
                 maxHeight: 300,

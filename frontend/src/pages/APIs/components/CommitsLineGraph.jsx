@@ -47,7 +47,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 const CommitsLineGraph = ({ commits }) => {
-    const pxPerDay = 120; // ancho en px de cada día
+    const pxPerDay = 120; 
 
     const { chartData, xTicks } = useMemo(() => {
         const uniqueDays = Array.from(

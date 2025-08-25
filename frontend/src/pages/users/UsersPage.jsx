@@ -103,60 +103,7 @@ const UsersPage = () => {
 
         return list;
     }, [search, stateFilter, sortFilter, roleFilter, users]);
-
-
-    // const filteredUsers = useMemo(() => {
-    //     let list = users.map((user, i) => ({
-    //         ...user,
-    //         fullName: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
-    //         image: user.image_url || placeholderImages[i % placeholderImages.length],
-    //         assignedProjects: user.projectCount || 0,
-    //         createdAt: user.createdAt || user.created_at,
-    //         updatedAt: user.updatedAt || user.updated_at,
-    //         state: user.state || 'habilitado',
-    //         role: user.role?.toLowerCase() || 'user',
-    //     }));
-
-    //     list = list.filter(c =>
-
-    //         c.fullName.toLowerCase().includes(search.toLowerCase())
-    //     );
-
-    //     if (stateFilter !== 'todos') {
-    //         list = list.filter(c => c.state === stateFilter);
-    //     }
-
-    //     if (roleFilter !== 'todos') {
-    //         list = list.filter(c => c.role === roleFilter);
-    //     }
-
-
-    //     switch (sortFilter) {
-    //         case 'alphabeticalAsc':
-    //             list.sort((a, b) => a.fullName.localeCompare(b.fullName));
-    //             break;
-    //         case 'alphabeticalDesc':
-    //             list.sort((a, b) => b.fullName.localeCompare(a.fullName));
-    //             break;
-    //         case 'creationAsc':
-    //             list.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-    //             break;
-    //         case 'creationDesc':
-    //             list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    //             break;
-    //         case 'updateAsc':
-    //             list.sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
-    //             break;
-    //         case 'updateDesc':
-    //             list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-    //             break;
-    //         default:
-    //             break;
-    //     }
-
-    //     return list;
-    // }, [search, stateFilter, sortFilter, users]);
-
+    
     const handleUserClick = (email) => {
         navigate(`/usuario/${encodeURIComponent(email)}`);
     };

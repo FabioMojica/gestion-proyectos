@@ -95,8 +95,6 @@ export const updateTargetsWithNewProgram = (targets, selectedTargetId, programTe
     );
 };
 
-// strategicPlanningColumnsViewUtils.js
-
 export const updateTargetsWithEditedProject = (targets, selectedTargetId, selectedProgramId, updatedProject) => {
   return targets.map(target => {
     if (target.id !== selectedTargetId) return target;

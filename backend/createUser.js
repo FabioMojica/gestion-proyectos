@@ -16,7 +16,6 @@ async function createUser() {
   const state = 'habilitado';
   const image_url = 'https://i.pravatar.cc/150?img=12'; 
 
-  // Verificar si ya existe usuario con ese email
   const existingUser = await userRepository.findOneBy({ email });
   if (existingUser) {
     console.log('El correo ya está registrado');
@@ -24,7 +23,6 @@ async function createUser() {
     return;
   }
 
-  // Hashear la contraseña
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const newUser = userRepository.create({

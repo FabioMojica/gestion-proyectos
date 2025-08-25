@@ -17,5 +17,5 @@ export function Chart({ type, data, options }) {
   if (type === "line") {
     return <Line data={data} options={options} />;
   }
-  return null; // más tipos se pueden agregar si quieres
+  return null;
 }

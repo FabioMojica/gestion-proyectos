@@ -16,7 +16,7 @@ export const ToastProvider = ({ children }) => {
       const isDuplicate = prev.some((toast) => toast.message === message && toast.type === type);
       if (isDuplicate) return prev;
       const id = Date.now() + Math.random();
-      return [...prev, { id, type, message, duration, action, warningSesion }]; // guardamos warningSesion
+      return [...prev, { id, type, message, duration, action, warningSesion }]; 
     });
   }, []);
 
@@ -50,7 +50,7 @@ export const ToastProvider = ({ children }) => {
             duration={duration}
             onClose={() => removeToast(id)}
             action={action}
-            warningSesion={warningSesion}  // PASAMOS la prop aquí
+            warningSesion={warningSesion}  
           />
         ))}
       </Box>
@@ -61,7 +61,6 @@ export const ToastProvider = ({ children }) => {
 
 const Toast = ({ id, type, message, duration, onClose, action, warningSesion }) => {
   React.useEffect(() => {
-    // Solo si NO es warningSesion (no persistente) se crea el timer para auto cerrar
     if (!warningSesion) {
       const timer = setTimeout(onClose, duration);
       return () => clearTimeout(timer);

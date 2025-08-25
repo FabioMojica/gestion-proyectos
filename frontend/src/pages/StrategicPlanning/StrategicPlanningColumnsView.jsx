@@ -121,15 +121,11 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
 
 
   const [programs, setPrograms] = useState(() => {
-    // Extraemos todos los programas desde los objetivos
+  
     if (!objectives) return [];
     return objectives.flatMap((obj) => obj.programs || []);
   });
 
-  // const handleSelectProgram = (id) => {
-  //   setSelectedProgramId(id);
-  //   setSelectedItem('programa');
-  // };
   const handleSelectProgram = (id) => {
   setSelectedProgramId(id);
   setSelectedItem('programa');
@@ -138,7 +134,7 @@ const StrategicPlanningColumnsView = ({ data, year, onDirtyChange, onPlanSaved }
 
 
   const handleEditProgram = (editedProgram) => {
-    // Actualizamos el programa dentro del objetivo correspondiente
+  
     setObjectives((prev) =>
       prev.map((obj) => {
         if (!obj.programs) return obj;

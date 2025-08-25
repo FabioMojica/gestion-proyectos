@@ -12,7 +12,6 @@ const StickyColumnHeader = ({
         <Box
             sx={{
                 width: '25%',
-                // zIndex: 10,
                 padding: 2,
                 backgroundColor: 'white',
                 borderRadius: 2,

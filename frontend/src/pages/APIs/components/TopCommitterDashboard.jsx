@@ -1,4 +1,3 @@
-// 📁 TopCommitterDashboard.jsx
 import { useState, useEffect, useMemo } from "react";
 import {
   Box,
@@ -55,7 +54,6 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
   const [apiCommits, setApiCommits] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // 1️⃣ Cargar datos
   useEffect(() => {
     if (useMock) {
       setLoading(false);
@@ -78,7 +76,6 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
     fetchCommits();
   }, [project, timeRange, useMock]);
 
-  // 2️⃣ Filtrar por rango
   const filteredCommits = useMemo(() => {
     const now = new Date();
     let fromDate;
@@ -100,7 +97,6 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
     return source.filter(c => new Date(c.commit.author.date) >= fromDate);
   }, [timeRange, apiCommits, useMock]);
 
-  // 3️⃣ Agrupar por usuario
   const commitCounts = useMemo(() => {
     const counts = {};
     filteredCommits.forEach(c => {
@@ -113,7 +109,6 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
       .sort((a, b) => b.value - a.value);
   }, [filteredCommits]);
 
-  // 4️⃣ Render de gráficos
   const renderChart = () => {
     if (chartType === "pie") {
       return (
@@ -156,7 +151,6 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
     return null;
   };
 
-  // 5️⃣ Render de tabla
   const renderTable = () => (
     <Table>
       <TableHead>
@@ -176,10 +170,8 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
     </Table>
   );
 
-  // 6️⃣ Render final
   return (
     <Box>
-      {/* Pickers */}
       <Box display="flex" gap={2} mb={3}>
         <FormControl size="small">
           <InputLabel>Periodo</InputLabel>
@@ -211,7 +203,6 @@ const TopCommitterDashboard = ({ project, useMock = true }) => {
         )}
       </Box>
 
-      {/* Contenido */}
       {loading ? (
         <Box display="flex" justifyContent="center" alignItems="center" height={300}>
           <CircularProgress />

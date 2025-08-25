@@ -40,7 +40,6 @@ const DeleteObjectiveModal = ({ open, onClose, objective, onDelete }) => {
                     <strong>Título del objetivo:</strong> {objective?.objectiveTitle || 'Sin texto'}
                 </Typography>
 
-                {/* Indicadores */}
                 <Box sx={{ marginBottom: 2, boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)', padding: 2, borderRadius: 1 }}>
                     <Typography variant="body2" sx={{ fontWeight: 600, marginBottom: 1 }}>
                         Indicadores:

@@ -6,7 +6,7 @@ import defaultData from "../default.data.json";
 
 const StrategicPlanningTable = ({ year }) => {
   const [columns, setColumns] = useState([]);
-  const [selectedFolderNames, setSelectedFolderNames] = useState([]); // Estado para los nombres de las carpetas seleccionadas por columna
+  const [selectedFolderNames, setSelectedFolderNames] = useState([]);
 
   useEffect(() => {
     setColumns(defaultData.columns);
@@ -116,7 +116,6 @@ const StrategicPlanningTable = ({ year }) => {
               <Typography variant="h6" textAlign="center">{column.title}</Typography>
             </Box>
 
-            {/* Mini cabecera para mostrar la carpeta seleccionada */}
             <Box
               sx={{
                 backgroundColor: "#f1f1f1",

@@ -29,7 +29,6 @@ const StrategicPlanningDashboardPage = () => {
 
   const currentYear = new Date().getFullYear();
 
-  // Estado siempre inicializado con año actual, luego se sincroniza con param
   const [selectedYear, setSelectedYear] = useState(currentYear);
 
   const addToast = useToast();
@@ -40,14 +39,12 @@ const StrategicPlanningDashboardPage = () => {
   const [isChildDirty, setIsChildDirty] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  // Redirect a año actual si no hay param
   useEffect(() => {
     if (!year) {
       navigate(`/planificacion/estrategica/${currentYear}`, { replace: true });
     }
   }, [year, navigate, currentYear]);
 
-  // Sincronizar selectedYear con year de params
   useEffect(() => {
     if (year) {
       setSelectedYear(parseInt(year, 10));
@@ -82,37 +79,13 @@ const StrategicPlanningDashboardPage = () => {
     navigate(`/planificacion/estrategica/${newYear}`, { replace: true });
   };
 
-
-  // useEffect(() => {
-  //   if (!year) return; // Esperar redirect
-
-  //   const fetchPlan = async () => {
-  //     try {
-  //       const res = await getStrategicPlanByYear(selectedYear);
-  //       setShowColumnsView(true);
-  //       setPlanData(normalizePlanData(res));
-  //     } catch (error) {
-  //       if (error.response && error.response.status === 404) {
-  //         setShowColumnsView(false);
-  //         setPlanData(null);
-  //       } else {
-  //         addToast({
-  //           type: "error",
-  //           message: `Error desconocido obteniendo el plan estratégico del año ${selectedYear}. Inténtalo de nuevo más tarde.`,
-  //         });
-  //       }
-  //     }
-  //   };
-  //   fetchPlan();
-  // }, [selectedYear, selectedView, year, addToast]);
-
   useEffect(() => {
     if (!year) return;
 
     const fetchPlan = async () => {
       try {
-        setShowColumnsView(false); // <-- importante: limpiar antes de pedir
-        setPlanData(null);         // <-- limpiar antes de pedir
+        setShowColumnsView(false); 
+        setPlanData(null);        
 
         const res = await getStrategicPlanByYear(parseInt(year, 10));
         setPlanData(normalizePlanData(res));

@@ -12,8 +12,8 @@ export const createProjectIntegrations = async (
       integrationsToCreate.push(
         integrationRepository.create({
           platform,
-          integration_id: data.id,   // <-- Guardamos el ID real de la integración
-          url: data.url || "",        // <-- Guardamos la URL pública
+          integration_id: data.id,  
+          url: data.url || "",      
           name: data.name || "",
           project: savedProject,
         })

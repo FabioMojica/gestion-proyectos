@@ -11,7 +11,6 @@ const strategicPlanRoutes = Router();
 
 strategicPlanRoutes.use(verifyJwt);
 
-// Strategic Plan routes
 strategicPlanRoutes.get('/', getAllStrategicPlans);
 strategicPlanRoutes.get('/:year', getStrategicPlanByYear);
 strategicPlanRoutes.put('/:year', updateStrategicPlan);

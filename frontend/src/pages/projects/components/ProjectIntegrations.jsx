@@ -38,7 +38,6 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
   const [expanded, setExpanded] = useState(null);
   const [searches, setSearches] = useState({});
 
-  // Cargar todos los proyectos al iniciar
   useEffect(() => {
     integrations.forEach(async (integration) => {
       if (!projects[integration.id]) {
@@ -54,7 +53,6 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
         }
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleConnect = (platformId) => {
@@ -70,10 +68,8 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
     let url = '';
 
     if (platformId === 'github') {
-      // Construir URL pública de GitHub
       url = `https://github.com/${proj.full_name || proj.name}`;
     } else if (platformId === 'facebook') {
-      // URL pública de la página de Facebook
       url = `https://www.facebook.com/${proj.id}`;
     }
 
@@ -135,7 +131,6 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
                 </Button>
               </Box>
 
-              {/* Chip con nombre del proyecto */}
               {selectedProject && (
                 <Chip
                   label={selectedProject.name}
@@ -145,7 +140,6 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
                 />
               )}
 
-              {/* Lista expandida */}
               {expanded === integration.id && (
                 <Box sx={{ mt: 1 }}>
                   <TextField

@@ -39,12 +39,10 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = false }) => 
   const [searches, setSearches] = useState({});
   const [localValue, setLocalValue] = useState(value);
 
-  // Sincronizar con prop value
   useEffect(() => {
     setLocalValue(value);
   }, [value]);
 
-  // Cargar proyectos al iniciar
   useEffect(() => {
     integrations.forEach(async (integration) => {
       if (!projects[integration.id]) {
@@ -60,7 +58,7 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = false }) => 
         }
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, []);
 
   const handleConnect = (platformId) => {
@@ -76,7 +74,6 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = false }) => 
   const handleSelectProject = (platformId, proj) => {
     if (!editable) return;
 
-    // Construir URL pública según plataforma
     const url =
       platformId === 'github'
         ? `https://github.com/${proj.full_name || proj.name}`
@@ -150,7 +147,6 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = false }) => 
                 )}
               </Box>
 
-              {/* Chip con proyecto seleccionado */}
               {selectedProject && (
                 <Chip
                   label={selectedProject.name}
@@ -160,7 +156,6 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = false }) => 
                 />
               )}
 
-              {/* Lista expandida con búsqueda */}
               {expanded === integration.id && editable && (
                 <Box sx={{ mt: 1 }}>
                   <TextField

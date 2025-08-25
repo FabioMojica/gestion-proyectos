@@ -284,8 +284,8 @@ const OperationalPlanningReadOnlyTable = ({ projectId, onProjectIdChange }) => {
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
 
             <ExportMenu
-              onExportExcel={() => { /* tu función export excel aquí */ }}
-              onExportPDF={() => { /* tu función export pdf aquí */ }}
+              onExportExcel={() => { /* función export excel aquí */ }}
+              onExportPDF={() => { /* función export pdf aquí */ }}
             />
 
             <Tooltip title="Resetear anchos a por defecto">

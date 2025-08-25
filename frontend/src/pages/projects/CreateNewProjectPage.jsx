@@ -364,7 +364,7 @@ const CreateNewProjectPage = () => {
                     }}
                     PaperProps={{ sx: { width: 400, p: 2 } }}
                 >
-                    {/* Primera fila: búsqueda y cerrar */}
+
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                         <TextField
                             size="small"
@@ -379,7 +379,6 @@ const CreateNewProjectPage = () => {
                         </IconButton>
                     </Box>
 
-                    {/* Segunda fila: filtros */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                         <Select
                             size="small"
@@ -405,7 +404,6 @@ const CreateNewProjectPage = () => {
                         </Select>
                     </Box>
 
-                    {/* Lista de resultados */}
                     <Box
                         sx={{
                             maxHeight: 300,

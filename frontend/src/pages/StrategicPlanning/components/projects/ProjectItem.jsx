@@ -50,7 +50,6 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
       }}
       onClick={onClick}
     >
-      {/* Nombre e imagen del proyecto */}
       <Box sx={{ marginBottom: 1 }}>
         <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Proyecto:</Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
@@ -118,7 +117,6 @@ const ProjectItem = ({ project, onClick, onDelete, onView, onEdit }) => {
         </Box>
       )}
 
-      {/* Botones */}
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
         <Tooltip title="Desvincular proyecto operativo">
           <IconButton

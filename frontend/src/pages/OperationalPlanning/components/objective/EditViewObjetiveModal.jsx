@@ -20,7 +20,7 @@ const EditViewObjectiveModal = ({ open, onClose, value, onSave }) => {
     const initial = value || '';
     setText(initial);
     originalText.current = initial;
-    setIsEditing(false); // Reset al abrir
+    setIsEditing(false);
   }, [value, open]);
 
   useEffect(() => {
@@ -57,7 +57,6 @@ const EditViewObjectiveModal = ({ open, onClose, value, onSave }) => {
         width: 400, bgcolor: 'background.paper',
         borderRadius: 2, boxShadow: 24, p: 3, pt: 2
       }}>
-        {/* Cierre arriba a la derecha */}
         {!isEditing && (
           <IconButton
             onClick={onClose}
@@ -67,7 +66,6 @@ const EditViewObjectiveModal = ({ open, onClose, value, onSave }) => {
           </IconButton>
         )}
 
-        {/* Título */}
         <Typography variant="h6" sx={{ textAlign: 'center', mb: 2 }}>
           {isEditing ? 'Editar Objetivo' : 'Vista de objetivo'}
         </Typography>

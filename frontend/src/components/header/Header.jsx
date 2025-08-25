@@ -105,7 +105,7 @@ const Header = () => {
                 alt={(user && `${user.firstName} ${user.lastName}`) || "avatar"}
                 type="user"
               />
-              {/* Punto de estado */}
+  
               <Box
                 sx={{
                   position: 'absolute',

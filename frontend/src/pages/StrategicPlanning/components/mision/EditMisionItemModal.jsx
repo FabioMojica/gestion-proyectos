@@ -29,7 +29,6 @@ const EditMisionItemModal = ({ open, onClose, onSave, initialText = "", maxLengt
   };
 
   const isSaveDisabled = () => {
-    // Validar texto válido y que haya cambios respecto al inicial
     if (!isValidSanitizedText(text, maxLength)) return true;
     if (!hasSanitizedChanges(text, initialTextRef.current)) return true;
     return false;

@@ -26,7 +26,6 @@ export const getProjectsByPlatform = async (platform) => {
 
 export const updateProjectIntegrations = async (projectId, { toCreate = [], toUpdate = [], toDelete = [] }) => {
   try {
-    // Enviamos al backend un objeto con las tres listas
     const res = await axiosInstance.put(`/apis/project-integration/${projectId}/integrations`, {
       toCreate,
       toUpdate,

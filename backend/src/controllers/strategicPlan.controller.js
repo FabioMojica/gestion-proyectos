@@ -65,185 +65,6 @@ export const getStrategicPlanByYear = async (req, res) => {
   }
 };
 
-// export const updateStrategicPlan = async (req, res) => {
-//   try {
-//     const year = parseInt(req.params.year);
-//     if (isNaN(year)) {
-//       return res.status(400).json({ message: 'Año inválido' });
-//     }
-
-//     const { mission, objectives } = req.body;
-//     const repo = AppDataSource.getRepository(StrategicPlan);
-
-//     let plan = await repo.findOne({
-//       where: { year },
-//       relations: [
-//         'objectives',
-//         'objectives.indicators',
-//         'objectives.programs',
-//         'objectives.programs.operationalProjects',
-//       ],
-//     });
-
-//     if (!plan) {
-//       plan = await repo.save({ year, mission });
-//     } else {
-//       plan.mission = mission;
-//       await repo.save(plan);
-//     }
-
-//     const validIncomingObjectiveIds = (objectives || [])
-//       .map(o => o.id)
-//       .filter(id => id && !isNaN(parseInt(id)));
-
-//     if (plan.objectives) {
-//       for (const oldObjective of plan.objectives) {
-//         if (!validIncomingObjectiveIds.includes(oldObjective.id)) {
-//           await AppDataSource.getRepository(Objective).delete(oldObjective.id);
-//         }
-//       }
-//     }
-
-//     for (const objData of objectives || []) {
-//       const objectiveRepo = AppDataSource.getRepository(Objective);
-//       const indicatorRepo = AppDataSource.getRepository(Indicator);
-//       const programRepo = AppDataSource.getRepository(Program);
-//       const projectRepo = AppDataSource.getRepository(OperationalProject);
-
-//       const isValidObjId = objData.id && !isNaN(parseInt(objData.id));
-//       let objective = isValidObjId
-//         ? await objectiveRepo.findOne({
-//             where: { id: parseInt(objData.id) },
-//             relations: ['indicators', 'programs', 'programs.operationalProjects'],
-//           })
-//         : null;
-
-//       if (!objective) {
-//         objective = await objectiveRepo.save({
-//           title: objData.objectiveTitle,
-//           strategicPlan: plan,
-//         });
-//       } else {
-//         objective.title = objData.objectiveTitle;
-//         objective = await objectiveRepo.save(objective);
-//       }
-
-//       const incomingIndicators = objData.indicators || [];
-
-//       // Optimizar: actualizar existentes y agregar nuevos
-//       const incomingIndicatorIds = incomingIndicators
-//         .map(i => i.id)
-//         .filter(id => id && !isNaN(parseInt(id)));
-
-//       const existingIndicators = objective.indicators || [];
-
-//       for (const oldInd of existingIndicators) {
-//         if (!incomingIndicatorIds.includes(oldInd.id)) {
-//           await indicatorRepo.delete(oldInd.id);
-//         }
-//       }
-
-//       for (const indData of incomingIndicators) {
-//         const isValidId = indData.id && !isNaN(parseInt(indData.id));
-//         if (isValidId) {
-//           const existing = await indicatorRepo.findOneBy({ id: parseInt(indData.id) });
-//           if (existing) {
-//             existing.concept = indData.concept;
-//             existing.amount = indData.amount;
-//             await indicatorRepo.save(existing);
-//           }
-//         } else {
-//           await indicatorRepo.save({
-//             concept: indData.concept,
-//             amount: indData.amount,
-//             objective: objective,
-//           });
-//         }
-//       }
-
-//       const incomingPrograms = objData.programs || [];
-
-//       const validIncomingProgramIds = incomingPrograms
-//         .map(p => p.id)
-//         .filter(id => id && !isNaN(parseInt(id)));
-
-//       const existingPrograms = objective.programs || [];
-
-//       for (const oldProg of existingPrograms) {
-//         if (!validIncomingProgramIds.includes(oldProg.id)) {
-//           await programRepo.delete(oldProg.id);
-//         }
-//       }
-
-//       for (const progData of incomingPrograms) {
-//         const isValidProgId = progData.id && !isNaN(parseInt(progData.id));
-//         let program = isValidProgId
-//           ? await programRepo.findOne({
-//               where: { id: parseInt(progData.id) },
-//               relations: ['operationalProjects'],
-//             })
-//           : null;
-
-//         if (!program) {
-//           program = await programRepo.save({
-//             description: progData.programDescription,
-//             objective: objective,
-//           });
-//         } else {
-//           program.description = progData.programDescription;
-//           program = await programRepo.save(program);
-//         }
-
-//         const incomingProjects = progData.operationalProjects || [];
-
-//         const incomingProjectIds = incomingProjects
-//           .map(p => p.id)
-//           .filter(id => id && !isNaN(parseInt(id)));
-
-//         const existingProjects = program.operationalProjects || [];
-
-//         for (const oldProj of existingProjects) {
-//           if (!incomingProjectIds.includes(oldProj.id)) {
-//             oldProj.program = null;
-//             await projectRepo.save(oldProj);
-//           }
-//         }
-
-//         for (const projData of incomingProjects) {
-//           const isValidProjId = projData.id && !isNaN(parseInt(projData.id));
-//           if (!isValidProjId) continue;
-
-//           const project = await projectRepo.findOne({
-//             where: { id: parseInt(projData.id) },
-//             relations: ['program'],
-//           });
-
-//           if (project) {
-//             if (project.program && project.program.id !== program.id) {
-//               return res.status(400).json({
-//                 message: 'El proyecto ya está asignado a un programa diferente.',
-//                 projectName: project.name || project.title || 'Nombre no disponible',
-//                 assignedProgramName: project.program.description || project.program.name || 'Nombre programa no disponible',
-//                 year,
-//               });
-//             }
-
-//             project.program = program;
-//             await projectRepo.save(project);
-//           } else {
-//             console.warn(`Proyecto con ID ${projData.id} no encontrado`);
-//           }
-//         }
-//       }
-//     }
-
-//     return res.status(200).json({ message: 'Plan estratégico actualizado correctamente' });
-//   } catch (error) {
-//     console.error('Error al actualizar plan estratégico:', error);
-//     return res.status(500).json({ message: 'Error interno del servidor' });
-//   }
-// };
-
 export const updateStrategicPlan = async (req, res) => {
   try {
     const year = parseInt(req.params.year);
@@ -275,7 +96,6 @@ export const updateStrategicPlan = async (req, res) => {
       .map(o => parseInt(o.id))
       .filter(id => Number.isInteger(id) && id > 0);
 
-    // Eliminar objetivos que ya no existen
     if (plan.objectives) {
       for (const oldObjective of plan.objectives) {
         if (!validIncomingObjectiveIds.includes(oldObjective.id)) {
@@ -310,7 +130,6 @@ export const updateStrategicPlan = async (req, res) => {
         objective = await objectiveRepo.save(objective);
       }
 
-      // ========== INDICADORES ==========
       const incomingIndicators = objData.indicators || [];
       const incomingIndicatorIds = incomingIndicators
         .map(i => parseInt(i.id))
@@ -343,7 +162,6 @@ export const updateStrategicPlan = async (req, res) => {
         }
       }
 
-      // ========== PROGRAMAS ==========
       const incomingPrograms = objData.programs || [];
       const incomingProgramIds = incomingPrograms
         .map(p => parseInt(p.id))
@@ -377,7 +195,6 @@ export const updateStrategicPlan = async (req, res) => {
           program = await programRepo.save(program);
         }
 
-        // ========== PROYECTOS OPERATIVOS ==========
         const incomingProjects = progData.operationalProjects || [];
         const incomingProjectIds = incomingProjects
           .map(p => parseInt(p.id))
@@ -422,19 +239,6 @@ export const updateStrategicPlan = async (req, res) => {
       }
     }
 
-    // const updatedPlan = await repo.findOne({
-    //   where: { year },
-    //   relations: [
-    //     'objectives',
-    //     'objectives.indicators',
-    //     'objectives.programs',
-    //     'objectives.programs.operationalProjects',
-    //   ],
-    // });
-
-
-    // return res.status(200).json(updatedPlan);
-    // Verificamos si el plan quedó vacío
 const updatedPlan = await repo.findOne({
   where: { year },
   relations: [
@@ -445,7 +249,6 @@ const updatedPlan = await repo.findOne({
   ],
 });
 
-// Si el plan quedó completamente vacío, lo eliminamos
 const planIsEmpty = (!mission || mission.trim() === '') && (!updatedPlan?.objectives || updatedPlan.objectives.length === 0);
 
 if (planIsEmpty) {
@@ -481,7 +284,6 @@ export const deleteStrategicPlanByYear = async (req, res) => {
       return res.status(404).json({ message: 'Plan estratégico no encontrado' });
     }
 
-    // Recorremos los programas y desvinculamos los proyectos operativos
     for (const objective of plan.objectives || []) {
       for (const program of objective.programs || []) {
         for (const project of program.operationalProjects || []) {

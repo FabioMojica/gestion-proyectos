@@ -211,9 +211,7 @@ const UserDetailsPage = () => {
 
       const updatedUser = await fetchUserByEmail(editData.email);
       setUser(updatedUser);
-      // if (authUser?.email === user.email) {
-      //   updateUserContext(updatedUser);
-      // }
+ 
       const editedSelf = authUser?.email === user.email;
 
       if (editedSelf) {
@@ -371,7 +369,6 @@ const UserDetailsPage = () => {
             type="user"
           />
 
-          {/* Solo mostrar controles imagen si puede editar imagen */}
           {canEditImage && isEditing && (
             <>
               {(localImage || editData.image_url) && (
@@ -496,7 +493,6 @@ const UserDetailsPage = () => {
 
             onChange={(e) => {
               const val = e.target.value;
-              // Bloquea si empieza con espacio
               if (val.startsWith(' ')) return;
 
               if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
@@ -517,7 +513,7 @@ const UserDetailsPage = () => {
 
             onChange={(e) => {
               const val = e.target.value;
-              // Bloquea si empieza con espacio
+
               if (val.startsWith(' ')) return;
 
               if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
@@ -740,13 +736,13 @@ const UserDetailsPage = () => {
         {isEditing && (canEditFields || canEditImage) && (
         <Box
           sx={{
-            position: 'fixed',      // <--- fijo en pantalla
-            top: 80,                // distancia desde el top
-            right: 24,              // distancia desde la derecha
-            zIndex: 999,            // encima de todo
+            position: 'fixed',      
+            top: 80,                
+            right: 24,             
+            zIndex: 999,           
             display: 'flex',
             gap: 1,
-            bgcolor: 'background.paper', // opcional: fondo para que no se vea transparente
+            bgcolor: 'background.paper', 
             p: 1,
             borderRadius: 1,
             boxShadow: 3,

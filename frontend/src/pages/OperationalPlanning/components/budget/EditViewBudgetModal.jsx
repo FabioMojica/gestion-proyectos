@@ -21,7 +21,6 @@ const EditViewBudgetModal = ({ open, onClose, value, onSave }) => {
   }, [value]);
 
   const handleSave = () => {
-    // Eliminar espacios innecesarios de la descripción
     const trimmedDescription = description.trim();
     onSave({ amount, description: trimmedDescription });
     onClose();
@@ -33,7 +32,6 @@ const EditViewBudgetModal = ({ open, onClose, value, onSave }) => {
     onClose();
   };
 
-  // Validación: ambos campos deben estar completos
   const isSaveDisabled = amount === '' || description.trim() === '';
 
   return (

@@ -3,7 +3,7 @@ export const transformCommits = (commits) => {
 
   commits.forEach((c) => {
     const dateObj = new Date(c.commit.author.date);
-    const day = dateObj.toLocaleDateString('es-BO'); // "22/11/2025"
+    const day = dateObj.toLocaleDateString('es-BO'); 
     const seconds = dateObj.getHours() * 3600 + dateObj.getMinutes() * 60 + dateObj.getSeconds();
 
     if (!grouped[day]) grouped[day] = [];
@@ -21,7 +21,6 @@ export const transformCommits = (commits) => {
     });
   });
 
-  // Convertimos en un array de puntos con Y = índice+1
   const points = [];
   Object.keys(grouped).forEach((day) => {
     grouped[day].forEach((commit, idx) => {

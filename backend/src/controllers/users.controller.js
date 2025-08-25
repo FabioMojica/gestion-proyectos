@@ -117,7 +117,6 @@ export const getUserByEmail = async (req, res) => {
 
     const userRepository = AppDataSource.getRepository(User);
 
-    // Buscar usuario junto con los proyectos donde es responsable
     const user = await userRepository.findOne({
       where: {
         email: decodedEmail,
@@ -125,7 +124,7 @@ export const getUserByEmail = async (req, res) => {
       },
       relations: {
         projectResponsibles: {
-          operationalProject: true,  // traer datos del proyecto relacionado
+          operationalProject: true,  
         },
       },
     });
@@ -136,7 +135,6 @@ export const getUserByEmail = async (req, res) => {
 
     const { password, id, projectResponsibles, ...userData } = user;
 
-    // Extraer solo los proyectos asignados del arreglo projectResponsibles
     const assignedProjects = projectResponsibles.map(pr => {
       const { id, ...projectData } = pr.operationalProject;
       return projectData;
@@ -173,41 +171,38 @@ export const updateUser = async (req, res) => {
       return res.status(404).json({ message: 'Usuario no encontrado' });
     }
 
-    let sessionShouldInvalidate = false; // <-- 🔥 flag para saber si invalidar sesión
+    let sessionShouldInvalidate = false;
 
-    // Validar cambio de email si hay uno nuevo
     if (newEmail && newEmail !== email) {
       const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
       if (existingEmailUser) {
         return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
       }
       user.email = newEmail;
-      sessionShouldInvalidate = true; // <-- ✅ cambio crítico
+      sessionShouldInvalidate = true;
     }
 
-    // Actualizar campos
     if (firstName !== undefined) user.firstName = firstName;
     if (lastName !== undefined) user.lastName = lastName;
 
     if (role !== undefined && role !== user.role) {
       user.role = role;
-      sessionShouldInvalidate = true; // <-- ✅ cambio crítico
+      sessionShouldInvalidate = true; 
     }
 
     if (state && ['habilitado', 'deshabilitado', 'eliminado'].includes(state)) {
       if (state !== user.state) {
         user.state = state;
-        sessionShouldInvalidate = true; // <-- ✅ cambio crítico
+        sessionShouldInvalidate = true;
       }
     }
 
     if (password && password.trim() !== '') {
       const salt = await bcrypt.genSalt(10);
       user.password = await bcrypt.hash(password, salt);
-      sessionShouldInvalidate = true; // <-- ✅ cambio crítico
+      sessionShouldInvalidate = true;
     }
 
-    // Manejo imagen (opcional)
     if (req.file) {
       if (user.image_url) {
         const oldImage = user.image_url.startsWith('/uploads/')
@@ -234,7 +229,6 @@ export const updateUser = async (req, res) => {
       user.image_url = null;
     }
 
-    // 🚨 Si se modificó algo crítico, invalidamos la sesión
     if (sessionShouldInvalidate) {
       user.session_version += 1;
     }
@@ -249,95 +243,6 @@ export const updateUser = async (req, res) => {
     return res.status(500).json({ message: 'Error del servidor' });
   }
 };
-
-
-// export const updateUser = async (req, res) => {
-//   try {
-//     const { email } = req.params;
-//     const {
-//       firstName,
-//       lastName,
-//       role,
-//       state,
-//       email: newEmail,
-//       password,
-//       image_url, 
-//     } = req.body;
-
-//     const userRepository = AppDataSource.getRepository(User);
-//     const user = await userRepository.findOneBy({ email });
-
-//     if (!user) {
-//       return res.status(404).json({ message: 'Usuario no encontrado' });
-//     }
-
-//     // Validar cambio de email si hay uno nuevo
-//     if (newEmail && newEmail !== email) {
-//       const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
-//       if (existingEmailUser) {
-//         return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
-//       }
-//       user.email = newEmail;
-//     }
-
-//     // Actualizar otros campos si vienen
-//     if (firstName !== undefined) user.firstName = firstName;
-//     if (lastName !== undefined) user.lastName = lastName;
-//     if (role !== undefined) user.role = role;
-
-//     // Validar estado si viene
-//     if (state) {
-//       const allowedStates = ['habilitado', 'deshabilitado', 'eliminado'];
-//       if (allowedStates.includes(state)) {
-//         user.state = state;
-//       }
-//     }
-
-//     // Si viene password, hashearla antes de guardar
-//     if (password && password.trim() !== '') {
-//       const salt = await bcrypt.genSalt(10);
-//       user.password = await bcrypt.hash(password, salt);
-//     }
-
-//     // Manejo imagen (subida o eliminación)
-//     if (req.file) {
-//       // Eliminar imagen anterior si existe
-//       if (user.image_url) {
-//         const oldImage = user.image_url.startsWith('/uploads/')
-//           ? user.image_url.slice(9)
-//           : user.image_url;
-
-//         const oldPath = path.join('uploads', oldImage);
-//         fs.unlink(oldPath, (err) => {
-//           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
-//         });
-//       }
-//       user.image_url = `/uploads/${req.file.filename}`;
-//     } else if (image_url === '') {
-//       // Si frontend envía string vacío para eliminar la imagen
-//       if (user.image_url) {
-//         const oldImage = user.image_url.startsWith('/uploads/')
-//           ? user.image_url.slice(9)
-//           : user.image_url;
-
-//         const oldPath = path.join('uploads', oldImage);
-//         fs.unlink(oldPath, (err) => {
-//           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
-//         });
-//       }
-//       user.image_url = null;
-//     }
-
-//     const updatedUser = await userRepository.save(user);
-
-//     const { password: _, ...userWithoutPassword } = updatedUser;
-
-//     return res.json(userWithoutPassword);
-//   } catch (error) {
-//     console.error('Error actualizando usuario:', error);
-//     return res.status(500).json({ message: 'Error del servidor' });
-//   }
-// };
 
 export const getCoordinators = async (req, res) => {
   try {
@@ -391,8 +296,8 @@ export const getCoordinators = async (req, res) => {
 
 export const deleteUserByEmail = async (req, res) => {
   try {
-    const { email } = req.params; // usuario a eliminar
-    const { password, requesterEmail } = req.body; // password del usuario a eliminar, y email admin que solicita
+    const { email } = req.params; 
+    const { password, requesterEmail } = req.body; 
 
     if (!req.user || req.user.role !== 'admin') {
       return res.status(403).json({ message: 'No tienes permisos para realizar esta acción.' });
@@ -404,7 +309,6 @@ export const deleteUserByEmail = async (req, res) => {
 
     const userRepository = AppDataSource.getRepository(User);
 
-    // Obtener usuario a eliminar
     const userToDelete = await userRepository.findOne({
       where: { email },
       relations: ['projectResponsibles'],
@@ -414,16 +318,11 @@ export const deleteUserByEmail = async (req, res) => {
       return res.status(404).json({ message: 'Usuario no encontrado.' });
     }
 
-    // Obtener usuario que solicita la eliminación (admin que hace la acción)
     const requestingUser = await userRepository.findOneBy({ email: requesterEmail });
 
     if (!requestingUser || requestingUser.role !== 'admin') {
       return res.status(403).json({ message: 'Solicitud no autorizada.' });
     }
-
-    // Validaciones:
-    // - admin no puede eliminar otro admin (salvo su propia cuenta)
-    // - admin sí puede eliminar coordinadores y su propia cuenta
 
     if (
       userToDelete.role === 'admin' &&

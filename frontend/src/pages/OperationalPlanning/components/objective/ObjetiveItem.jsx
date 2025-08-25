@@ -8,7 +8,7 @@ import {
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import DeleteIcon from '@mui/icons-material/Delete';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import EditIcon from '@mui/icons-material/Edit'; // para crear
+import EditIcon from '@mui/icons-material/Edit';
 import EditViewObjectiveModal from './EditViewObjetiveModal';
 
 const ObjectiveItem = ({ value, onUpdate, onDelete }) => {

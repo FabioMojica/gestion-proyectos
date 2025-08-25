@@ -30,7 +30,6 @@ const EditViewIndicatorModal = ({ open, onClose, value, onSave }) => {
 
 
   useEffect(() => {
-    // Validar si ambos campos tienen contenido
     setIsValid(quantity.trim().length > 0 && concept.trim().length > 0);
   }, [quantity, concept]);
 
@@ -53,14 +52,13 @@ const EditViewIndicatorModal = ({ open, onClose, value, onSave }) => {
 
   const handleQuantityChange = (e) => {
     const newQuantity = e.target.value;
-    // Solo permitir números
     if (/^\d*$/.test(newQuantity)) {
       setQuantity(newQuantity);
     }
   };
 
   const handleConceptChange = (e) => {
-    const newConcept = e.target.value; // Permite espacios
+    const newConcept = e.target.value;
     setConcept(newConcept);
   };
 

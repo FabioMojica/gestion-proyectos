@@ -1,4 +1,3 @@
-// components/IndicatorItem.js
 import { useState } from 'react';
 import {
   Typography,

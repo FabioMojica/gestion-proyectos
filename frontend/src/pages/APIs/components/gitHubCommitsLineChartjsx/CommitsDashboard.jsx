@@ -17,18 +17,15 @@ const viewTypes = [
   { id: "table", label: "Tabla" },
 ];
 
-const CommitsDashboard = ({ project, useMock = false }) => {
+const CommitsDashboard = ({ project, useMock = true }) => {
   const [timeRange, setTimeRange] = useState("all");
   const [viewType, setViewType] = useState("graph");
   const [apiCommits, setApiCommits] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // -------------------
-  // 1️⃣ Traer commits desde API (si useMock=false)
-  // -------------------
   useEffect(() => {
     if (useMock) {
-      setLoading(false); // con mock no hay loading
+      setLoading(false);
       return;
     }
 
@@ -36,7 +33,6 @@ const CommitsDashboard = ({ project, useMock = false }) => {
       try {
         setLoading(true);
         const data = await getGithubStats(project.name, timeRange);
-        // data.commits debe tener la misma estructura que mockCommits.commits
         setApiCommits(data.commits);
       } catch (err) {
         console.error("Error fetching commits:", err);
@@ -49,9 +45,7 @@ const CommitsDashboard = ({ project, useMock = false }) => {
     fetchCommits();
   }, [project, timeRange, useMock]);
 
-  // -------------------
-  // 2️⃣ Filtrado por rango de tiempo
-  // -------------------
+
   const filteredCommits = useMemo(() => {
     const now = new Date();
     let fromDate;
@@ -71,7 +65,6 @@ const CommitsDashboard = ({ project, useMock = false }) => {
         fromDate = new Date(0);
     }
 
-    // ✅ Elegimos la fuente: mock o API
     const commitsSource = useMock 
       ? mockCommits.commits 
       : apiCommits;
@@ -79,12 +72,8 @@ const CommitsDashboard = ({ project, useMock = false }) => {
     return commitsSource.filter(c => new Date(c.commit.author.date) >= fromDate);
   }, [timeRange, apiCommits, useMock]);
 
-  // -------------------
-  // 3️⃣ Renderizado
-  // -------------------
   return (
     <Box>
-      {/* Pickers */}
       <Box display="flex" gap={2} mb={3}>
         <FormControl>
           <InputLabel>Periodo</InputLabel>
@@ -115,7 +104,6 @@ const CommitsDashboard = ({ project, useMock = false }) => {
         </FormControl>
       </Box>
 
-      {/* Contenido */}
       <Box minHeight={300}>
         {loading ? (
           <Box display="flex" justifyContent="center" alignItems="center" height="100%">

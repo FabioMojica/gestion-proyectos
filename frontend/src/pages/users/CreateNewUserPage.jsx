@@ -193,18 +193,12 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Nombre"
                     value={firstName}
-                    // onChange={(e) => {
-                    //     const val = e.target.value;
-                    //     if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-                    //         setFirstName(val);
-                    //     }
-                    // }}
                     onChange={(e) => {
                         const val = e.target.value;
                         if (
                             val.length <= 30 &&
                             /^[a-zA-ZÀ-ÿ\s]*$/.test(val) &&
-                            !val.startsWith(' ')  // bloqueo explícito de espacio al inicio
+                            !val.startsWith(' ')  
                         ) {
                             setFirstName(val);
                         }

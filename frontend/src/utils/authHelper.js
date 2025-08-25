@@ -1,17 +1,5 @@
-// let logoutFn = null;
-
-// export const setLogoutFunction = (fn) => {
-//   logoutFn = fn;
-// };
-
-// export const triggerLogout = () => {
-//   if (logoutFn) logoutFn();
-// };
-
-
-
 let logoutFn = null;
-let toastFn = null;  // para mostrar toast fuera del hook
+let toastFn = null;  
 
 export const setLogoutFunction = (fn) => {
   logoutFn = fn;

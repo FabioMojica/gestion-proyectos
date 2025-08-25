@@ -3,157 +3,176 @@ import {
   Box,
   Typography,
   FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
+  TextField,
   Card,
   CardContent,
-  CircularProgress,
+  Autocomplete,
+  Grid,
+  IconButton,
 } from "@mui/material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useToast } from "../../contexts/ToastContext";
-import { getProjectsByPlatform } from "../../api/apis";
+import { fetchAllOperationalProjects } from "../../api/operationalProjects.js";
+import RenderAvatar from "../../components/RenderAvatar.jsx";
 
-import GithubDashboard from "./components/githubDashboard";
+import GithubDashboard from "./components/githubDashboard.jsx";
+import FacebookDashboard from "./components/FacebookDashboard.jsx";
+import InstagramDashboard from "./components/InstagramDashboard.jsx";
+import LinkedinDashboard from "./components/LinkedinDashboard.jsx";
+
+const dashboards = [
+  { id: "github", label: "GitHub", route: "/dashboard/github" },
+  { id: "facebook", label: "Facebook", route: "/dashboard/facebook" },
+  { id: "instagram", label: "Instagram", route: "/dashboard/instagram" },
+  { id: "linkedin", label: "LinkedIn", route: "/dashboard/linkedin" },
+];
 
 const ApisPage = () => {
-  const [selectedPlatform, setSelectedPlatform] = useState("");
   const [selectedProject, setSelectedProject] = useState(null);
   const [projects, setProjects] = useState([]);
-  const [loadingProjects, setLoadingProjects] = useState(false);
-
+  const [loadingProjectsList, setLoadingProjectsList] = useState(false);
   const addToast = useToast();
 
-  const platforms = [
-    { id: "github", label: "GitHub", icon: "./github-icon.svg" },
-    { id: "facebook", label: "Facebook", icon: "./facebook-icon.svg" },
-    { id: "instagram", label: "Instagram", icon: "./instagram-icon.svg" },
-    { id: "google-analytics", label: "Google Analytics", icon: "./analitycs-icon.png" },
-  ];
-
   useEffect(() => {
-    if (!selectedPlatform) {
-      setProjects([]);
-      setSelectedProject(null);
-      return;
-    }
-
     const fetchProjects = async () => {
-      setLoadingProjects(true);
-      setProjects([]);
-      setSelectedProject(null);
-
+      setLoadingProjectsList(true);
       try {
-        const data = await getProjectsByPlatform(selectedPlatform);
-        setProjects(data);
+        const res = await fetchAllOperationalProjects();
+        setProjects(res);
       } catch (error) {
-        addToast?.({
-          type: "error",
-          message: "No se pudieron cargar los proyectos. Inténtalo de nuevo más tarde.",
-        });
+        addToast({ type: "error", message: "Error al cargar lista de proyectos." });
       } finally {
-        setLoadingProjects(false);
+        setLoadingProjectsList(false);
       }
     };
-
     fetchProjects();
-  }, [selectedPlatform]);
+  }, []);
+
+  // Abrir dashboard en nueva pestaña pasando el proyecto como query params
+  const handleOpenInNewTab = (route, project) => {
+    if (!project) return;
+    const params = new URLSearchParams({
+      id: project.id,
+      name: project.name,
+      image: project.image || "",
+    });
+    window.open(`${route}?${params.toString()}`, "_blank");
+  };
+
+  const renderDashboardComponent = (id) => {
+    switch (id) {
+      case "github":
+        return <GithubDashboard project={selectedProject} />;
+      case "facebook":
+        return <FacebookDashboard project={selectedProject} />;
+      case "instagram":
+        return <InstagramDashboard project={selectedProject} />;
+      case "linkedin":
+        return <LinkedinDashboard project={selectedProject} />;
+      default:
+        return null;
+    }
+  };
 
   return (
-    <Box sx={{ p: 4 }}>
+    <Box sx={{ px: 4 }}>
       <Typography variant="h4" gutterBottom>
         Integraciones con APIs
       </Typography>
 
+      {/* Selector de proyecto */}
       <Card variant="outlined" sx={{ maxWidth: "100%" }}>
         <CardContent>
           <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-            {/* Seleccionar Plataforma */}
-            <FormControl fullWidth variant="outlined">
-              <InputLabel id="platform-label">Seleccionar Plataforma</InputLabel>
-              <Select
-                labelId="platform-label"
-                label="Seleccionar Plataforma" // 👈 NECESARIO
-                value={selectedPlatform}
-                onChange={(e) => setSelectedPlatform(e.target.value)}
-                renderValue={(value) => {
-                  const plat = platforms.find((p) => p.id === value);
-                  return plat ? (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <img
-                        src={plat.icon}
-                        alt={plat.label}
-                        width={24}
-                        height={24}
-                        style={{ borderRadius: "50%" }}
-                      />
-                      <Typography>{plat.label}</Typography>
-                    </Box>
-                  ) : null;
-                }}
-              >
-                {platforms.map((plat) => (
-                  <MenuItem key={plat.id} value={plat.id}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
+            <FormControl sx={{ minWidth: 250 }}>
+              {!loadingProjectsList && projects.length > 0 ? (
+                <Autocomplete
+                  options={projects}
+                  getOptionLabel={(option) => option.name || ""}
+                  value={selectedProject}
+                  onChange={(event, newValue) => setSelectedProject(newValue)}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Selecciona un proyecto"
+                      placeholder="Buscar proyecto..."
+                      InputProps={{
+                        ...params.InputProps,
+                        startAdornment: selectedProject ? (
+                          <Box sx={{ display: "flex", alignItems: "center", mr: 1 }}>
+                            <RenderAvatar
+                              image={selectedProject.image}
+                              fallbackText={selectedProject.name}
+                              size={32}
+                              type="project"
+                            />
+                          </Box>
+                        ) : null,
                       }}
-                    >
-                      <Typography>{plat.label}</Typography>
-                      <img
-                        src={plat.icon}
-                        alt={plat.label}
-                        width={24}
-                        height={24}
-                      />
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-
-            <FormControl fullWidth variant="outlined" disabled={!selectedPlatform || loadingProjects}>
-              <InputLabel id="project-label">Seleccionar Proyecto</InputLabel>
-              {loadingProjects ? (
-                <Box sx={{ display: "flex", justifyContent: "center", p: 2 }}>
-                  <CircularProgress size={24} />
-                </Box>
-              ) : (
-                <Select
-                  labelId="project-label"
-                  label="Seleccionar Proyecto" // 👈 NECESARIO
-                  value={selectedProject?.id || ""}
-                  onChange={(e) => {
-                    const proj = projects.find((p) => p.id === e.target.value);
-                    setSelectedProject(proj || null);
-                  }}
-                >
-                  {projects.length > 0 ? (
-                    projects.map((proj) => (
-                      <MenuItem key={proj.id} value={proj.id}>
-                        {proj.name}
-                      </MenuItem>
-                    ))
-                  ) : (
-                    <MenuItem disabled>No hay proyectos disponibles</MenuItem>
+                    />
                   )}
-                </Select>
+                  renderOption={(props, option) => (
+                    <li
+                      {...props}
+                      key={option.id}
+                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                    >
+                      <RenderAvatar
+                        image={option.image}
+                        fallbackText={option.name}
+                        size={32}
+                        type="project"
+                      />
+                      <span>{option.name}</span>
+                    </li>
+                  )}
+                />
+              ) : (
+                <TextField label="Proyecto" placeholder="Cargando proyectos..." disabled />
               )}
             </FormControl>
-
           </Box>
         </CardContent>
       </Card>
 
-      {/* Mostrar dashboard solo si es GitHub y hay proyecto seleccionado */}
-      {selectedPlatform === "github" && selectedProject && (
-        <Box sx={{ mt: 4 }}>
-          <GithubDashboard project={selectedProject} />
-        </Box>
-      )}
+      {/* Dashboards en filas de 2 */}
+      <Box sx={{ mt: 4 }}>
+        {!selectedProject ? (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: 200,
+            }}
+          >
+            <Typography variant="h6" color="text.secondary">
+              Seleccione un proyecto para mostrar los dashboards
+            </Typography>
+          </Box>
+        ) : (
+          <Grid container spacing={2}>
+            {dashboards.map(({ id, label, route }) => (
+              <Grid item xs={12} md={6} key={id}>
+                <Card variant="outlined" sx={{ position: "relative" }}>
+                  <CardContent>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
+                      <Typography variant="h6">{label}</Typography>
+                      <IconButton
+                        size="small"
+                        onClick={() => handleOpenInNewTab(route, selectedProject)}
+                      >
+                        <OpenInNewIcon />
+                      </IconButton>
+                    </Box>
+                    {renderDashboardComponent(id)}
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        )}
+      </Box>
     </Box>
   );
 };

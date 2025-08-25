@@ -17,23 +17,19 @@ export const updateProjectIntegrations = async (req, res) => {
 
     if (!project) return res.status(404).json({ message: "Proyecto no encontrado" });
 
-    // --- Eliminar integraciones ---
     for (const del of toDelete) {
       await integrationRepository.delete(del.id);
     }
 
-    // --- Actualizar integraciones existentes ---
     for (const upd of toUpdate) {
       await integrationRepository.update(upd.id, { name: upd.name, url: upd.url });
     }
 
-    // --- Crear nuevas integraciones ---
     if (toCreate.length) {
       const newIntegrations = toCreate.map(i => integrationRepository.create({ ...i, project }));
       await integrationRepository.save(newIntegrations);
     }
 
-    // --- Forzar actualización del proyecto para refrescar updated_at ---
     await projectRepository.update(project.id, { updated_at: () => 'NOW()' });
 
     const updatedProject = await projectRepository.findOne({
