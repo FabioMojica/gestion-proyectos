@@ -4,12 +4,11 @@ import { In } from 'typeorm';
 import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
+import { comparePassword, hashPassword } from '../utils/passwordUtils.js';
 
 export const createUser = async (req, res) => {
   try {
     const { firstName, lastName, email, password, role, state } = req.body;
-
-    console.log(req.body)
 
     if (!firstName || !lastName || !email || !password || !role) {
       return res.status(400).json({ message: 'Faltan datos requeridos' });
@@ -22,7 +21,7 @@ export const createUser = async (req, res) => {
       return res.status(409).json({ message: 'El correo ya está registrado' });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await hashPassword(password, 10);
 
     let imageUrl = null;
     if (req.file) {
@@ -124,7 +123,7 @@ export const getUserByEmail = async (req, res) => {
       },
       relations: {
         projectResponsibles: {
-          operationalProject: true,  
+          operationalProject: true,
         },
       },
     });
@@ -171,44 +170,75 @@ export const updateUser = async (req, res) => {
       return res.status(404).json({ message: 'Usuario no encontrado' });
     }
 
+    const allowedRoles = ['admin', 'coordinator'];
+    const requester = req.user;
+
+
+    if (!allowedRoles.includes(requester.role)) {
+      return res.status(403).json({ message: 'Rol no válido para esta acción' });
+    }
+
+    // CONTROL DE PERMISOS
+    const isAdmin = requester.role === 'admin';
+    const isOwnProfile = requester.email === email;
+
+    if (!isAdmin && !isOwnProfile) {
+      return res.status(403).json({ message: 'No puedes modificar este perfil' });
+    }
+
+    if (!isAdmin && isOwnProfile) {
+      // coordinador solo puede actualizar su foto
+      if (firstName || lastName || role || state || newEmail || password) {
+        return res.status(403).json({ message: 'Coordinador solo puede actualizar su foto' });
+      }
+    }
+
+    // VALIDAR ROL NUEVO SI SE INTENTA CAMBIAR
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(400).json({ message: 'Rol no válido' });
+    }
+
     let sessionShouldInvalidate = false;
 
-    if (newEmail && newEmail !== email) {
-      const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
-      if (existingEmailUser) {
-        return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
+    // SOLO ADMIN PUEDE MODIFICAR ESTOS CAMPOS
+    if (isAdmin) {
+      if (newEmail && newEmail !== email) {
+        const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
+        if (existingEmailUser) {
+          return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
+        }
+        user.email = newEmail;
+        sessionShouldInvalidate = true;
       }
-      user.email = newEmail;
-      sessionShouldInvalidate = true;
-    }
 
-    if (firstName !== undefined) user.firstName = firstName;
-    if (lastName !== undefined) user.lastName = lastName;
+      if (firstName !== undefined) user.firstName = firstName;
+      if (lastName !== undefined) user.lastName = lastName;
 
-    if (role !== undefined && role !== user.role) {
-      user.role = role;
-      sessionShouldInvalidate = true; 
-    }
+      if (role !== undefined && role !== user.role) {
+        user.role = role;
+        sessionShouldInvalidate = true;
+      }
 
-    if (state && ['habilitado', 'deshabilitado', 'eliminado'].includes(state)) {
-      if (state !== user.state) {
-        user.state = state;
+      if (state && ['habilitado', 'deshabilitado', 'eliminado'].includes(state)) {
+        if (state !== user.state) {
+          user.state = state;
+          sessionShouldInvalidate = true;
+        }
+      }
+
+      if (password && password.trim() !== '') {
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(password, salt);
         sessionShouldInvalidate = true;
       }
     }
 
-    if (password && password.trim() !== '') {
-      const salt = await bcrypt.genSalt(10);
-      user.password = await bcrypt.hash(password, salt);
-      sessionShouldInvalidate = true;
-    }
-
+    // FOTO (coordinador puede cambiar solo su foto, admin puede cambiar cualquier)
     if (req.file) {
       if (user.image_url) {
         const oldImage = user.image_url.startsWith('/uploads/')
           ? user.image_url.slice(9)
           : user.image_url;
-
         const oldPath = path.join('uploads', oldImage);
         fs.unlink(oldPath, (err) => {
           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
@@ -220,7 +250,6 @@ export const updateUser = async (req, res) => {
         const oldImage = user.image_url.startsWith('/uploads/')
           ? user.image_url.slice(9)
           : user.image_url;
-
         const oldPath = path.join('uploads', oldImage);
         fs.unlink(oldPath, (err) => {
           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
@@ -229,9 +258,7 @@ export const updateUser = async (req, res) => {
       user.image_url = null;
     }
 
-    if (sessionShouldInvalidate) {
-      user.session_version += 1;
-    }
+    if (sessionShouldInvalidate) user.session_version += 1;
 
     const updatedUser = await userRepository.save(user);
     const { password: _, ...userWithoutPassword } = updatedUser;
@@ -244,6 +271,102 @@ export const updateUser = async (req, res) => {
   }
 };
 
+
+// export const updateUser = async (req, res) => {
+//   try {
+//     const { email } = req.params;
+//     const {
+//       firstName,
+//       lastName,
+//       role,
+//       state,
+//       email: newEmail,
+//       password,
+//       image_url,
+//     } = req.body;
+
+//     console.log("eamakakaka", email)
+
+//     const userRepository = AppDataSource.getRepository(User);
+//     const user = await userRepository.findOneBy({ email });
+
+//     if (!user) {
+//       return res.status(404).json({ message: 'Usuario no encontrado' });
+//     }
+
+//     let sessionShouldInvalidate = false;
+
+//     if (newEmail && newEmail !== email) {
+//       const existingEmailUser = await userRepository.findOneBy({ email: newEmail });
+//       if (existingEmailUser) {
+//         return res.status(400).json({ message: 'El email ya está en uso por otro usuario' });
+//       }
+//       user.email = newEmail;
+//       sessionShouldInvalidate = true;
+//     }
+
+//     if (firstName !== undefined) user.firstName = firstName;
+//     if (lastName !== undefined) user.lastName = lastName;
+
+//     if (role !== undefined && role !== user.role) {
+//       user.role = role;
+//       sessionShouldInvalidate = true; 
+//     }
+
+//     if (state && ['habilitado', 'deshabilitado', 'eliminado'].includes(state)) {
+//       if (state !== user.state) {
+//         user.state = state;
+//         sessionShouldInvalidate = true;
+//       }
+//     }
+
+//     if (password && password.trim() !== '') {
+//       const salt = await bcrypt.genSalt(10);
+//       user.password = await bcrypt.hash(password, salt);
+//       sessionShouldInvalidate = true;
+//     }
+
+//     if (req.file) {
+//       if (user.image_url) {
+//         const oldImage = user.image_url.startsWith('/uploads/')
+//           ? user.image_url.slice(9)
+//           : user.image_url;
+
+//         const oldPath = path.join('uploads', oldImage);
+//         fs.unlink(oldPath, (err) => {
+//           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+//         });
+//       }
+//       user.image_url = `/uploads/${req.file.filename}`;
+//     } else if (image_url === '') {
+//       if (user.image_url) {
+//         const oldImage = user.image_url.startsWith('/uploads/')
+//           ? user.image_url.slice(9)
+//           : user.image_url;
+
+//         const oldPath = path.join('uploads', oldImage);
+//         fs.unlink(oldPath, (err) => {
+//           if (err) console.error('No se pudo eliminar imagen antigua:', err.message, oldPath);
+//         });
+//       }
+//       user.image_url = null;
+//     }
+
+//     if (sessionShouldInvalidate) {
+//       user.session_version += 1;
+//     }
+
+//     const updatedUser = await userRepository.save(user);
+//     const { password: _, ...userWithoutPassword } = updatedUser;
+
+//     return res.json(userWithoutPassword);
+
+//   } catch (error) {
+//     console.error('Error actualizando usuario:', error);
+//     return res.status(500).json({ message: 'Error del servidor' });
+//   }
+// };
+
 export const getCoordinators = async (req, res) => {
   try {
     const userRepository = AppDataSource.getRepository(User);
@@ -254,7 +377,8 @@ export const getCoordinators = async (req, res) => {
       .where('user.role = :role', { role: 'coordinator' })
       .select([
         'user.id',
-        'user.name',
+        'user.firstName',
+        'user.lastName',
         'user.email',
         'user.role',
         'user.state',
@@ -262,22 +386,22 @@ export const getCoordinators = async (req, res) => {
         'user.created_at',
         'user.updated_at',
       ])
+
       .addSelect('COUNT(pr.id)', 'project_count')
       .groupBy('user.id')
-      .addGroupBy('user.name')
+      .addGroupBy('user.firstName')
+      .addGroupBy('user.lastName')
       .addGroupBy('user.email')
       .addGroupBy('user.role')
       .addGroupBy('user.state')
       .addGroupBy('user.image_url')
       .addGroupBy('user.created_at')
-      .addGroupBy('user.updated_at');
-
-    console.log(query.getQuery());
+      .addGroupBy('user.updated_at')
 
     const coordinators = await query.getRawMany();
 
     const result = coordinators.map((c) => ({
-      id: c.user_id,  
+      id: c.user_id,
       name: c.user_name,
       email: c.user_email,
       role: c.user_role,
@@ -296,8 +420,8 @@ export const getCoordinators = async (req, res) => {
 
 export const deleteUserByEmail = async (req, res) => {
   try {
-    const { email } = req.params; 
-    const { password, requesterEmail } = req.body; 
+    const { email } = req.params;
+    const { password, requesterEmail } = req.body;
 
     if (!req.user || req.user.role !== 'admin') {
       return res.status(403).json({ message: 'No tienes permisos para realizar esta acción.' });
@@ -333,7 +457,7 @@ export const deleteUserByEmail = async (req, res) => {
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, userToDelete.password);
+    const isPasswordValid = await comparePassword(password, userToDelete.password);
     if (!isPasswordValid) {
       return res.status(401).json({ message: 'Credenciales inválidas.' });
     }

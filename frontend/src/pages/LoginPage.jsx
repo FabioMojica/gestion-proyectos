@@ -79,7 +79,9 @@ const LoginPage = () => {
         <form onSubmit={handleSubmit}>
           <TextField
             fullWidth
+            type='email'
             label="Correo"
+            name="email"
             variant="outlined"
             margin="normal"
             value={email}
@@ -87,10 +89,13 @@ const LoginPage = () => {
             required
             inputRef={emailRef}
             onKeyDown={handleKeyDown}
+            inputProps={{ 'data-testid': 'email-input' }}
           />
           <TextField
             fullWidth
+            data-testid="password-input"
             label="Contraseña"
+            name="password"
             variant="outlined"
             margin="normal"
             type={showPassword ? 'text' : 'password'}
@@ -102,7 +107,7 @@ const LoginPage = () => {
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton onClick={togglePasswordVisibility} edge="end">
+                  <IconButton onClick={togglePasswordVisibility} edge="end" aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} data-testid="toggle-password">
                     {showPassword ? <AiFillEyeInvisible /> : <AiFillEye />}
                   </IconButton>
                 </InputAdornment>

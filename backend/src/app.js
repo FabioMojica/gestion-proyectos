@@ -1,7 +1,6 @@
 import express from 'express';
 import morgan from 'morgan';
 import cors from 'cors';
-import { AppDataSource } from '../data-source.js';
 import path from 'path';
 
 import authRoutes from './routes/auth.routes.js';
@@ -18,7 +17,9 @@ dotenv.config();
 const app = express();
 
 app.use(express.json());
-app.use(morgan('dev'));
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
 app.use(cors());
 
 
@@ -31,17 +32,5 @@ app.use('/api/strategic-plans', strategicPlanRoutes);
 app.use('/api/apis/github', githubRouter);
 app.use('/api/apis/facebook', facebookRouter);
 app.use('/api/apis/project-integration', projectIntegrationRouter);
-
-AppDataSource.initialize()
-  .then(() => {
-    console.log('Conectado a la base de datos PostgreSQL');
-
-    app.listen(5000, () => {
-      console.log('Servidor Express escuchando en el puerto 5000');
-    });
-  })
-  .catch((error) => {
-    console.error('Error al conectar con la base de datos', error);
-});
 
 export default app;

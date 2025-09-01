@@ -30,7 +30,7 @@ export const User = new EntitySchema({
       unique: true,
       nullable: false,
     },
-    password: {
+    password: { 
       type: String,
       nullable: false,
     },

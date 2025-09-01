@@ -211,7 +211,7 @@ const UserDetailsPage = () => {
 
       const updatedUser = await fetchUserByEmail(editData.email);
       setUser(updatedUser);
- 
+
       const editedSelf = authUser?.email === user.email;
 
       if (editedSelf) {
@@ -267,8 +267,29 @@ const UserDetailsPage = () => {
       }
 
     } catch (error) {
-      if (error?.response?.data?.message !== 'Sesión expirada por cambios en el perfil. Por favor vuelve a iniciar sesión.') {
-        addToast({ type: 'error', message: 'Error al actualizar el usuario.' });
+
+      if (error.response) {
+        if (error.response.data?.message === "El email ya está en uso por otro usuario") {
+          addToast({
+            type: 'error',
+            message: 'El email ya está en uso por otro usuario del sistema. Inténtalo de nuevo con otro email.'
+          });
+        } else {
+          addToast({
+            type: 'error',
+            message: 'Ocurrió un error al actualizar el usuario. Inténtalo de nuevo más tarde.'
+          });
+        }
+      } else if (error.request) {
+        addToast({
+          type: 'error',
+          message: 'No se pudo conectar con el servidor. Verifica tu conexión o intenta más tarde.'
+        });
+      } else {
+        addToast({
+          type: 'error',
+          message: 'Error inesperado al actualizar el usuario. Inténtalo de nuevo más tarde.'
+        });
       }
     } finally {
       setSaving(false);
@@ -341,15 +362,15 @@ const UserDetailsPage = () => {
               '&:hover': {
                 backgroundColor: '#fdd',
               },
-               position: 'fixed',
-               top: authRole === 'coordinator' ? 82 : 135, 
-               left: 16,
-               zIndex: 10,
+              position: 'fixed',
+              top: authRole === 'coordinator' ? 82 : 135,
+              left: 16,
+              zIndex: 10,
             }}
             onClick={() => {
-            setLocalImage(null);
-            setIsEditing(true);
-          }} 
+              setLocalImage(null);
+              setIsEditing(true);
+            }}
           >
             <EditIcon fontSize="medium" />
           </IconButton>
@@ -734,23 +755,23 @@ const UserDetailsPage = () => {
         )}
 
         {isEditing && (canEditFields || canEditImage) && (
-        <Box
-          sx={{
-            position: 'fixed',      
-            top: 80,                
-            right: 24,             
-            zIndex: 999,           
-            display: 'flex',
-            gap: 1,
-            bgcolor: 'background.paper', 
-            p: 1,
-            borderRadius: 1,
-            boxShadow: 3,
-          }}
-        >
+          <Box
+            sx={{
+              position: 'fixed',
+              top: 80,
+              right: 24,
+              zIndex: 999,
+              display: 'flex',
+              gap: 1,
+              bgcolor: 'background.paper',
+              p: 1,
+              borderRadius: 1,
+              boxShadow: 3,
+            }}
+          >
             <Button variant="outlined" color="secondary" onClick={handleCancel} disabled={saving}>
-                Cancelar
-              </Button>
+              Cancelar
+            </Button>
             <Button
               variant="contained"
               color="primary"
@@ -759,7 +780,7 @@ const UserDetailsPage = () => {
             >
               {saving ? 'Guardando...' : 'Guardar'}
             </Button>
-        </Box >)}
+          </Box >)}
       </Box>
       <DeleteUserDialog
         open={deleteDialogOpen}

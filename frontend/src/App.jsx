@@ -26,7 +26,7 @@ import InstagramDashboard from './pages/APIs/components/InstagramDashboard';
 import LinkedinDashboard from './pages/APIs/components/LinkedinDashboard';
 import DashboardPage from './pages/APIs/components/DashboardPage';
 
-const PrivateRoute = ({ element, requiredPermission }) => {
+const PrivateRoute = ({ element, allowedRoles = [] }) => {
   const { isAuthenticated, loading, user } = useAuth();
 
   if (loading) {
@@ -48,8 +48,13 @@ const PrivateRoute = ({ element, requiredPermission }) => {
     return <Navigate to="/" />;
   }
 
+  if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
+    return <NotFoundPage />; 
+  }
+
   return element;
 };
+
 
 function AppContent() {
   const location = useLocation();
@@ -61,15 +66,15 @@ function AppContent() {
       {!hideHeader && <Box sx={{ height: '64px' }} />}
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
+        <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} allowedRoles={['admin', 'coordinator']}/>} />
         <Route path="/planificacion/estrategica/:year?" element={<PrivateRoute element={<StrategicPlanningDashboardPage />} />} />
         <Route path="/planificacion/operativa/:id?" element={<PrivateRoute element={<OperationalPlanningDashboardPage />} />} />
-        <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} />} />
+        <Route path="/proyectos" element={<PrivateRoute element={<ProjectsPage />} allowedRoles={['admin', 'coordinator']} />} />
         <Route path="/proyectos/:id" element={<PrivateRoute element={<ProjectDetailsPage />} />} />
-        <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} />} />
-        <Route path="/usuarios" element={<PrivateRoute element={<UsersPage />} />} />
-        <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} />} />
-        <Route path="/usuario/:email" element={<UserDetailsPage />} />
+        <Route path="/proyectos/nuevoProyecto" element={<PrivateRoute element={<CreateNewProjectPage />} allowedRoles={['admin']} />} />
+        <Route path="/usuarios" element={<PrivateRoute element={<UsersPage />} allowedRoles={['admin']}/>} />
+        <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} allowedRoles={['admin']}/>} />
+        <Route path="/usuario/:email" element={<PrivateRoute element={<UserDetailsPage />} allowedRoles={['admin', 'coordinator']}/>} />
 
         {/* Dashboards individuales */}
         <Route path="/dashboard/github" element={<DashboardPage platform="github" />} />

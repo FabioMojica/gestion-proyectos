@@ -1,8 +1,8 @@
 import { AppDataSource } from '../../data-source.js';
 import { User } from '../entities/User.js';
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
-
+import { comparePassword } from '../utils/passwordUtils.js';
+ 
 const SECRET_KEY = 'tu_secreto_super_seguro';
 
 export const login = async (req, res) => {
@@ -17,14 +17,15 @@ export const login = async (req, res) => {
     const user = await userRepo.findOneBy({ email });
 
     if (!user) {
-      return res.status(401).json({ message: 'Credenciales incorrectas' });
+      return res.status(401).json({ message: 'Usuario no encontrado' });
     }
 
     if (user.state === 'eliminado' && user.role !== 'admin') {
       return res.status(403).json({ message: 'Este usuario ha sido eliminado y no puede iniciar sesión.' });
     }
 
-    const passwordMatch = await bcrypt.compare(password, user.password);
+    const passwordMatch = await comparePassword(password, user.password);
+
     if (!passwordMatch) {
       return res.status(401).json({ message: 'Credenciales incorrectas' });
     }
@@ -38,7 +39,7 @@ export const login = async (req, res) => {
         sessionVersion: user.session_version, 
       },
       SECRET_KEY,
-      { expiresIn: '3h' }
+      { expiresIn: '1h' }
     );
 
 

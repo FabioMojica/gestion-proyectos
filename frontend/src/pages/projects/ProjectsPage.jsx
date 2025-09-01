@@ -108,7 +108,10 @@ const ProjectsPage = () => {
     return (
         <Box sx={{ p: 4 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h4">Proyectos</Typography>
+                <Typography variant="h4">
+                    {user?.role === 'admin' ? 'Proyectos' : 'Proyectos Asignados'}
+                </Typography>
+
                 {user?.role === 'admin' && (
                     <Button variant="contained" color="primary" onClick={handleCreateProject}>
                         Crear nuevo proyecto
@@ -149,9 +152,18 @@ const ProjectsPage = () => {
                     <CircularProgress />
                 </Box>
             ) : filteredProjects.length === 0 ? (
-                <Typography variant="h6" color="textSecondary" sx={{ mt: 4, textAlign: 'center' }}>
-                    No se encontraron proyectos registrados.
+                <Typography
+                    variant="h6"
+                    color="textSecondary"
+                    sx={{ mt: 4, textAlign: 'center' }}
+                >
+                    {user?.role === 'admin'
+                        ? 'No se encontraron proyectos registrados.'
+                        : user?.role === 'coordinator'
+                            ? 'No se te asignó ningún proyecto.'
+                            : 'No tienes proyectos disponibles.'}
                 </Typography>
+
             ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
                     {filteredProjects.map((project, index) => (

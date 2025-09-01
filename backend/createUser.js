@@ -3,7 +3,7 @@ import { AppDataSource } from './data-source.js';
 import { User } from './src/entities/User.js';
 import bcrypt from 'bcryptjs';
 
-async function createUser() {
+export async function createUser() {
   await AppDataSource.initialize();
 
   const userRepository = AppDataSource.getRepository(User);
@@ -18,7 +18,6 @@ async function createUser() {
 
   const existingUser = await userRepository.findOneBy({ email });
   if (existingUser) {
-    console.log('El correo ya está registrado');
     await AppDataSource.destroy();
     return;
   }
@@ -36,7 +35,6 @@ async function createUser() {
   });
 
   await userRepository.save(newUser);
-  console.log('Usuario creado correctamente');
 
   await AppDataSource.destroy();
 }

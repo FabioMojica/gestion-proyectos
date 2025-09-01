@@ -1,7 +1,7 @@
 import { In } from "typeorm";
 
 export const assignResponsibles = async (responsibles, projectId, userRepository, responsibleRepository) => {
-    console.log(responsibles, projectId)
+
   if (!Array.isArray(responsibles) || responsibles.length === 0) return;
 
   const users = await userRepository.findBy({ id: In(responsibles) });

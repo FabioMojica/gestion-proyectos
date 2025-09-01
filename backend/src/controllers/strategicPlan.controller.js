@@ -47,7 +47,6 @@ export const getStrategicPlanByYear = async (req, res) => {
 
     plan.objectives.forEach(objetivo => {
       objetivo.programs.forEach(programa => {
-        console.log(programa)
         programa.operationalProjects = programa.operationalProjects.map(proyecto => ({
           id: proyecto.id,
           name: proyecto.name,

@@ -10,6 +10,8 @@ import { OperationalRow } from './src/entities/OperationalRow.js';
 import { ProjectResponsible } from './src/entities/ProjectResponsible.js';
 import { ProjectIntegration } from './src/entities/ProjectIntegration.js';
 
+const isTest = process.env.NODE_ENV === 'test';
+const isDev = process.env.NODE_ENV === 'development';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -17,10 +19,15 @@ export const AppDataSource = new DataSource({
   port: 5432,
   username: 'postgres',
   password: 'postgres',
-  database: 'labtecnosocial_db',
+  database: isTest 
+    ? 'labtecnosocial_test' 
+    : 'labtecnosocial_db',
 
+  // Solo limpia la DB en tests
   synchronize: true,
-  logging: false,
+  dropSchema: isTest, 
+  
+  logging: isDev, // solo log en desarrollo
   entities: [
     User,
     StrategicPlan,
