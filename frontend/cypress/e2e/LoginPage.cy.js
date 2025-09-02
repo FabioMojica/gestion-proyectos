@@ -1,34 +1,31 @@
 describe('LoginPage - E2E Tests Completos', () => {
   beforeEach(() => {
-    cy.visit('/'); // ruta de la página de login
+    cy.visit('/');
   });
 
-  // 1️⃣ Inicio de sesión exitoso
   it('Permite iniciar sesión con credenciales correctas', () => {
     cy.get('[data-testid="email-input"]').type('fabioadmin@gmail.com');
     cy.get('[data-testid="password-input"]').type('fabio1A@');
     cy.get('button').contains('Ingresar').click();
 
-    cy.url().should('include', '/dashboard'); 
+    cy.url().should('include', '/dashboard');
   });
 
-  // 2️⃣ Inicio de sesión con credenciales incorrectas
   it('Muestra error con credenciales incorrectas', () => {
     cy.get('input[name="email"]').type('fabioadmin@gmail.com');
     cy.get('input[name="password"]').type('WrongPass');
-    
+
     cy.get('button').contains('Ingresar').click();
 
     cy.contains('Credenciales incorrectas').should('be.visible');
   });
 
-  // 3️⃣ Error genérico del servidor
   it('Muestra mensaje de error genérico si la API falla', () => {
-    // simulamos que la API lanza error
+
     cy.intercept('POST', '/api/auth/login', {
-  statusCode: 500,
-  body: { message: 'Error servidor' }
-}).as('loginRequest');
+      statusCode: 500,
+      body: { message: 'Error servidor' }
+    }).as('loginRequest');
 
     cy.get('input[name="email"]').type('fabioadmin@gmail.com');
     cy.get('input[name="password"]').type('fabio1A@');

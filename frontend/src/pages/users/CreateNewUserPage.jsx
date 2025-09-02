@@ -137,7 +137,7 @@ const CreateNewUserPage = () => {
     };
 
     return (
-        <Box sx={{ maxWidth: 600, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2, p: 4 }}>
+        <Box data-cy="create-user-form" sx={{ maxWidth: 600, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2, p: 4 }}>
             <Typography variant="h4" align="center">Crear Nuevo Usuario</Typography>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, position: 'relative' }}>
@@ -191,6 +191,7 @@ const CreateNewUserPage = () => {
 
             <Box sx={{ display: 'flex', gap: 2 }}>
                 <TextField
+                name="Nombre"
                     label="Nombre"
                     value={firstName}
                     onChange={(e) => {
@@ -208,6 +209,7 @@ const CreateNewUserPage = () => {
                     inputProps={{ maxLength: 30 }}
                 />
                 <TextField
+                name="Apellido"
                     label="Apellido"
                     value={lastName}
 
@@ -229,6 +231,7 @@ const CreateNewUserPage = () => {
 
 
             <TextField
+            name="Email"
                 label="Correo Electrónico"
                 type="email"
                 value={email}
@@ -255,6 +258,7 @@ const CreateNewUserPage = () => {
             />
 
             <TextField
+            name="Password"
                 label="Contraseña"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
@@ -303,6 +307,7 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Rol"
                     name="role"
+                    data-cy="input-role"
                     select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
@@ -317,6 +322,7 @@ const CreateNewUserPage = () => {
                 <TextField
                     label="Estado"
                     name="state"
+                    data-cy="input-state"
                     select
                     value={state}
                     onChange={(e) => setState(e.target.value)}

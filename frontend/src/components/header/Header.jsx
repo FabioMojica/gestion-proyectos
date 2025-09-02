@@ -68,7 +68,7 @@ const Header = () => {
       sx={{ backgroundColor: "#1976d2", zIndex: (theme) => theme.zIndex.drawer + 1 }}
     >
       <Toolbar>
-        <IconButton edge="start" color="inherit" onClick={toggleNav}>
+        <IconButton edge="start" color="inherit" onClick={toggleNav} data-cy="toggle-navbar">
           {isNavOpen ? <IoClose /> : <FaBars />}
         </IconButton>
 
@@ -84,6 +84,7 @@ const Header = () => {
           <Tooltip title={user?.email || ""} arrow>
             <IconButton
               color="inherit"
+              data-cy="user-menu-button"
               onClick={openUserMenu}
               disableRipple
               sx={{
@@ -155,7 +156,7 @@ const Header = () => {
           </Menu>
         </Box>
       </Toolbar>
-      <Drawer anchor="left" open={isNavOpen} onClose={toggleNav}>
+      <Drawer anchor="left" open={isNavOpen} onClose={toggleNav} data-cy="main-drawer">
         <NavBar closeNav={toggleNav} />
       </Drawer>
     </AppBar>

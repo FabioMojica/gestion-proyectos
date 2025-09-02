@@ -58,7 +58,7 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth data-cy="delete-user-dialog">
       <DialogTitle sx={{ color: 'error.main', fontWeight: 'bold' }}>
         ⚠️ Eliminar Cuenta de Usuario
       </DialogTitle>
@@ -97,6 +97,7 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
         </Typography>
 
         <TextField
+          data-cy="email"
           inputRef={emailRef}
           label="Email"
           fullWidth
@@ -108,6 +109,7 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
         />
 
         <TextField
+          data-cy="password"
           label="Contraseña"
           type={showPassword ? 'text' : 'password'}
           fullWidth
@@ -136,6 +138,7 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
           Cancelar
         </Button>
         <Button
+        data-cy="confirm-delete-user"
           variant="contained"
           color="error"
           disabled={!isConfirmed || loading}

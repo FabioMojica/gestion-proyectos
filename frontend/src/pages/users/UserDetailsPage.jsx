@@ -333,6 +333,7 @@ const UserDetailsPage = () => {
       {authRole === 'admin' && !isEditing && (isAdminEditingSelf || isAdminEditingCoordinator) && (
         <Tooltip title="Eliminar usuario">
           <IconButton
+          data-cy="btn-delete-user"
             color="error"
             onClick={() => setDeleteDialogOpen(true)}
             sx={{
@@ -525,13 +526,12 @@ const UserDetailsPage = () => {
             }}
             required
             fullWidth
-            inputProps={{ maxLength: 30 }}
+            inputProps={{ maxLength: 30, "data-cy": "input-firstName" }} 
           />
 
           <TextField
             label="Apellido"
             value={editData.lastName}
-
             onChange={(e) => {
               const val = e.target.value;
 
@@ -546,11 +546,12 @@ const UserDetailsPage = () => {
             }}
             required
             fullWidth
-            inputProps={{ maxLength: 30 }}
+            inputProps={{ maxLength: 30, "data-cy": "input-lastName" }} 
           />
         </Box>
 
         <TextField
+        
           label="Email"
           name="email"
           value={editData.email}
@@ -568,7 +569,7 @@ const UserDetailsPage = () => {
               },
             } : {}
           }}
-          inputProps={{ maxLength: 30 }}
+          inputProps={{ maxLength: 30, "data-cy": "input-Email" }} 
           error={!!emailError}
           helperText={emailError}
         />

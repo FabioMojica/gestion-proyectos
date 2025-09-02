@@ -146,11 +146,13 @@ const UsersPage = () => {
 
             <Box sx={{ display: 'flex', gap: 2, mb: 4, flexWrap: 'wrap' }}>
                 <TextField
+                    
                     label="Buscar usuarios"
                     variant="outlined"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     sx={{ flexGrow: 1, minWidth: 240 }}
+                    inputProps={{ 'data-cy': 'input-search-user' }}
                 />
 
                 {user?.role === 'admin' && (
@@ -216,7 +218,7 @@ const UsersPage = () => {
             ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {filteredUsers.map((user, index) => (
-                        <Card key={index} variant="outlined">
+                        <Card key={index} variant="outlined" data-testid="user-card">
                             <CardActionArea onClick={() => handleUserClick(user?.email)}>
                                 <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '40%' }}>
