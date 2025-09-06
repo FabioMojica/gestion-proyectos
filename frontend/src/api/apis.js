@@ -11,7 +11,10 @@ export const getProjectsByPlatform = async (platform) => {
       endpoint = "/apis/facebook/pages"; 
       break;
     case "instagram":
-      endpoint = "/apis/instagram/projects";
+      endpoint = "/apis/instagram/pages";
+      break;
+    case "twitter":
+      endpoint = "/apis/twitter/pages";
       break;
     case "google-analytics":
       endpoint = "/apis/ga/projects"; 

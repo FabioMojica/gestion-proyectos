@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { updateProjectIntegrations } from '../../controllers/apis/projectIntegrationsController.js';
+import { updateProjectIntegrations } from '../../controllers/apis/projectIntegrations.controller.js';
 
 const projectIntegrationRouter = Router();
 

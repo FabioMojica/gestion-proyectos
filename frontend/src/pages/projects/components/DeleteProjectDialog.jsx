@@ -127,6 +127,7 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
           variant="outlined"
           placeholder="Nombre del proyecto"
           autoComplete="off"
+          inputProps={{ maxLength: 100 }}
         />
       </DialogContent>
 

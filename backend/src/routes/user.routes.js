@@ -11,7 +11,7 @@ userRoutes.use(verifyJwt);
 
 userRoutes.post('/', uploadSingleFile, authorizeRole(["admin"]),createUser);
 userRoutes.get('/coordinators',getCoordinators);
-userRoutes.get('/users', authorizeRole(["admin"]),getAllUsers);
+userRoutes.get('/users', authorizeRole(["admin", "coordinator"]),getAllUsers);
 userRoutes.get('/users/:email', getUserByEmail);
 userRoutes.patch('/users/:email', upload.single('file'), updateUser);
 userRoutes.delete('/users/:email', deleteUserByEmail);

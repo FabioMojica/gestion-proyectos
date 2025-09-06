@@ -1,11 +1,12 @@
 import axios from "axios";
 import dotenv from 'dotenv';
+import { normalizeGetAPIsData } from "../../utils/normalizeGetAPIsData.js";
 
 dotenv.config();
 
 const { GITHUB_ORG, GITHUB_TOKEN } = process.env;
 
-export const getProjects = async (req, res) => {
+export const getGitHubRepos = async (req, res) => {
   try {
     const response = await axios.get(
       `https://api.github.com/users/${GITHUB_ORG}/repos`,
@@ -17,7 +18,8 @@ export const getProjects = async (req, res) => {
       }
     );
 
-    return res.json(response.data);
+    const normalized = normalizeGetAPIsData('github', response.data);
+    return res.json(normalized);
   } catch (err) {
     console.error("Error al conectar con GitHub:", err.response?.data || err.message);
     return res.status(500).json({ error: "Error al obtener datos de GitHub" });

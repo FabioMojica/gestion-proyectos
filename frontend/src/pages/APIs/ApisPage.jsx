@@ -70,7 +70,7 @@ const ApisPage = () => {
       case "linkedin":
         return <LinkedinDashboard project={selectedProject} />;
       default:
-        return null;
+        return null; 
     }
   };
 
@@ -111,21 +111,23 @@ const ApisPage = () => {
                       }}
                     />
                   )}
-                  renderOption={(props, option) => (
-                    <li
-                      {...props}
-                      key={option.id}
-                      style={{ display: "flex", alignItems: "center", gap: 8 }}
-                    >
-                      <RenderAvatar
-                        image={option.image}
-                        fallbackText={option.name}
-                        size={32}
-                        type="project"
-                      />
-                      <span>{option.name}</span>
-                    </li>
-                  )}
+                  renderOption={(props, option) => {
+                    const { key, ...rest } = props;
+                    return (
+                      <li key={option.id} {...rest}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                          <span>{option.name}</span>
+                          <RenderAvatar
+                            image={option.image}
+                            fallbackText={option.name}
+                            size={32}
+                            type="project"
+                          />
+                        </Box>
+                      </li>
+                    );
+                  }}
+
                 />
               ) : (
                 <TextField label="Proyecto" placeholder="Cargando proyectos..." disabled />

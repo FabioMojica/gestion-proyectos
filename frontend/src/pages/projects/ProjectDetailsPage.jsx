@@ -85,8 +85,10 @@ const ProjectDetailsPage = () => {
     const loadUsers = async () => {
       try {
         const data = await fetchAllUsers();
+        console.log("---------->", data)
         setResponsables(data);
       } catch (err) {
+        console.log(err)
         addToast({ type: 'error', message: 'Error al cargar usuarios' });
       }
     };

@@ -20,6 +20,7 @@ const dashboardOptions = [
 ];
 
 const GithubDashboard = ({ project }) => {
+  console.log("poellaalal", project)
   const [selectedDashboard, setSelectedDashboard] = useState("all"); 
 
   const renderSelectedDashboard = () => {

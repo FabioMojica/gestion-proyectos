@@ -6,6 +6,7 @@ import { comparePassword } from '../utils/passwordUtils.js';
 const SECRET_KEY = 'tu_secreto_super_seguro';
 
 export const login = async (req, res) => {
+  console.log("hola")
   const { email, password } = req.body;
 
   if (!email || !password) {

@@ -23,7 +23,6 @@ describe('Seguridad / Autenticación - Unit Tests', () => {
     const secret = 'testsecret';
     const token = jwt.sign({ email: 'user@test.com' }, secret, { expiresIn: '1s' });
 
-    // Esperar a que expire
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     try {

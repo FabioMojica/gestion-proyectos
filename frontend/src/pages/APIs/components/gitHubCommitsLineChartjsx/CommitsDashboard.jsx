@@ -17,33 +17,48 @@ const viewTypes = [
   { id: "table", label: "Tabla" },
 ];
 
-const CommitsDashboard = ({ project, useMock = true }) => {
+const CommitsDashboard = ({ project, useMock = false }) => {
   const [timeRange, setTimeRange] = useState("all");
   const [viewType, setViewType] = useState("graph");
   const [apiCommits, setApiCommits] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (useMock) {
-      setLoading(false);
-      return;
-    }
+  if (useMock) {
+    setLoading(false);
+    return;
+  }
 
-    const fetchCommits = async () => {
-      try {
-        setLoading(true);
-        const data = await getGithubStats(project.name, timeRange);
-        setApiCommits(data.commits);
-      } catch (err) {
-        console.error("Error fetching commits:", err);
+  const fetchCommits = async () => {
+    try {
+      setLoading(true);
+
+      // Buscar la integración de GitHub
+      const githubIntegration = project.integrations?.find(
+        (i) => i.platform.toLowerCase() === "github"
+      );
+
+      if (!githubIntegration) {
+        console.error("No se encontró integración de GitHub para este proyecto");
         setApiCommits([]);
-      } finally {
         setLoading(false);
+        return;
       }
-    };
 
-    fetchCommits();
-  }, [project, timeRange, useMock]);
+      // Pasar el nombre del repo desde la integración
+      const data = await getGithubStats(githubIntegration.name, timeRange);
+      setApiCommits(data.commits);
+    } catch (err) {
+      console.error("Error fetching commits:", err);
+      setApiCommits([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchCommits();
+}, [project, timeRange, useMock]);
+
 
 
   const filteredCommits = useMemo(() => {

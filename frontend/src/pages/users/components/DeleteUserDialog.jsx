@@ -106,6 +106,7 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
           placeholder="Correo del usuario"
           autoComplete="off"
           sx={{ mb: 2 }}
+          inputProps={{ maxLength: 80}}
         />
 
         <TextField
@@ -128,8 +129,9 @@ const DeleteUserDialog = ({ open, onClose, user }) => {
                   {showPassword ? <VisibilityOff /> : <Visibility />}
                 </IconButton>
               </InputAdornment>
-            )
+            ),
           }}
+          inputProps={{maxLength: 80,}}
         />
       </DialogContent>
 

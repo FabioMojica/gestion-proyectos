@@ -32,13 +32,13 @@ const Header = () => {
 
   const isLoginPage = location.pathname === "/";
   const isCatchAll = location.pathname !== "/" &&
-                     ![
-                        "/dashboard",
-                        "/planificacion/estrategica",
-                        "/planificacion/operativa",
-                        "/proyectos",
-                        "/usuarios",
-                     ].some(route => location.pathname.startsWith(route));
+    ![
+      "/dashboard",
+      "/planificacion/estrategica",
+      "/planificacion/operativa",
+      "/proyectos",
+      "/usuarios",
+    ].some(route => location.pathname.startsWith(route));
 
 
   if (loading) {
@@ -68,35 +68,28 @@ const Header = () => {
       sx={{ backgroundColor: "#1976d2", zIndex: (theme) => theme.zIndex.drawer + 1 }}
     >
       <Toolbar>
-        <IconButton edge="start" color="inherit" onClick={toggleNav} data-cy="toggle-navbar">
+        <IconButton edge="start" color="inherit" onClick={toggleNav}>
           {isNavOpen ? <IoClose /> : <FaBars />}
         </IconButton>
 
         <Typography
           variant="h6"
-          sx={{ flexGrow: 1, fontWeight: "bold", cursor: 'pointer' }}
+          sx={{ fontWeight: "bold", cursor: 'pointer' }}
           onClick={() => navigate('/dashboard')}
         >
           Lab Tecno Social
         </Typography>
 
-        <Box display="flex" alignItems="center">
+        {/* Spacer automático */}
+        <Box sx={{ flexGrow: 1 }} />
+
+        <Box display="flex" alignItems="center" gap={1}>
           <Tooltip title={user?.email || ""} arrow>
             <IconButton
               color="inherit"
-              data-cy="user-menu-button"
               onClick={openUserMenu}
               disableRipple
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                backgroundColor: "transparent",
-                "&:hover": {
-                  backgroundColor: "transparent",
-                },
-                position: 'relative'
-              }}
+              sx={{ display: 'flex', alignItems: 'center', gap: 1, backgroundColor: 'transparent' }}
             >
               <RenderAvatar
                 image={user?.image_url}
@@ -106,7 +99,7 @@ const Header = () => {
                 alt={(user && `${user.firstName} ${user.lastName}`) || "avatar"}
                 type="user"
               />
-  
+
               <Box
                 sx={{
                   position: 'absolute',
@@ -133,29 +126,20 @@ const Header = () => {
               >
                 {capitalizeFirstLetter(user?.firstName?.split(" ")[0]) || "Usuario"}
               </Typography>
-
             </IconButton>
-
           </Tooltip>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeUserMenu}>
-
-
-            <MenuItem
-              onClick={() => {
-                closeUserMenu();
-                setTimeout(() => {
-                  navigate(`/usuario/${encodeURIComponent(user?.email)}`);
-                }, 100);
-              }}
-            >
+            <MenuItem onClick={() => {
+              closeUserMenu();
+              setTimeout(() => navigate(`/usuario/${encodeURIComponent(user?.email)}`), 100);
+            }}>
               Mi perfil
             </MenuItem>
-
-
             <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
           </Menu>
         </Box>
       </Toolbar>
+
       <Drawer anchor="left" open={isNavOpen} onClose={toggleNav} data-cy="main-drawer">
         <NavBar closeNav={toggleNav} />
       </Drawer>

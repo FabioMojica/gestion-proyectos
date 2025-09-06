@@ -22,6 +22,8 @@ import { useToast } from '../../contexts/ToastContext';
 import RenderAvatar from '../../components/RenderAvatar';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import FacebookIcon from '@mui/icons-material/Facebook';
+import InstagramIcon from '@mui/icons-material/Instagram';
+import TwitterIcon from '@mui/icons-material/Twitter';
 import { Tooltip } from '@mui/material';
 
 const ProjectsPage = () => {
@@ -39,7 +41,12 @@ const ProjectsPage = () => {
             try {
                 const data = await fetchAllOperationalProjects();
                 console.log("data", data);
-                setProjects(data);
+                //setProjects(data);
+                setProjects(data.map(p => ({
+                    ...p,
+                    integrations: p.integrations || []   // si no viene, lo inicializa vacío
+                })));
+
             } catch (error) {
                 addToast({ type: "error", message: "Error obteniendo los proyectos. Inténtalo de nuevo más tarde." })
             } finally {
@@ -198,6 +205,8 @@ const ProjectsPage = () => {
                                                         let IconComponent = null;
                                                         if (integration.platform === 'github') IconComponent = GitHubIcon;
                                                         if (integration.platform === 'facebook') IconComponent = FacebookIcon;
+                                                        if (integration.platform === 'instagram') IconComponent = InstagramIcon;
+                                                        if (integration.platform === 'twitter') IconComponent = TwitterIcon;
 
                                                         return IconComponent ? (
                                                             <Tooltip key={integration.id} title={integration.name}>
