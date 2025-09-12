@@ -67,7 +67,7 @@ const GithubDashboard = ({ project, useMock = false }) => {
   }, [project, useMock]);
 
   useEffect(() => {
-    if (!branch) return; 
+    if (!branch) return;
 
     const fetchCommits = async () => {
       setLoading(true);
@@ -179,30 +179,30 @@ const GithubDashboard = ({ project, useMock = false }) => {
             </Select>
           </FormControl>
 
-         {/* Picker de Branch */}
-{branches.length > 0 && (
-  <FormControl size="small" sx={{ ml: 1, minWidth: 140 }}>
-    <InputLabel id="branch-label">Rama</InputLabel>
-    {loadingBranches ? (
-      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 1 }}>
-        <CircularProgress size={20} />
-      </Box>
-    ) : (
-      <Select
-        labelId="branch-label"
-        value={branch}
-        onChange={(e) => setBranch(e.target.value)}
-        label="Rama"
-      >
-        {branches.map((b) => (
-          <MenuItem key={b.name} value={b.name}>
-            {b.name}
-          </MenuItem>
-        ))}
-      </Select>
-    )}
-  </FormControl>
-)}
+          {/* Picker de Branch */}
+          {branches.length > 0 && (
+            <FormControl size="small" sx={{ ml: 1, minWidth: 140 }}>
+              <InputLabel id="branch-label">Rama</InputLabel>
+              {loadingBranches ? (
+                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 1 }}>
+                  <CircularProgress size={20} />
+                </Box>
+              ) : (
+                <Select
+                  labelId="branch-label"
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  label="Rama"
+                >
+                  {branches.map((b) => (
+                    <MenuItem key={b.name} value={b.name}>
+                      {b.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            </FormControl>
+          )}
 
 
           <Button variant="contained" sx={{ ml: "auto" }} onClick={() => setOpenExportModal(true)} disabled={branches.length === 0}>

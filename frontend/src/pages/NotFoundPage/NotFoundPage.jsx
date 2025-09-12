@@ -1,29 +1,20 @@
 import { Box, Typography, Button } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthProvider';
+import { useAuth } from '../../contexts/AuthProvider';
+import styles from './NotFoundPage.module.css';
 
 const NotFoundPage = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <Box
-      sx={{
-        height: '80vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        p: 4,
-      }}
-    >
-      <Typography variant="h2" color="error" gutterBottom>
+    <Box className={styles.container}>
+      <Typography variant="h2" color="error" gutterBottom className={styles.title}>
         404
       </Typography>
-      <Typography variant="h5" gutterBottom>
+      <Typography variant="h5" gutterBottom className={styles.subtitle}>
         Página no encontrada
       </Typography>
-      <Typography variant="body1" gutterBottom>
+      <Typography variant="body1" gutterBottom className={styles.description}>
         La ruta que estás intentando acceder no existe o fue movida.
       </Typography>
 
@@ -31,7 +22,7 @@ const NotFoundPage = () => {
         variant="contained"
         component={Link}
         to={isAuthenticated ? "/dashboard" : "/"}
-        sx={{ mt: 2 }}
+        className={styles.button}
       >
         {isAuthenticated ? "Volver al dashboard" : "Volver al login"}
       </Button>

@@ -1,56 +1,48 @@
 import { useState, useEffect } from "react";
-import {
-  Box,
-  Typography,
-  FormControl,
-  TextField,
-  MenuItem,
-  Button,
-  IconButton,
-} from "@mui/material";
+import { Box, Typography, FormControl, TextField, MenuItem, Button, IconButton } from "@mui/material";
 import { useToast } from "../../contexts/ToastContext.jsx";
 import { fetchAllOperationalProjects } from "../../api/operationalProjects.js";
 import RenderAvatar from "../../components/RenderAvatar.jsx";
-import { useNavigate } from "react-router-dom";
-import { ArrowBackIos, ArrowForwardIos, Dashboard } from "@mui/icons-material";
 
-// Dashboards
 import FacebookDashboard from "./components/FacebookDashboard.jsx";
 import InstagramDashboard from "./components/InstagramDashboard.jsx";
 import LinkedinDashboard from "./components/LinkedinDashboard.jsx";
 import GithubDashboard from "./components/gitHubComponents/githubDashboard.jsx";
 
+import { Facebook, Instagram, LinkedIn, GitHub } from "@mui/icons-material";
+
+import styles from "./ApisDashboardPage.module.css";
+
 const dashboards = {
-  github: { label: "GitHub", route: "github", component: GithubDashboard },
-  //facebook: { label: "Facebook", route: "facebook", component: FacebookDashboard },
-  //instagram: { label: "Instagram", route: "instagram", component: InstagramDashboard },
-  //linkedin: { label: "LinkedIn", route: "linkedin", component: LinkedinDashboard },
+  github: { label: "GitHub", icon: <GitHub />, component: GithubDashboard },
+  facebook: { label: "Facebook", icon: <Facebook />, component: FacebookDashboard },
+  instagram: { label: "Instagram", icon: <Instagram />, component: InstagramDashboard },
+  linkedin: { label: "LinkedIn", icon: <LinkedIn />, component: LinkedinDashboard },
 };
 
 const ApisDashboardPage = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loadingProjectsList, setLoadingProjectsList] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [currentPlatform, setCurrentPlatform] = useState(null);
   const addToast = useToast();
-  const navigate = useNavigate();
 
-  // Fetch projects y seleccionar proyecto guardado
   useEffect(() => {
     const fetchProjects = async () => {
       setLoadingProjectsList(true);
       try {
         const res = await fetchAllOperationalProjects();
-        console.log(res)
         setProjects(res);
 
         const savedProjectId = Number(localStorage.getItem("selectedProjectId"));
-if (savedProjectId) {
-  const proj = res.find((p) => p.id === savedProjectId);
-  if (proj) setSelectedProject(proj);
-}
-
+        if (savedProjectId) {
+          const proj = res.find((p) => p.id === savedProjectId);
+          if (proj) {
+            setSelectedProject(proj);
+            const githubIntegration = proj.integrations?.find(i => i.platform === "github");
+            setCurrentPlatform(githubIntegration?.platform || proj.integrations?.[0]?.platform || null);
+          }
+        }
       } catch (error) {
         addToast({ type: "error", message: "Error al cargar lista de proyectos." });
       } finally {
@@ -60,202 +52,111 @@ if (savedProjectId) {
     fetchProjects();
   }, []);
 
-  // Manejo de selección de proyecto
   const handleSelectProject = (proj) => {
     setSelectedProject(proj || null);
-    setCurrentIndex(0);
     if (proj) {
       localStorage.setItem("selectedProjectId", proj.id);
+      const githubIntegration = proj.integrations?.find(i => i.platform === "github");
+      setCurrentPlatform(githubIntegration?.platform || proj.integrations?.[0]?.platform || null);
     } else {
       localStorage.removeItem("selectedProjectId");
+      setCurrentPlatform(null);
     }
   };
 
-  // Rotación automática de dashboards
-  useEffect(() => {
-    if (!selectedProject?.integrations?.length || paused) return;
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % selectedProject.integrations.length);
-    }, 100000);
-    return () => clearInterval(interval);
-  }, [selectedProject, paused]);
-
-  const goNext = () => {
-    if (!selectedProject?.integrations?.length) return;
-    setCurrentIndex((prev) => (prev + 1) % selectedProject.integrations.length);
-  };
-
-  const goPrev = () => {
-    if (!selectedProject?.integrations?.length) return;
-    setCurrentIndex((prev) =>
-      prev === 0 ? selectedProject.integrations.length - 1 : prev - 1
-    );
-  };
-
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        Integraciones con APIs
-      </Typography>
+    <Box className={styles.container}>
+      {/* Header */}
+      <Box className={styles.header}>
+        <Typography variant="h4" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+          Dashboard de integraciones con APIs
+        </Typography>
+        {selectedProject && selectedProject.integrations?.length > 0 && (
+          <Box className={styles.platformIcons}>
+            {selectedProject.integrations.map((int) => {
+              const dash = dashboards[int.platform];
+              if (!dash) return null;
+              return (
+                <IconButton
+                  key={int.platform}
+                  color={currentPlatform === int.platform ? "primary" : "default"}
+                  onClick={() => setCurrentPlatform(int.platform)}
+                  size="medium"
+                  sx={{ borderRadius: 1, "&:hover": { bgcolor: "action.hover" } }}
+                >
+                  {dash.icon}
+                </IconButton>
+              );
+            })}
+          </Box>
+        )}
+      </Box>
 
-      {/* Selector de proyectos */}
-      <Box
-        sx={{
-          position: "fixed",
-          top: 84,
-          right: 24,
-          zIndex: 1200,
-          bgcolor: "background.paper",
-          boxShadow: 3,
-          borderRadius: 2,
-          p: 1,
-          minWidth: 250,
-        }}
-      >
-        <FormControl fullWidth>
+      {/* Project selector */}
+      <Box className={styles.projectSelectorBox}>
+        <FormControl fullWidth size="small">
           {!loadingProjectsList && projects.length > 0 ? (
             <TextField
               select
-              label="Selecciona un proyecto"
+              label="Proyecto"
               value={selectedProject?.id || ""}
               onChange={(e) => {
                 const proj = projects.find((p) => p.id === e.target.value);
                 handleSelectProject(proj || null);
               }}
+              size="small"
+              InputProps={{ className: styles.projectSelectInput }}
+              InputLabelProps={{ className: styles.projectSelectLabel }}
+              SelectProps={{
+                renderValue: (value) => {
+                  const proj = projects.find((p) => p.id === value);
+                  if (!proj) return "";
+                  return (
+                    <Box className={styles.selectedProject}>
+                      <RenderAvatar image={proj.image} fallbackText={proj.name} size={28} type="project" />
+                      <span className={styles.projectName}>{proj.name}</span>
+                    </Box>
+                  );
+                },
+              }}
             >
               {projects.map((proj) => (
-                <MenuItem key={proj.id} value={proj.id}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <RenderAvatar
-                      image={proj.image}
-                      fallbackText={proj.name}
-                      size={32}
-                      type="project"
-                    />
-                    <span>{proj.name}</span>
-                  </Box>
+                <MenuItem key={proj.id} value={proj.id} className={styles.projectMenuItem} title={proj.name}>
+                  <RenderAvatar image={proj.image} fallbackText={proj.name} size={28} type="project" />
+                  <span className={styles.projectName}>{proj.name}</span>
                 </MenuItem>
               ))}
             </TextField>
           ) : (
-            <TextField label="Proyecto" placeholder="Cargando proyectos..." disabled />
+            <TextField label="Proyecto" placeholder="Cargando proyectos..." disabled size="small" />
           )}
         </FormControl>
       </Box>
 
-      {/* Galería de dashboards */}
-      <Box sx={{ mt: 4 }}>
+      {/* Dashboard content */}
+      <Box className={styles.dashboardContent}>
         {!selectedProject ? (
-          <Box
-            sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "60vh" }}
-          >
+          <Box className={styles.centerMessage}>
             <Typography variant="h6" color="text.secondary">
               Seleccione un proyecto para mostrar los dashboards
             </Typography>
           </Box>
         ) : selectedProject.integrations?.length === 0 ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "60vh",
-              flexDirection: "column",
-            }}
-          >
+          <Box className={styles.centerMessage}>
             <Typography variant="h6" color="text.secondary" gutterBottom>
               Este proyecto no tiene integraciones con APIs
             </Typography>
-            <Button
-              variant="contained"
-              onClick={() => (window.location.href = `/proyectos/${selectedProject.id}`)}
-            >
+            <Button variant="contained" onClick={() => (window.location.href = `/proyectos/${selectedProject.id}`)}>
               Integrarlo aquí
             </Button>
           </Box>
-        ) : (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "70vh",
-              position: "relative",
-            }}
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
-            {/* Flecha izquierda */}
-            <IconButton
-              onClick={goPrev}
-              sx={{
-                position: "fixed",
-                left: 16,
-                top: "50%",
-                transform: "translateY(-50%)",
-                bgcolor: "rgba(0,0,0,0.4)",
-                color: "white",
-                "&:hover": { bgcolor: "rgba(0,0,0,0.6)" },
-                zIndex: 2000,
-              }}
-            >
-              <ArrowBackIos />
-            </IconButton>
-
-            {/* Dashboard actual */}
-            {(() => {
-              const integration = selectedProject.integrations[currentIndex];
-              const dash = dashboards[integration.platform];
-              if (!dash) return null;
-              const DashboardComponent = dash.component;
-              return (
-                <Box sx={{ width: "90%", height: "100%", position: "relative" }}>
-                  <DashboardComponent project={selectedProject} integration={integration} />
-                </Box>
-              );
-            })()}
-
-            {/* Flecha derecha */}
-            <IconButton
-              onClick={goNext}
-              sx={{
-                position: "fixed",
-                right: 16,
-                top: "50%",
-                transform: "translateY(-50%)",
-                bgcolor: "rgba(0,0,0,0.4)",
-                color: "white",
-                "&:hover": { bgcolor: "rgba(0,0,0,0.6)" },
-                zIndex: 2000,
-              }}
-            >
-              <ArrowForwardIos />
-            </IconButton>
-
-            {/* Botón fijo para ir al dashboard */}
-            {selectedProject?.integrations?.length > 0 && (
-              <Button
-                variant="contained"
-                startIcon={<Dashboard />}
-                sx={{
-                  position: "fixed",
-                  bottom: 24,
-                  right: 24,
-                  zIndex: 2000,
-                }}
-                onClick={() => {
-                  const integration = selectedProject.integrations[currentIndex];
-                  const dash = dashboards[integration.platform];
-                  if (dash) {
-                    navigate(`/apis/dashboard/${dash.route}/${selectedProject.id}`);
-                  }
-                }}
-              >
-                Ir al dashboard de {dashboards[selectedProject.integrations[currentIndex].platform].label}
-              </Button>
-            )}
-          </Box>
-        )}
+        ) : currentPlatform ? (
+          (() => {
+            const integration = selectedProject.integrations.find((i) => i.platform === currentPlatform);
+            const DashboardComponent = dashboards[currentPlatform].component;
+            return <DashboardComponent project={selectedProject} integration={integration} />;
+          })()
+        ) : null}
       </Box>
     </Box>
   );

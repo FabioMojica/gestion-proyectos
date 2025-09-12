@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import LoginPage from './pages/LoginPage';
+import LoginPage from './pages/LoginPage/LoginPage.jsx';
 import Dashboard from './pages/DashboardPage';
 import { AuthProvider } from './contexts/AuthProvider';
 import { useAuth } from './contexts/AuthProvider';
@@ -17,7 +17,7 @@ import UserDetailsPage from './pages/Users/UserDetailsPage';
 import CreateNewUserPage from './pages/Users/CreateNewUserPage';
 
 import { ToastProvider } from './contexts/ToastContext';
-import NotFoundPage from './pages/NotFoundPage';
+import NotFoundPage from './pages/NotFoundPage/NotFoundPage.jsx';
 import ApisDashboardPage from './pages/APIs/ApisDashboardPage';
 
 import FacebookDashboard from './pages/APIs/components/FacebookDashboard';

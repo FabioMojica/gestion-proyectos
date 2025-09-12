@@ -1,0 +1,55 @@
+.container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--mui-palette-background-default);
+}
+
+
+.card {
+  min-width: 30vw;
+  margin: auto 0 auto;
+  padding: 32px;
+  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.15);
+  background-color: var(--mui-palette-background-paper);
+}
+
+.cardContent{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.title {
+  font-weight: bold;
+  color: var(--mui-palette-primary-main);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.submitButton {
+  padding: 12px 0;
+  font-size: 1rem;
+  border-radius: 12px;
+  text-transform: none;
+}
+
+.errorMessage {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #d32f2f;
+}
+
+input[name="email"]:-webkit-autofill,
+input[name="password"]:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px var(--mui-palette-background-paper) inset !important;
+  -webkit-text-fill-color: var(--mui-palette-text-primary) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
