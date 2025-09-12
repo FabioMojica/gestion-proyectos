@@ -23,6 +23,7 @@ import { stateColors } from '../../utils/stateColors';
 import RenderAvatar from '../../components/RenderAvatar';
 import { useAuth } from '../../contexts/AuthProvider';
 import { useToast } from '../../contexts/ToastContext';
+import styles from './styles/UsersPage.module.css'
 
 const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=11',
@@ -30,7 +31,6 @@ const placeholderImages = [
     'https://source.unsplash.com/random/100x100?sig=13',
     'https://source.unsplash.com/random/100x100?sig=14',
 ];
-
 
 const UsersPage = () => {
     const [search, setSearch] = useState('');
@@ -45,12 +45,8 @@ const UsersPage = () => {
 
     useEffect(() => {
         fetchAllUsers()
-            .then(data => {
-                setUsers(data);
-            })
-            .catch((err) => {
-                addToast({ type: 'error', message: 'Error obteniendo usuarios. Inténtalo de nuevo más tarde.' })
-            })
+            .then(data => setUsers(data))
+            .catch(() => addToast({ type: 'error', message: 'Error obteniendo usuarios. Inténtalo de nuevo más tarde.' }))
             .finally(() => setLoading(false));
     }, []);
 
@@ -66,54 +62,28 @@ const UsersPage = () => {
             role: (user.role || 'user').toLowerCase(),
         }));
 
-        list = list.filter(c =>
-            c.fullName.toLowerCase().includes(search.toLowerCase())
-        );
+        list = list.filter(c => c.fullName.toLowerCase().includes(search.toLowerCase()));
 
-        if (stateFilter !== 'todos') {
-            list = list.filter(c => c.state === stateFilter.toLowerCase());
-        }
-
-        if (roleFilter !== 'todos') {
-            list = list.filter(c => c.role === roleFilter.toLowerCase());
-        }
+        if (stateFilter !== 'todos') list = list.filter(c => c.state === stateFilter.toLowerCase());
+        if (roleFilter !== 'todos') list = list.filter(c => c.role === roleFilter.toLowerCase());
 
         switch (sortFilter) {
-            case 'alphabeticalAsc':
-                list.sort((a, b) => a.fullName.localeCompare(b.fullName));
-                break;
-            case 'alphabeticalDesc':
-                list.sort((a, b) => b.fullName.localeCompare(a.fullName));
-                break;
-            case 'creationAsc':
-                list.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-                break;
-            case 'creationDesc':
-                list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-                break;
-            case 'updateAsc':
-                list.sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
-                break;
-            case 'updateDesc':
-                list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-                break;
-            default:
-                break;
+            case 'alphabeticalAsc': list.sort((a, b) => a.fullName.localeCompare(b.fullName)); break;
+            case 'alphabeticalDesc': list.sort((a, b) => b.fullName.localeCompare(a.fullName)); break;
+            case 'creationAsc': list.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)); break;
+            case 'creationDesc': list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); break;
+            case 'updateAsc': list.sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt)); break;
+            case 'updateDesc': list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)); break;
+            default: break;
         }
 
         return list;
     }, [search, stateFilter, sortFilter, roleFilter, users]);
-    
-    const handleUserClick = (email) => {
-        navigate(`/usuario/${encodeURIComponent(email)}`);
-    };
 
-    const handleCreateUser = () => {
-        navigate('/usuarios/nuevoUsuario');
-    };
+    const handleUserClick = (email) => navigate(`/usuario/${encodeURIComponent(email)}`);
+    const handleCreateUser = () => navigate('/usuarios/nuevoUsuario');
 
     const renderUserAvatar = (user) => (
-
         <RenderAvatar
             image={user?.image_url}
             firstName={user.firstName}
@@ -125,17 +95,16 @@ const UsersPage = () => {
     );
 
     return (
-        <Box sx={{ p: 4 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h4">Usuarios</Typography>
-
+        <Box className={styles.container}>
+            <Box className={styles.headerRow}>
+                <Typography variant="h4" className={styles.title}>Usuarios</Typography>
                 {user?.role === 'admin' && (
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <Box className={styles.createUserBtnBox}>
                         <Button
                             variant="contained"
                             color="primary"
                             onClick={handleCreateUser}
-                            sx={{ whiteSpace: 'nowrap' }}
+                            className={styles.createUserBtn}
                         >
                             Añadir nuevo usuario
                         </Button>
@@ -143,26 +112,20 @@ const UsersPage = () => {
                 )}
             </Box>
 
-
-            <Box sx={{ display: 'flex', gap: 2, mb: 4, flexWrap: 'wrap' }}>
+            <Box className={styles.filtersRow}>
                 <TextField
-                    
                     label="Buscar usuarios"
                     variant="outlined"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    sx={{ flexGrow: 1, minWidth: 240 }}
                     inputProps={{ 'data-cy': 'input-search-user' }}
+                    className={styles.searchInput}
                 />
 
                 {user?.role === 'admin' && (
-                    <FormControl sx={{ minWidth: 180 }}>
+                    <FormControl className={styles.filterSelect}>
                         <InputLabel>Filtrar por estado</InputLabel>
-                        <Select
-                            value={stateFilter}
-                            label="Filtrar por estado"
-                            onChange={e => setStateFilter(e.target.value)}
-                        >
+                        <Select value={stateFilter} label="Filtrar por estado" onChange={e => setStateFilter(e.target.value)}>
                             <MenuItem value="todos">Todos</MenuItem>
                             <MenuItem value="habilitado">Habilitados</MenuItem>
                             <MenuItem value="deshabilitado">Deshabilitados</MenuItem>
@@ -171,7 +134,7 @@ const UsersPage = () => {
                     </FormControl>
                 )}
 
-                <FormControl sx={{ minWidth: 220 }}>
+                <FormControl className={styles.filterSelect}>
                     <InputLabel>Ordenar por</InputLabel>
                     <Select value={sortFilter} label="Ordenar por" onChange={e => setSortFilter(e.target.value)}>
                         <MenuItem value="alphabeticalAsc">Nombre A → Z</MenuItem>
@@ -180,98 +143,79 @@ const UsersPage = () => {
                         <MenuItem value="creationDesc">Más recientes primero</MenuItem>
                         <MenuItem value="updateAsc">Actualizados hace más tiempo</MenuItem>
                         <MenuItem value="updateDesc">Actualizados recientemente</MenuItem>
-
                     </Select>
                 </FormControl>
 
-                <FormControl sx={{ minWidth: 220 }}>
+                <FormControl className={styles.filterSelect}>
                     <InputLabel>Filtrar por rol</InputLabel>
                     <Select value={roleFilter} label="Filtrar por rol" onChange={e => setRoleFilter(e.target.value)}>
                         <MenuItem value="todos">Todos</MenuItem>
                         <MenuItem value="admin">
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box className={styles.roleOption}>
                                 <AdminPanelSettingsIcon fontSize="small" color="primary" />
                                 Solo Administradores
                             </Box>
                         </MenuItem>
                         <MenuItem value="coordinator">
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box className={styles.roleOption}>
                                 <GroupIcon fontSize="small" color="secondary" />
                                 Solo Coordinadores
                             </Box>
                         </MenuItem>
                     </Select>
                 </FormControl>
-
             </Box>
 
             {loading ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+                <Box className={styles.loadingBox}>
                     <CircularProgress />
                 </Box>
             ) : filteredUsers.length === 0 ? (
-                <Box sx={{ textAlign: 'center', mt: 10 }}>
-                    <Typography variant="h6" color="textSecondary">
+                <Box className={styles.noUsersBox}>
+                    <Typography variant="h6" className={styles.noUsersText}>
                         Sin usuarios encontrados
                     </Typography>
                 </Box>
             ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box className={styles.usersList}>
                     {filteredUsers.map((user, index) => (
-                        <Card key={index} variant="outlined" data-testid="user-card">
+                        <Card key={index} variant="outlined" className={styles.userCard}>
                             <CardActionArea onClick={() => handleUserClick(user?.email)}>
-                                <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '40%' }}>
-                                        {renderUserAvatar(user, index)}
+                                <CardContent className={styles.userCardContent}>
+                                    <Box className={styles.userInfo}>
+                                        {renderUserAvatar(user)}
                                         <Box>
-                                            <Typography variant="h6" sx={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
+                                            <Typography variant="h6" className={styles.userName}>
                                                 {user.fullName}
                                             </Typography>
-                                            <Typography variant="body2" color="textSecondary">
+                                            <Typography variant="body2" className={styles.userEmail}>
                                                 {user.email}
                                             </Typography>
                                         </Box>
                                     </Box>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '60%', alignItems: 'center' }}>
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                                Proyectos asignados:
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {user.assignedProjects}
-                                            </Typography>
+
+                                    <Box className={styles.userStats}>
+                                        <Box className={styles.userStat}>
+                                            <Typography variant="body2" className={styles.statLabel}>Proyectos asignados:</Typography>
+                                            <Typography variant="body2">{user.assignedProjects}</Typography>
                                         </Box>
 
-
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                                Creado:
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {formatDateTime(user.createdAt).date}
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {formatDateTime(user.createdAt).time}
-                                            </Typography>
+                                        <Box className={styles.userStat}>
+                                            <Typography variant="body2" className={styles.statLabel}>Creado:</Typography>
+                                            <Typography variant="body2">{formatDateTime(user.createdAt).date}</Typography>
+                                            <Typography variant="body2">{formatDateTime(user.createdAt).time}</Typography>
                                         </Box>
 
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                                Actualizado:
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {formatDateTime(user.updatedAt).date}
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {formatDateTime(user.updatedAt).time}
-                                            </Typography>
+                                        <Box className={styles.userStat}>
+                                            <Typography variant="body2" className={styles.statLabel}>Actualizado:</Typography>
+                                            <Typography variant="body2">{formatDateTime(user.updatedAt).date}</Typography>
+                                            <Typography variant="body2">{formatDateTime(user.updatedAt).time}</Typography>
                                         </Box>
 
-
-                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 1 }}>
+                                        <Box className={styles.userRoleIcon}>
                                             {(user.role === 'admin' || user.role === 'coordinator') && (
                                                 <Tooltip title={user.role === 'admin' ? 'Administrador' : 'Coordinador'}>
-                                                    <Box sx={{ ml: 0.5, display: 'flex', alignItems: 'center' }}>
+                                                    <Box>
                                                         {user.role === 'admin' ? (
                                                             <AdminPanelSettingsIcon fontSize="small" color="primary" />
                                                         ) : (
@@ -280,18 +224,12 @@ const UsersPage = () => {
                                                     </Box>
                                                 </Tooltip>
                                             )}
-
                                         </Box>
 
-
                                         <Box
-                                            sx={{
-                                                width: 16,
-                                                height: 16,
-                                                marginRight: 2,
-                                                borderRadius: '50%',
-                                                bgcolor: stateColors[user.state] || 'grey',
-                                                ml: 2,
+                                            className={styles.userStateDot}
+                                            style={{
+                                                backgroundColor: stateColors[user.state] || 'grey',
                                                 boxShadow: `0 0 6px ${stateColors[user.state] || 'grey'}`,
                                             }}
                                             title={user.state.charAt(0).toUpperCase() + user.state.slice(1)}

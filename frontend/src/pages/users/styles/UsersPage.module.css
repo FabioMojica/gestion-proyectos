@@ -1,0 +1,124 @@
+.container {
+    padding: 32px;
+}
+
+.headerRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.title {
+    font-weight: bold;
+}
+
+.createUserBtnBox {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.createUserBtn {
+    white-space: nowrap;
+}
+
+.filtersRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.searchInput {
+    flex-grow: 1;
+    min-width: 240px;
+}
+
+.filterSelect {
+    min-width: 180px;
+}
+
+.roleOption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.loadingBox {
+    display: flex;
+    justify-content: center;
+    margin-top: 80px;
+}
+
+.noUsersBox {
+    text-align: center;
+    margin-top: 80px;
+}
+
+.noUsersText {
+    color: rgba(0,0,0,0.6);
+}
+
+.usersList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.userCard {
+    cursor: pointer;
+}
+
+.userCardContent {
+    display: flex;
+    align-items: center;
+}
+
+.userInfo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 40%;
+}
+
+.userName {
+    word-break: break-word;
+    white-space: normal;
+}
+
+.userEmail {
+    color: rgba(0,0,0,0.6);
+}
+
+.userStats {
+    display: flex;
+    justify-content: space-between;
+    width: 60%;
+    align-items: center;
+}
+
+.userStat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.statLabel {
+    font-weight: bold;
+}
+
+.userRoleIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.userStateDot {
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
+    border-radius: 50%;
+}
