@@ -9,12 +9,11 @@ import {
     CartesianGrid,
 } from "recharts";
 import dayjs from "dayjs";
-import { colors } from "@mui/material";
+import { Typography } from "@mui/material";
 
-const CustomTooltip = ({ active, payload, label }) => {
+const CustomTooltip = ({ active, payload }) => {
     if (!active || !payload || payload.length === 0) return null;
-
-    const commit = payload[0].payload; 
+    const commit = payload[0].payload;
     const commitDate = dayjs(commit.date).format("DD/MM/YYYY HH:mm:ss");
 
     return (
@@ -46,19 +45,36 @@ const CustomTooltip = ({ active, payload, label }) => {
     );
 };
 
-const CommitsLineGraph = ({ commits }) => {
-    const pxPerDay = 120; 
+const CommitsLineGraph = ({ commitsData }) => {
+    // Si no hay datos, mostramos mensaje centrado
+    if (!commitsData || commitsData.length === 0) {
+        return (
+            <div style={{
+                width: "100%",
+                height: 400,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+            }}>
+                <Typography variant="h6" style={{ color: "orange", fontWeight: "bold" }}>
+                    No hay datos para mostrar
+                </Typography>
+            </div>
+        );
+    }
+
+    const pxPerDay = 120;
 
     const { chartData, xTicks } = useMemo(() => {
         const uniqueDays = Array.from(
-            new Set(commits.map(c => dayjs(c.commit.author.date).format("YYYY-MM-DD")))
+            new Set(commitsData.map(c => dayjs(c.commit.author.date).format("YYYY-MM-DD")))
         ).sort();
 
         const dayIndexMap = {};
         uniqueDays.forEach((day, idx) => (dayIndexMap[day] = idx));
 
         const commitsByDay = {};
-        commits.forEach(c => {
+        commitsData.forEach(c => {
             const day = dayjs(c.commit.author.date).format("YYYY-MM-DD");
             if (!commitsByDay[day]) commitsByDay[day] = [];
             commitsByDay[day].push(c);
@@ -90,7 +106,7 @@ const CommitsLineGraph = ({ commits }) => {
         });
 
         return { chartData: data, xTicks: uniqueDays };
-    }, [commits]);
+    }, [commitsData]);
 
     const maxY = Math.max(...chartData.map(d => d.y), 6);
 
@@ -120,7 +136,6 @@ const CommitsLineGraph = ({ commits }) => {
                         type="monotone"
                         dataKey="y"
                         stroke="#1976d2"
-
                         dot={{ r: 4, cursor: "pointer" }}
                         activeDot={{ r: 6, cursor: "pointer" }}
                         isAnimationActive={false}

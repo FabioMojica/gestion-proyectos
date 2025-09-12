@@ -18,7 +18,10 @@ export const getFacebookPages = async (req, res) => {
       }
     );
 
+    console.log("------------>", response.data)
+
     const normalized = normalizeGetAPIsData('facebook', { pages: response.data.data });
+    
     return res.status(200).json(normalized);
   } catch (error) {
     console.error("Error obteniendo páginas de Facebook:", error.response?.data || error.message);

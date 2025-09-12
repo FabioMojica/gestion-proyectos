@@ -29,8 +29,8 @@ const NavBar = ({ closeNav }) => {
       to: "/usuarios",
     },
     {
-      label: "APIs",
-      to: "/apis",
+      label: "Dashboard de APIs",
+      to: "/apis/dashboard",
     },
   ];
 

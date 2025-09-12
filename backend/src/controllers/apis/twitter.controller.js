@@ -38,10 +38,9 @@ export const getTwitterUser = async (req, res) => {
           url: `https://twitter.com/${user.username}`,
         });
       }
-      throw err; // otro error
+      throw err; 
     }
   } catch (error) {
-    console.error("Error obteniendo usuario de Twitter:", error.response?.data || error.message);
     return res.status(500).json({
       success: false,
       message: "No se pudo obtener el usuario de Twitter",

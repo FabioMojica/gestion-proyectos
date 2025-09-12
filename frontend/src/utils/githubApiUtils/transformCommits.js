@@ -33,3 +33,24 @@ export const transformCommits = (commits) => {
 
   return points;
 };
+
+export const transformCommitsToUserHeatmap = (commits) => {
+  const map = {};
+
+  commits.forEach((c) => {
+    const user = c.author?.login || "Unknown";
+    const date = c.commit?.author?.date?.slice(0, 10); // YYYY-MM-DD
+
+    if (!map[user]) map[user] = {};
+    if (!map[user][date]) map[user][date] = 0;
+    map[user][date]++;
+  });
+
+  return Object.entries(map).map(([user, dates]) => ({
+    user,
+    values: Object.entries(dates).map(([date, commits]) => ({
+      date,
+      commits,
+    })),
+  }));
+};

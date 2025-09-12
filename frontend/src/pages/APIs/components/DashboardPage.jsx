@@ -1,42 +1,52 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { Box, Typography, Card, CardContent } from "@mui/material";
+import { Box, Typography, Card, CardContent, CircularProgress } from "@mui/material";
 import RenderAvatar from "../../../components/RenderAvatar";
 
 // Importa tus dashboards
-import GithubDashboard from "./githubDashboard";
+import GithubDashboard from "./gitHubComponents/GithubDashboard";
 import FacebookDashboard from "./FacebookDashboard";
 import InstagramDashboard from "./InstagramDashboard";
 import LinkedinDashboard from "./LinkedinDashboard";
 
 const DashboardPage = ({ platform }) => {
-  const location = useLocation();
+  const { state } = useLocation();
+  const project = state?.project;
 
-  // Leer query params
-  const params = new URLSearchParams(location.search);
-  const project = {
-    id: params.get("id"),
-    name: params.get("name"),
-    image: params.get("image"),
-  };
+  console.log(platform)
 
-  if (!project.id) return <Typography>Cargando...</Typography>;
+  console.log(project)
 
-  // Elegir el componente según la plataforma
+
+  if (!project?.id)
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "80vh",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+
+
   const PlatformComponent =
     platform === "github"
       ? GithubDashboard
       : platform === "facebook"
-      ? FacebookDashboard
-      : platform === "instagram"
-      ? InstagramDashboard
-      : LinkedinDashboard;
+        ? FacebookDashboard
+        : platform === "instagram"
+          ? InstagramDashboard
+          : LinkedinDashboard;
 
   return (
     <Box>
       {/* Avatar y nombre del proyecto */}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, mb: 3 }}>
-        <RenderAvatar image={project.image} fallbackText={project.name} size={64} />
+        <RenderAvatar image={project.image} fallbackText={project.name} type="project" size={64} />
         <Typography variant="h4">{project.name}</Typography>
       </Box>
 

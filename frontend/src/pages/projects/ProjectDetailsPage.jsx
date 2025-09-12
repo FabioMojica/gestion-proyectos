@@ -355,7 +355,7 @@ const ProjectDetailsPage = () => {
             </Box>
             {user?.role === 'admin' && (
               <Box sx={{
-                position: 'sticky',
+                position: 'fixed',
                 width: 40,
                 height: 'auto',
                 gap: 2,

@@ -9,20 +9,24 @@ export const getRepos = async () => {
   }
 };
 
-export const getGithubStats = async (projectName, timeRange) => {
+export const getGithubBranches = async (projectName) => {
   try {
-    // Construir URL completa con query param
-    const url = `http://localhost:5000/apis/github/${projectName}/github-stats?range=${timeRange}`;
-    console.log("URL para Insomnia:", url);
+    const response = await axiosInstance.get(`apis/github/${projectName}/branches`);
+    return response.data;
+  } catch (error) {
+    console.error("Error en getGithubBranches:", error);
+    throw error;
+  }
+};
 
+export const getGithubStats = async (projectName, timeRange, branch) => {
+  try {
     const response = await axiosInstance.get(`apis/github/${projectName}/github-stats`, {
-      params: { range: timeRange } 
+      params: { range: timeRange, branch }
     });
-
     return response.data;
   } catch (error) {
     console.error("Error en getGithubStats:", error);
     throw error;
   }
 };
-

@@ -39,6 +39,111 @@ function generateMockCommits(totalCommits = 500) {
       email: "pedro.js@example.com",
       id: 5,
       avatar_url: "https://i.pravatar.cc/150?img=47"
+    },
+    {
+      login: "PabloJP",
+      name: "Pablo JP",
+      email: "pablo.jp@example.com",
+      id: 6,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "LorenaX",
+      name: "Lorena X",
+      email: "lorena.x@example.com",
+      id: 7,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "TeresaUnDosTres",
+      name: "Teresa 123",
+      email: "teresa.123@example.com",
+      id: 8,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "LuisaR",
+      name: "LuisaR",
+      email: "luisaR@example.com",
+      id: 9,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "Haccker1",
+      name: "HackAnonimous",
+      email: "anonimous@example.com",
+      id: 10,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "FerCoder",
+      name: "Fer Coder",
+      email: "fer.coder@example.com",
+      id: 11,
+      avatar_url: "https://i.pravatar.cc/150?img=12"
+    },
+    {
+      login: "Xavi",
+      name: "Xavi Tech",
+      email: "Xavi.tech@example.com",
+      id: 12,
+      avatar_url: "https://i.pravatar.cc/150?img=32"
+    },
+    {
+      login: "Lola",
+      name: "Lola sjjs",
+      email: "lola.js@example.com",
+      id: 13,
+      avatar_url: "https://i.pravatar.cc/150?img=47"
+    },
+    {
+      login: "Pierloa",
+      name: "PierolaFFF",
+      email: "pierola.fff@example.com",
+      id: 14,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "DannaSmith",
+      name: "Danna Smith",
+      email: "danna.sm@example.com",
+      id: 15,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "Ñoño",
+      name: "Ñoño Code",
+      email: "ñoño.12@example.com",
+      id: 16,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "Wilson",
+      name: "Wilson xd",
+      email: "wilson.xd@example.com",
+      id: 17,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "Uno Code",
+      name: "Code X",
+      email: "codex@example.com",
+      id: 18,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "JAVIER",
+      name: "Javi sd",
+      email: "javi.sd@example.com",
+      id: 19,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
+    },
+    {
+      login: "KIKo",
+      name: "Kiko 111",
+      email: "kiko@example.com",
+      id: 20,
+      avatar_url: "https://i.pravatar.cc/150?img=48"
     }
   ];
 

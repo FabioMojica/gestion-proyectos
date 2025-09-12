@@ -18,13 +18,14 @@ import CreateNewUserPage from './pages/Users/CreateNewUserPage';
 
 import { ToastProvider } from './contexts/ToastContext';
 import NotFoundPage from './pages/NotFoundPage';
-import ApisPage from './pages/APIs/ApisPage';
+import ApisDashboardPage from './pages/APIs/ApisDashboardPage';
 
-import GithubDashboard from './pages/APIs/components/githubDashboard';
 import FacebookDashboard from './pages/APIs/components/FacebookDashboard';
 import InstagramDashboard from './pages/APIs/components/InstagramDashboard';
 import LinkedinDashboard from './pages/APIs/components/LinkedinDashboard';
 import DashboardPage from './pages/APIs/components/DashboardPage';
+import { ReportProvider } from './contexts/ReportContext';
+import GithubDashboard from './pages/APIs/components/gitHubComponents/githubDashboard';
 
 const PrivateRoute = ({ element, allowedRoles = [] }) => {
   const { isAuthenticated, loading, user } = useAuth();
@@ -77,13 +78,13 @@ function AppContent() {
         <Route path="/usuario/:email" element={<PrivateRoute element={<UserDetailsPage />} allowedRoles={['admin', 'coordinator']}/>} />
 
         {/* Dashboards individuales */}
-        <Route path="/dashboard/github" element={<DashboardPage platform="github" />} />
-        <Route path="/dashboard/facebook" element={<DashboardPage platform="facebook" />} />
-        <Route path="/dashboard/instagram" element={<DashboardPage platform="instagram" />} />
-        <Route path="/dashboard/linkedin" element={<DashboardPage platform="linkedin" />} />
+        <Route path="/apis/dashboard/github/:id" element={<GithubDashboard platform="github" />} />
+        <Route path="/apis/dashboard/facebook/:id" element={<DashboardPage platform="facebook" />} />
+        <Route path="/apis/dashboard/instagram/:id" element={<DashboardPage platform="instagram" />} />
+        <Route path="/apis/dashboard/linkedin/:id" element={<DashboardPage platform="linkedin" />} />
 
 
-        <Route path="/apis" element={<ApisPage />} />
+        <Route path="/apis/dashboard/" element={<ApisDashboardPage />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
@@ -97,7 +98,9 @@ function App() {
     <ToastProvider>
       <BrowserRouter>
         <AuthProvider>
-          <AppContent />
+          <ReportProvider>
+            <AppContent />
+          </ReportProvider>
         </AuthProvider>
       </BrowserRouter>
     </ToastProvider>
