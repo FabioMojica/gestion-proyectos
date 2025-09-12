@@ -11,10 +11,12 @@ import { applyFilter, countCommitsByUser } from "../../../../utils/githubApiUtil
 import CommitsHeatmap from "./views/repoActivity/CommitsHeapMap.jsx";
 import { getGithubStats, getGithubBranches } from "../../../../api/github.js";
 import { useToast } from "../../../../contexts/ToastContext.jsx";
+import ExportGitHubChartsModal from "./ExportGitHubChartsModal.jsx";
+
 
 const COLORS = ["#1976d2", "#ff9800", "#4caf50", "#f44336", "#9c27b0", "#009688"];
 
-const GithubDashboard = ({ project, useMock = false }) => {
+const GithubDashboard = ({ project, useMock = true }) => {
   const [loading, setLoading] = useState(true);
   const [commitsData, setCommitsData] = useState([]);
   const addToast = useToast();
@@ -23,6 +25,8 @@ const GithubDashboard = ({ project, useMock = false }) => {
   const [branch, setBranch] = useState("");
   const [loadingBranches, setLoadingBranches] = useState(true);
   const [timeRange, setTimeRange] = useState("all");
+
+  const [openExportModal, setOpenExportModal] = useState(false);
 
   useEffect(() => {
     const fetchBranches = async () => {
@@ -199,7 +203,7 @@ const GithubDashboard = ({ project, useMock = false }) => {
           </FormControl>
 
 
-          <Button variant="contained" sx={{ ml: "auto" }}>
+          <Button variant="contained" sx={{ ml: "auto" }} onClick={() => setOpenExportModal(true)}>
             Exportar
           </Button>
         </Box>
@@ -214,6 +218,13 @@ const GithubDashboard = ({ project, useMock = false }) => {
           ))
         )}
       </CardContent>
+
+      <ExportGitHubChartsModal
+        open={openExportModal}
+        onClose={() => setOpenExportModal(false)}
+        sections={sections}
+      />
+
     </Card>
   );
 };
