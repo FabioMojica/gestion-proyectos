@@ -13,10 +13,9 @@ import { getGithubStats, getGithubBranches } from "../../../../api/github.js";
 import { useToast } from "../../../../contexts/ToastContext.jsx";
 import ExportGitHubChartsModal from "./ExportGitHubChartsModal.jsx";
 
-
 const COLORS = ["#1976d2", "#ff9800", "#4caf50", "#f44336", "#9c27b0", "#009688"];
 
-const GithubDashboard = ({ project, useMock = true }) => {
+const GithubDashboard = ({ project, useMock = false }) => {
   const [loading, setLoading] = useState(true);
   const [commitsData, setCommitsData] = useState([]);
   const addToast = useToast();
@@ -56,7 +55,7 @@ const GithubDashboard = ({ project, useMock = true }) => {
         }
       } catch (err) {
         console.error("Error al cargar ramas:", err);
-        addToast({ type: 'error', message: 'Error al cargar las ramas del repositorio.' });
+        addToast({ type: 'error', message: 'Error al cargar las ramas del repositorio. Inténtalo de nuevo más tarde.' });
         setBranches([]);
         setBranch("");
       } finally {
@@ -68,7 +67,7 @@ const GithubDashboard = ({ project, useMock = true }) => {
   }, [project, useMock]);
 
   useEffect(() => {
-    if (!branch) return; // Esperamos a que branch esté definido
+    if (!branch) return; 
 
     const fetchCommits = async () => {
       setLoading(true);
@@ -163,8 +162,9 @@ const GithubDashboard = ({ project, useMock = true }) => {
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
           <GithubIcon sx={{ fontSize: 50, color: "#000" }} />
           <Typography variant="h3">GitHub Dashboard</Typography>
+
           {/* Picker de TimeRange */}
-          <FormControl size="small" sx={{ ml: 2, minWidth: 140 }}>
+          <FormControl size="small" sx={{ ml: 2, minWidth: 140 }} disabled={branches.length === 0}>
             <InputLabel id="time-range-label">Periodo</InputLabel>
             <Select
               labelId="time-range-label"
@@ -179,36 +179,49 @@ const GithubDashboard = ({ project, useMock = true }) => {
             </Select>
           </FormControl>
 
-          {/* Picker de Branch */}
-          <FormControl size="small" sx={{ ml: 1, minWidth: 140 }}>
-            <InputLabel id="branch-label">Rama</InputLabel>
-            {loadingBranches ? (
-              <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 1 }}>
-                <CircularProgress size={20} />
-              </Box>
-            ) : (
-              <Select
-                labelId="branch-label"
-                value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-                label="Rama"
-              >
-                {branches.map((b) => (
-                  <MenuItem key={b.name} value={b.name}>
-                    {b.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          </FormControl>
+         {/* Picker de Branch */}
+{branches.length > 0 && (
+  <FormControl size="small" sx={{ ml: 1, minWidth: 140 }}>
+    <InputLabel id="branch-label">Rama</InputLabel>
+    {loadingBranches ? (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 1 }}>
+        <CircularProgress size={20} />
+      </Box>
+    ) : (
+      <Select
+        labelId="branch-label"
+        value={branch}
+        onChange={(e) => setBranch(e.target.value)}
+        label="Rama"
+      >
+        {branches.map((b) => (
+          <MenuItem key={b.name} value={b.name}>
+            {b.name}
+          </MenuItem>
+        ))}
+      </Select>
+    )}
+  </FormControl>
+)}
 
 
-          <Button variant="contained" sx={{ ml: "auto" }} onClick={() => setOpenExportModal(true)}>
+          <Button variant="contained" sx={{ ml: "auto" }} onClick={() => setOpenExportModal(true)} disabled={branches.length === 0}>
             Exportar
           </Button>
         </Box>
 
-        {loading ? (
+        {/* Contenido principal */}
+        {loadingBranches ? (
+          <Box display="flex" justifyContent="center" alignItems="center" height={300}>
+            <CircularProgress />
+          </Box>
+        ) : branches.length === 0 ? (
+          <Box display="flex" justifyContent="center" alignItems="center" height={300}>
+            <Typography variant="h6" color="text.secondary">
+              Este repositorio no tiene ninguna rama. Cree ramas y ejecute commits para ver el dashboard del repositorio.
+            </Typography>
+          </Box>
+        ) : loading ? (
           <Box display="flex" justifyContent="center" alignItems="center" height={300}>
             <CircularProgress />
           </Box>
@@ -224,7 +237,6 @@ const GithubDashboard = ({ project, useMock = true }) => {
         onClose={() => setOpenExportModal(false)}
         sections={sections}
       />
-
     </Card>
   );
 };

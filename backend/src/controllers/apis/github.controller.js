@@ -1,6 +1,7 @@
 import axios from "axios";
 import dotenv from 'dotenv';
 import { normalizeGetAPIsData } from "../../utils/normalizeGetAPIsData.js";
+import { subMonths, subWeeks, subDays } from 'date-fns';
 
 dotenv.config();
 
@@ -134,22 +135,22 @@ export const getGithubStats = async (req, res) => {
       params.append("sha", branch);
     }
 
-    // Manejo del rango de tiempo
+    // Manejo del rango de tiempo usando date-fns
     if (range && range !== "all") {
-      const since = new Date();
+      let since;
 
       switch (range) {
         case "today":
-          since.setDate(since.getDate() - 1);
+          since = subDays(new Date(), 1);
           break;
         case "week":
-          since.setDate(since.getDate() - 7);
+          since = subWeeks(new Date(), 1);
           break;
         case "month":
-          since.setMonth(since.getMonth() - 1);
+          since = subMonths(new Date(), 1);
           break;
         case "6months":
-          since.setMonth(since.getMonth() - 6);
+          since = subMonths(new Date(), 6);
           break;
         default:
           return res.status(400).json({ error: "Rango de tiempo inválido" });
@@ -173,6 +174,7 @@ export const getGithubStats = async (req, res) => {
       commitsCount: commitsResponse.data.length,
       commits: commitsResponse.data,
     });
+
   } catch (err) {
     console.error("Error al obtener estadísticas de GitHub:", err.response?.data || err.message);
 
