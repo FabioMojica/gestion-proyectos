@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import LoginPage from './pages/LoginPage/LoginPage.jsx';
-import Dashboard from './pages/DashboardPage';
+import Dashboard from './pages/DashboardPage/DashboardPage.jsx';
 import { AuthProvider } from './contexts/AuthProvider';
 import { useAuth } from './contexts/AuthProvider';
 import StrategicPlanningDashboardPage from './pages/StrategicPlanning/StrategicPlanningDashboardPage';
