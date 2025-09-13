@@ -10,7 +10,6 @@ import {
     InputLabel,
     FormControl,
     CardActionArea,
-    Avatar,
     Button,
     CircularProgress
 } from '@mui/material';
@@ -25,6 +24,7 @@ import FacebookIcon from '@mui/icons-material/Facebook';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import { Tooltip } from '@mui/material';
+import styles from './styles/ProjectsPage.module.css';
 
 const ProjectsPage = () => {
     const [search, setSearch] = useState('');
@@ -40,13 +40,10 @@ const ProjectsPage = () => {
         const fetchProjects = async () => {
             try {
                 const data = await fetchAllOperationalProjects();
-                console.log("data", data);
-                //setProjects(data);
                 setProjects(data.map(p => ({
                     ...p,
-                    integrations: p.integrations || []   // si no viene, lo inicializa vacío
+                    integrations: p.integrations || []
                 })));
-
             } catch (error) {
                 addToast({ type: "error", message: "Error obteniendo los proyectos. Inténtalo de nuevo más tarde." })
             } finally {
@@ -111,10 +108,9 @@ const ProjectsPage = () => {
         )
     };
 
-
     return (
-        <Box sx={{ p: 4 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <div className={styles.pageContainer}>
+            <div className={styles.header}>
                 <Typography variant="h4">
                     {user?.role === 'admin' ? 'Proyectos' : 'Proyectos Asignados'}
                 </Typography>
@@ -124,9 +120,9 @@ const ProjectsPage = () => {
                         Crear nuevo proyecto
                     </Button>
                 )}
-            </Box>
+            </div>
 
-            <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+            <div className={styles.filters}>
                 <TextField
                     label="Buscar proyecto"
                     variant="outlined"
@@ -135,7 +131,7 @@ const ProjectsPage = () => {
                     fullWidth
                 />
 
-                <FormControl sx={{ minWidth: 240 }}>
+                <FormControl className={styles.selectFilter}>
                     <InputLabel>Ordenar por</InputLabel>
                     <Select
                         value={filter}
@@ -152,17 +148,17 @@ const ProjectsPage = () => {
                         <MenuItem value="responsibles-desc">Responsables (más a menos)</MenuItem>
                     </Select>
                 </FormControl>
-            </Box>
+            </div>
 
             {loading ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+                <div className={styles.loadingContainer}>
                     <CircularProgress />
-                </Box>
+                </div>
             ) : filteredProjects.length === 0 ? (
                 <Typography
                     variant="h6"
                     color="textSecondary"
-                    sx={{ mt: 4, textAlign: 'center' }}
+                    className={styles.emptyMessage}
                 >
                     {user?.role === 'admin'
                         ? 'No se encontraron proyectos registrados.'
@@ -170,37 +166,37 @@ const ProjectsPage = () => {
                             ? 'No se te asignó ningún proyecto.'
                             : 'No tienes proyectos disponibles.'}
                 </Typography>
-
             ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
+                <div className={styles.projectList}>
                     {filteredProjects.map((project, index) => (
                         <Card key={index} variant="outlined">
                             <CardActionArea onClick={() => handleProjectClick(project.id)}>
-                                <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '40%' }}>
+                                <CardContent className={styles.projectCardContent}>
+                                    <div className={styles.projectInfo}>
                                         {renderProjectAvatar(project, index)}
-                                        <Box>
+                                        <div>
                                             <Typography variant="h6">{project.name}</Typography>
-                                        </Box>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, mr: 2 }}>
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.projectMeta}>
+                                        <div className={styles.metaColumn}>
+                                            <Typography variant="body2" className={styles.metaLabel}>
                                                 Responsables:
                                             </Typography>
                                             <Typography variant="body2">
                                                 {project.responsables.length}
                                             </Typography>
-                                        </Box>
+                                        </div>
 
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                        <div className={styles.metaColumn}>
+                                            <Typography variant="body2" className={styles.metaLabel}>
                                                 Integraciones:
                                             </Typography>
                                             {project.integrations.length === 0 ? (
                                                 <Typography variant="body2">-</Typography>
                                             ) : (
-                                                <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, maxWidth: 200 }}>
+                                                <div className={styles.integrationIcons}>
                                                     {project.integrations.map((integration) => {
                                                         let IconComponent = null;
                                                         if (integration.platform === 'github') IconComponent = GitHubIcon;
@@ -214,13 +210,12 @@ const ProjectsPage = () => {
                                                             </Tooltip>
                                                         ) : null;
                                                     })}
-                                                </Box>
+                                                </div>
                                             )}
-                                        </Box>
+                                        </div>
 
-
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                        <div className={styles.metaColumn}>
+                                            <Typography variant="body2" className={styles.metaLabel}>
                                                 Creado:
                                             </Typography>
                                             <Typography variant="body2">
@@ -229,10 +224,10 @@ const ProjectsPage = () => {
                                             <Typography variant="body2">
                                                 {formatDateTime(project.createdAt).time}
                                             </Typography>
-                                        </Box>
+                                        </div>
 
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                        <div className={styles.metaColumn}>
+                                            <Typography variant="body2" className={styles.metaLabel}>
                                                 Actualizado:
                                             </Typography>
                                             <Typography variant="body2">
@@ -241,15 +236,15 @@ const ProjectsPage = () => {
                                             <Typography variant="body2">
                                                 {formatDateTime(project.updatedAt).time}
                                             </Typography>
-                                        </Box>
-                                    </Box>
+                                        </div>
+                                    </div>
                                 </CardContent>
                             </CardActionArea>
                         </Card>
                     ))}
-                </Box>
+                </div>
             )}
-        </Box>
+        </div>
     );
 };
 

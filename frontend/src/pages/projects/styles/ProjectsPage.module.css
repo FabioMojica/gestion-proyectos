@@ -1,0 +1,77 @@
+.pageContainer {
+  padding: 32px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.filters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.selectFilter {
+  min-width: 240px;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.emptyMessage {
+  margin-top: 32px;
+  text-align: center;
+}
+
+.projectList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.projectCardContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.projectInfo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 40%;
+}
+
+.projectMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  margin-right: 16px;
+}
+
+.metaColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.metaLabel {
+  font-weight: bold !important;
+}
+
+.integrationIcons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 200px;
+}
