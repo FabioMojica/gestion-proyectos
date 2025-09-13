@@ -31,6 +31,8 @@ import RenderAvatar from '../../components/RenderAvatar.jsx';
 import { useAuth } from '../../contexts/AuthProvider.jsx';
 import { validatePassword, generateSecurePassword } from '../../utils/createUserUtils.js';
 import DeleteUserDialog from './components/DeleteUserDialog.jsx';
+import styles from './styles/UserDetailsPage.module.css';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const UserDetailsPage = () => {
   const { user: authUser, updateUserContext, logoutUser } = useAuth();
@@ -331,22 +333,11 @@ const UserDetailsPage = () => {
   return (
     <>
       {authRole === 'admin' && !isEditing && (isAdminEditingSelf || isAdminEditingCoordinator) && (
-        <Tooltip title="Eliminar usuario">
+        <Tooltip title="Eliminar usuario" placement="right">
           <IconButton
-          data-cy="btn-delete-user"
-            color="error"
+            data-cy="btn-delete-user"
+            className={styles.deleteButton}
             onClick={() => setDeleteDialogOpen(true)}
-            sx={{
-              position: 'fixed',
-              top: 82,
-              left: 16,
-              zIndex: 10,
-              backgroundColor: '#fff',
-              boxShadow: 3,
-              '&:hover': {
-                backgroundColor: '#fdd',
-              },
-            }}
           >
             <DeleteOutlineIcon />
           </IconButton>
@@ -354,246 +345,154 @@ const UserDetailsPage = () => {
       )}
 
       {!isEditing && showEditButton && (canEditFields || canEditImage) && (
-        <Tooltip title={authRole === 'coordinator' ? 'Editar imagen' : 'Editar usuario'} placement='right'>
+        <Tooltip title={authRole === 'coordinator' ? 'Editar imagen' : 'Editar usuario'} placement="right">
           <IconButton
-            color="error"
-            sx={{
-              backgroundColor: '#fff',
-              boxShadow: 3,
-              '&:hover': {
-                backgroundColor: '#fdd',
-              },
-              position: 'fixed',
-              top: authRole === 'coordinator' ? 82 : 135,
-              left: 16,
-              zIndex: 10,
-            }}
+            className={styles.editButton}
             onClick={() => {
               setLocalImage(null);
               setIsEditing(true);
             }}
           >
-            <EditIcon fontSize="medium" />
+            <EditIcon fontSize="medium" /> 
           </IconButton>
         </Tooltip>
       )}
 
-      <Box sx={{ p: 2, maxWidth: 600, mx: 'auto' }}>
-        <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1 }}>
-
+      <div className={styles.container}>
+        <div className={styles.avatarContainer}>
           <RenderAvatar
             image={editData.image_url}
             localImage={localImage}
             firstName={editData.firstName}
             lastName={editData.lastName}
             size={120}
-            alt={(`${editData.firstName} ${editData.lastName}`) || "avatar"}
+            alt={`${editData.firstName} ${editData.lastName}` || "avatar"}
             type="user"
           />
 
           {canEditImage && isEditing && (
             <>
-              {(localImage || editData.image_url) && (
-                <IconButton
-                  onClick={handleRemoveImage}
-                  sx={{
-                    position: 'absolute',
-                    bottom: 0,
-                    right: 0,
-                    backgroundColor: 'white',
-                    border: '1px solid #ccc',
-                    boxShadow: 1,
-                    ':hover': {
-                      backgroundColor: '#e0e0e0',
-                    },
-                  }}
-                  size="small"
-                  aria-label="borrar imagen"
-                >
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              )}
-
-              <IconButton
+             <IconButton
                 onClick={() => {
                   fileInputRef.current.value = null;
                   fileInputRef.current.click();
                 }}
-                sx={{
-                  position: 'absolute',
-                  bottom: 0,
-                  mr: 0.5,
-                  right: localImage || editData.image_url ? 30 : 0,
-                  backgroundColor: 'white',
-                  border: '1px solid #ccc',
-                  boxShadow: 1,
-                  ':hover': {
-                    backgroundColor: '#e0e0e0',
-                  },
-                }}
+                className={styles.editImageButton}
                 size="small"
-                aria-label="editar imagen"
               >
                 <EditIcon fontSize="small" />
               </IconButton>
-
+              {(localImage || editData.image_url) && (
+                <IconButton onClick={handleRemoveImage} className={styles.removeImageButton} size="small">
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              )}
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
                 ref={fileInputRef}
-                style={{ display: 'none' }}
+                className={styles.hiddenInput}
               />
             </>
           )}
-        </Box>
+        </div>
 
-        <Box sx={{ textAlign: 'center', mb: 1 }}>
-          <Box sx={{ mb: 2 }}>
+        <div className={styles.userInfo}>
+          <div className={styles.timestamps}>
             <Typography variant="body2" color="textSecondary">
-              <strong>Creado el: </strong> {`${formatDateTime(user.created_at).date} ${formatDateTime(user.created_at).time}`}
+              <strong>Creado el: </strong>{`${formatDateTime(user.created_at).date} ${formatDateTime(user.created_at).time}`}
             </Typography>
             <Typography variant="body2" color="textSecondary">
-              <strong>Última actualización: </strong> {`${formatDateTime(user.updated_at).date} ${formatDateTime(user.updated_at).time}`}
+              <strong>Última actualización: </strong>{`${formatDateTime(user.updated_at).date} ${formatDateTime(user.updated_at).time}`}
             </Typography>
-          </Box>
+          </div>
 
-          {(
-            authRole === 'coordinator' ||
-            (authRole === 'admin' && user?.role === 'admin' && !isOwnProfile)
-          ) && (
-              <Typography variant="body2" color="textSecondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-                <strong>Rol:</strong> {mapRole(user?.role)}
-                <Box
-                  sx={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    bgcolor: stateColors[user.state] || 'grey',
-                    border: '1px solid #ccc',
-                  }}
-                />
-              </Typography>
-            )}
-        </Box>
+          {((authRole === 'coordinator') || (authRole === 'admin' && user?.role === 'admin' && !isOwnProfile)) && (
+            <Typography variant="body2" color="textSecondary" className={styles.roleDisplay}>
+              <strong>Rol:</strong> {mapRole(user?.role)}
+              <span className={styles.stateDot} style={{ backgroundColor: stateColors[user.state] || 'grey' }} />
+            </Typography>
+          )}
+        </div>
 
-        <Box sx={{ textAlign: 'center', mb: 1 }}>
+        <div className={styles.projectsContainer}>
           {user.projects && user.projects.length > 0 ? (
             <>
-              <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                <strong>Proyectos asignados:</strong>
-              </Typography>
-              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+              <Typography variant="subtitle1" className={styles.projectsTitle}><strong>Proyectos asignados:</strong></Typography>
+              <div className={styles.projectsList}>
                 {user.projects.map((project) => (
                   <Tooltip key={project.name} title={project.name} arrow>
-                    <Box
-                      sx={{
-                        cursor: 'pointer',
-                        border: '2px solid #ccc',
-                        borderRadius: '50%',
-                        display: 'inline-block',
-                        p: '2px',
-                      }}
-                    >
+                    <div className={styles.projectAvatar}>
                       <RenderAvatar image={project.image_url} fallbackText={project.name} size={32} alt={project.name} type="project" />
-                    </Box>
+                    </div>
                   </Tooltip>
                 ))}
-              </Box>
+              </div>
             </>
           ) : (
-            <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+            <Typography variant="body2" color="textSecondary" className={styles.noProjects}>
               Este usuario no tiene proyectos asignados
             </Typography>
           )}
-        </Box>
+        </div>
 
-        <Box sx={{ display: 'flex', gap: 2 }}>
+        <div className={styles.editFields}>
           <TextField
             label="Nombre"
             value={editData.firstName}
-
             onChange={(e) => {
               const val = e.target.value;
               if (val.startsWith(' ')) return;
-
-              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-                setEditData(prev => ({ ...prev, firstName: val }));
-              }
+              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) setEditData(prev => ({ ...prev, firstName: val }));
             }}
-            InputProps={{
-              readOnly: !canEditFields || !isEditing,
-            }}
+            InputProps={{ readOnly: !canEditFields || !isEditing }}
             required
             fullWidth
-            inputProps={{ maxLength: 30, "data-cy": "input-firstName" }} 
+            inputProps={{ maxLength: 30, "data-cy": "input-firstName" }}
           />
-
           <TextField
             label="Apellido"
             value={editData.lastName}
             onChange={(e) => {
               const val = e.target.value;
-
               if (val.startsWith(' ')) return;
-
-              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) {
-                setEditData(prev => ({ ...prev, lastName: val }));
-              }
+              if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val) && val.length <= 30) setEditData(prev => ({ ...prev, lastName: val }));
             }}
-            InputProps={{
-              readOnly: !canEditFields || !isEditing,
-            }}
+            InputProps={{ readOnly: !canEditFields || !isEditing }}
             required
             fullWidth
-            inputProps={{ maxLength: 30, "data-cy": "input-lastName" }} 
+            inputProps={{ maxLength: 30, "data-cy": "input-lastName" }}
           />
-        </Box>
+        </div>
 
         <TextField
-        
           label="Email"
           name="email"
           value={editData.email}
           onChange={handleChange}
           fullWidth
           margin="normal"
-          InputProps={{
-            readOnly: !canEditFields || !isEditing,
-            sx: (authRole === 'coordinator') ? {
-              '&:hover .MuiInputBase-input': {
-                color: 'inherit',
-              },
-              '&:hover .MuiOutlinedInput-notchedOutline': {
-                borderColor: 'rgba(0, 0, 0, 0.23)',
-              },
-            } : {}
-          }}
-          inputProps={{ maxLength: 30, "data-cy": "input-Email" }} 
+          InputProps={{ readOnly: !canEditFields || !isEditing }}
+          inputProps={{ maxLength: 30, "data-cy": "input-Email" }}
           error={!!emailError}
           helperText={emailError}
         />
 
-        {(authRole === 'admin' && isEditing && canEditFields) && (
-          <Box sx={{ display: 'flex', flexDirection: 'row' }}>
+        {authRole === 'admin' && isEditing && canEditFields && (
+          <div className={styles.passwordField}>
             <TextField
               label="Nueva contraseña"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => {
                 let newValue = e.target.value;
-                if (newValue.includes(' ')) {
-                  return;
-                }
+                if (newValue.includes(' ')) return;
                 setPassword(newValue);
                 setPasswordValid(validatePassword(newValue));
               }}
               error={password.length > 0 && !passwordValid}
-              helperText={
-                !passwordValid && password.length > 0
-                  ? 'Sin espacios, mínimo 8 caracteres, una mayúscula, un número, un símbolo'
-                  : ''
-              }
+              helperText={!passwordValid && password.length > 0 ? 'Sin espacios, mínimo 8 caracteres, una mayúscula, un número, un símbolo' : ''}
               required
               inputProps={{ maxLength: 20 }}
               fullWidth
@@ -622,167 +521,27 @@ const UserDetailsPage = () => {
                       </Tooltip>
                     </InputAdornment>
                   </>
-                )
+                ),
               }}
             />
-            <Tooltip title="Si usted ingresa una contraseña válida al editar el usario y presiona guardar, reemplazará la anterior contraseña de este usuario">
-              <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />
+            <Tooltip title="Si usted ingresa una contraseña válida al editar el usuario y presiona guardar, reemplazará la anterior contraseña de este usuario">
+              <InfoOutlined className={styles.passwordInfoIcon} />
             </Tooltip>
-          </Box>
-        )}
-
-        {authRole === 'admin' && canEditFields && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <TextField
-              label="Rol"
-              name="role"
-              select
-              value={editData.role}
-              onChange={handleChange}
-              fullWidth
-              margin="normal"
-              disabled={!canEditFields || !isEditing}
-              SelectProps={{
-                renderValue: (selected) => {
-                  if (selected === 'admin') return 'Administrador';
-                  if (selected === 'coordinator') return 'Coordinador de Proyecto';
-                  return selected;
-                },
-              }}
-            >
-              <MenuItem value="coordinator" sx={{ fontSize: '0.85rem' }}>
-                Coordinador de Proyecto
-              </MenuItem>
-
-              <MenuItem
-                value="admin"
-                sx={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
-              >
-                Administrador
-                <Tooltip
-                  title="Advertencia: Si vuelve al usuario administrador ya no podrá editar ninguno de sus campos nunca más"
-                  placement="right"
-                >
-                  <InfoOutlined sx={{ color: 'red', fontSize: 18 }} />
-                </Tooltip>
-              </MenuItem>
-            </TextField>
-
-
-            <TextField
-              label="Estado"
-              name="state"
-              select
-              value={editData.state}
-              onChange={handleChange}
-              fullWidth
-              margin="normal"
-              disabled={!canEditFields || !isEditing}
-              sx={{
-                '& .MuiSelect-select': {
-                  color: stateColors[editData.state] || 'inherit',
-                },
-              }}
-            >
-              {Object.entries(stateColors).map(([key, color]) => (
-                <MenuItem key={key} value={key} sx={{ color }}>
-                  {key.charAt(0).toUpperCase() + key.slice(1)}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <Box
-              sx={{
-                width: 16,
-                height: 16,
-                borderRadius: '50%',
-                flexShrink: 0,
-                bgcolor: stateColors[editData.state] || 'transparent',
-                ml: 2,
-                mt: '16px',
-                border: '1px solid #ccc',
-              }}
-            />
-
-            <Tooltip
-              title={
-                <Box sx={{ p: 1, fontSize: '0.9rem' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                    <Box
-                      sx={{
-                        width: 12,
-                        height: 12,
-                        flexShrink: 0,
-                        bgcolor: stateColors.habilitado,
-                        borderRadius: '50%',
-                        mr: 1,
-                      }}
-                    />
-                    Habilitado: Acceso a lectura y edición de proyectos asignados
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                    <Box
-                      sx={{
-                        width: 12,
-                        height: 12,
-                        flexShrink: 0,
-                        bgcolor: stateColors.deshabilitado,
-                        borderRadius: '50%',
-                        mr: 1,
-                      }}
-                    />
-                    Deshabilitado: Solo acceso a proyectos en modo lectura
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Box
-                      sx={{
-                        width: 12,
-                        height: 12,
-                        flexShrink: 0,
-                        bgcolor: stateColors.eliminado,
-                        borderRadius: '50%',
-                        mr: 1,
-                      }}
-                    />
-                    Eliminado: Solo el rol coordinador no tendrá acceso al sistema (continúa en la base de datos)
-                  </Box>
-                </Box>
-              }
-              placement="right"
-            >
-              <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} />
-            </Tooltip>
-          </Box>
+          </div>
         )}
 
         {isEditing && (canEditFields || canEditImage) && (
-          <Box
-            sx={{
-              position: 'fixed',
-              top: 80,
-              right: 24,
-              zIndex: 999,
-              display: 'flex',
-              gap: 1,
-              bgcolor: 'background.paper',
-              p: 1,
-              borderRadius: 1,
-              boxShadow: 3,
-            }}
-          >
+          <div className={styles.saveCancelButtons}>
             <Button variant="outlined" color="secondary" onClick={handleCancel} disabled={saving}>
               Cancelar
             </Button>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleSave}
-              disabled={isSaveDisabled}
-            >
+            <Button variant="contained" color="primary" onClick={handleSave} disabled={isSaveDisabled}>
               {saving ? 'Guardando...' : 'Guardar'}
             </Button>
-          </Box >)}
-      </Box>
+          </div>
+        )}
+      </div>
+
       <DeleteUserDialog
         open={deleteDialogOpen}
         user={user}
@@ -790,6 +549,7 @@ const UserDetailsPage = () => {
       />
     </>
   );
+
 };
 
 export default UserDetailsPage;

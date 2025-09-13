@@ -1,0 +1,150 @@
+.container {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.avatarContainer {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 8px auto;
+}
+ 
+.removeImageButton {
+  position: absolute;
+  bottom: 0;
+  right: 38px;
+  background-color: white !important;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2); 
+  color: red !important;    
+}
+
+.editImageButton {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  margin-right: 4px;
+  background-color: white !important;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2); 
+  color: black !important;   
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.userInfo {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.timestamps {
+  margin-bottom: 16px;
+}
+
+.roleDisplay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.stateDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+}
+
+.projectsContainer {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.projectsTitle {
+  margin-bottom: 8px;
+}
+
+.projectsList {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.projectAvatar {
+  cursor: pointer;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  display: inline-block;
+  padding: 2px;
+}
+
+.noProjects {
+  margin-bottom: 16px;
+}
+
+.editFields {
+  display: flex;
+  gap: 16px;
+}
+
+.passwordField {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.passwordInfoIcon {
+  margin-left: 8px;
+  margin-top: 16px;
+  cursor: pointer;
+  color: red;
+}
+
+.saveCancelButtons {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 999;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.deleteButton {
+  position: fixed;
+  top: 84px;
+  left: 16px;
+  z-index: 10;
+  background-color: #fff;
+  color: red !important; 
+  box-shadow: 3;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2); 
+}
+
+.editButton {
+  position: fixed;
+  top: 140px;
+  left: 16px;
+  z-index: 10;
+  background-color: #fff;
+  box-shadow: 3;
+  color: red !important;  
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);    
+}
+
+.deleteButton:hover, 
+.editButton:hover, 
+.removeImageButton:hover,
+.editImageButton:hover {
+  background-color: var(--mui-error-main);
+  transform: scale(1.1);
+}
