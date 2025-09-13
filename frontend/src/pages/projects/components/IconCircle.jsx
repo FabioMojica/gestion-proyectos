@@ -1,21 +1,11 @@
 import { Box, Tooltip } from '@mui/material';
+import styles from './styles/IconCircle.module.css';
 
 const IconCircle = ({ icon: Icon, tooltip, color }) => (
   <Tooltip title={tooltip} arrow>
     <Box
-      sx={{
-        width: 40,
-        height: 40,
-        borderRadius: '50%',
-        backgroundColor: color || '#1976d2',
-        color: 'white',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        cursor: 'pointer',
-        boxShadow: 2,
-        userSelect: 'none',
-      }}
+      className={styles.iconCircle}
+      style={{ backgroundColor: color || '#1976d2' }}
     >
       <Icon />
     </Box>
