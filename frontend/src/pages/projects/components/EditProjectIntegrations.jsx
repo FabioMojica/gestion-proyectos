@@ -25,6 +25,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import LinkedIn from '@mui/icons-material/LinkedIn';
 import { getProjectsByPlatform } from '../../../api/apis';
+import styles from './styles/EditProjectIntegrations.module.css';
 
 const platformColors = {
   facebook: '#1877F2',
@@ -106,18 +107,12 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = true }) => {
   };
 
   return (
-    <Box sx={{ mt: 4 }}>
+    <Box className={styles.container}>
       <Typography variant="h6" gutterBottom>
         🔌 Integraciones con APIs
       </Typography>
 
-      <Box
-        sx={{
-          display: 'grid',
-          gap: 2,
-          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-        }}
-      >
+      <Box className={styles.grid}>
         {integrations.map((integration) => {
           const isLoading = loading[integration.id];
           const isError = error[integration.id];
@@ -126,19 +121,11 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = true }) => {
           return (
             <Card
               key={integration.id}
-              sx={{
-                p: 2,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                bgcolor: selectedProject
-                  ? alpha(platformColors[integration.id], 0.15)
-                  : 'background.paper',
-              }}
+              className={`${styles.card} ${selectedProject ? styles.cardSelected : ''}`}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+              <Box className={styles.cardHeader}>
                 <Box>{integration.icon}</Box>
-                <Box sx={{ flex: 1 }}>
+                <Box className={styles.cardInfo}>
                   <Typography variant="subtitle1">{integration.name}</Typography>
                   <Typography variant="body2" color="text.secondary">
                     {integration.description}
@@ -147,7 +134,7 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = true }) => {
               </Box>
 
               {selectedProject && (
-                <Box sx={{ mb: 1 }}>
+                <Box className={styles.chipWrapper}>
                   <Chip
                     label={selectedProject.name}
                     onDelete={editable ? () => handleDeselectProject(integration.id) : undefined}
@@ -157,24 +144,17 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = true }) => {
               )}
 
               {editable && (
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Box className={styles.buttonWrapper}>
                   <Button
                     variant="contained"
                     disabled={isLoading}
-                    sx={{
-                      backgroundColor: isError
-                        ? '#f44336'
+                    className={
+                      isError
+                        ? styles.errorButton
                         : selectedProject
-                          ? '#4caf50'
-                          : '#1976d2',
-                      '&:hover': {
-                        backgroundColor: isError
-                          ? '#d32f2f'
-                          : selectedProject
-                            ? '#388e3c'
-                            : '#1565c0',
-                      },
-                    }}
+                          ? styles.successButton
+                          : styles.primaryButton
+                    }
                     onClick={() => {
                       if (isError) fetchProjects(integration.id);
                       else setModalOpen(integration.id);
@@ -197,9 +177,9 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = true }) => {
         })}
       </Box>
 
-      {/* Modal para seleccionar proyecto */}
+      {/* Modal */}
       <Dialog open={!!modalOpen} onClose={() => setModalOpen(null)} fullWidth maxWidth="sm">
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle className={styles.modalTitle}>
           <Typography variant="h6">{modalOpen ? modalTitles[modalOpen] : ''}</Typography>
           <IconButton onClick={() => setModalOpen(null)}>
             <CloseIcon />
@@ -212,24 +192,21 @@ const EditProjectIntegrations = ({ value = {}, onChange, editable = true }) => {
             placeholder="Buscar..."
             value={searches[modalOpen] || ''}
             onChange={(e) => setSearches((prev) => ({ ...prev, [modalOpen]: e.target.value }))}
-            sx={{ mb: 1 }}
+            className={styles.searchInput}
           />
-          <List sx={{ maxHeight: 300, overflowY: 'auto' }}>
+          <List className={styles.projectList}>
             {filteredProjects(modalOpen || '').map((proj) => (
               <ListItem key={proj.id} disablePadding>
-                <ListItemButton
-                  onClick={() => handleSelectProject(modalOpen, proj)}
-                  sx={{ flexDirection: 'column', alignItems: 'flex-start' }}
-                >
+                <ListItemButton onClick={() => handleSelectProject(modalOpen, proj)} className={styles.listItemButton}>
                   <ListItemText primary={proj.name} secondary={proj.id} />
-                  <Link href={proj.url} target="_blank" rel="noopener" underline="hover" variant="body2">
+                  <Link href={proj.url} target="_blank" rel="noopener" underline="hover" variant="body2" onClick={(e) => e.stopPropagation()}>
                     {proj.url}
                   </Link>
                 </ListItemButton>
               </ListItem>
             ))}
             {(!projects[modalOpen] || projects[modalOpen].length === 0) && (
-              <Typography variant="body2" color="text.secondary" sx={{ p: 1 }}>
+              <Typography variant="body2" color="text.secondary" className={styles.noProjects}>
                 No se encontraron proyectos disponibles
               </Typography>
             )}

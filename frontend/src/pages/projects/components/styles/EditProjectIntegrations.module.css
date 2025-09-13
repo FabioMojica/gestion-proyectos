@@ -1,0 +1,96 @@
+.container {
+  margin-top: 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--mui-background-paper);
+  transition: background-color 0.3s ease;
+}
+
+.cardSelected {
+  background-color: rgba(25, 118, 210, 0.08);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.cardInfo {
+  flex: 1;
+}
+
+.chipWrapper {
+  margin-bottom: 8px;
+}
+
+.buttonWrapper {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primaryButton {
+  background-color: #1976d2 !important;
+}
+
+.primaryButton:hover {
+  background-color: #1565c0 !important;
+}
+
+.successButton {
+  background-color: #4caf50 !important;
+}
+
+.successButton:hover {
+  background-color: #388e3c !important;
+}
+
+.errorButton {
+  background-color: #f44336 !important;
+}
+
+.errorButton:hover {
+  background-color: #d32f2f !important;
+}
+
+.modalTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.searchInput {
+  margin-bottom: 8px !important;
+}
+
+.projectList {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.listItemButton {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+.noProjects {
+  padding: 8px;
+}
