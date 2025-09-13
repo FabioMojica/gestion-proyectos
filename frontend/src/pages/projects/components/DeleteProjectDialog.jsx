@@ -5,6 +5,7 @@ import {
 import { useState, useEffect, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useToast } from '../../../contexts/ToastContext';
+import styles from './styles/DeleteProjectDialog.module.css';
 
 const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
   const [inputName, setInputName] = useState('');
@@ -35,28 +36,18 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
 
   const handleContextMenu = (e) => e.preventDefault();
 
-  return (
+ return (
     <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle sx={{ color: 'error.main', fontWeight: 'bold' }}>
+      <DialogTitle className={styles.dialogTitle}>
         ⚠️ Eliminar Proyecto
       </DialogTitle>
 
-      <DialogContent
-        sx={{
-          maxHeight: '70vh',
-          overflowY: 'auto',
-        }}
-      >
+      <DialogContent className={styles.dialogContent}>
         <Typography gutterBottom>
           Esta acción eliminará el proyecto{' '}
           <Box
             component="span"
-            sx={{ 
-              color: 'error.main',
-              userSelect: 'none',
-              fontWeight: 'bold',
-              cursor: 'default'
-            }}
+            className={styles.projectName}
             onContextMenu={handleContextMenu}
           >
             {project?.name}
@@ -68,14 +59,18 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
           Por favor ten en cuenta lo siguiente antes de continuar:
         </Typography>
 
-        <List sx={{ mb: 2, pl: 2 }}>
-          <ListItem sx={{ display: 'list-item', py: 0 }}>
+        <List className={styles.list}>
+          <ListItem className={styles.listItem}>
             {project?.program?.objective?.strategicPlan?.year ? (
               <ListItemText
                 primary={
                   <>
-                    * El proyecto se encuentra asignado al programa "{project?.program?.description}" de la {' '}
-                    <MuiLink component={RouterLink} to={`/planificacion/estrategica/${project?.program?.objective?.strategicPlan?.year}`} underline="hover">
+                    * El proyecto se encuentra asignado al programa "{project?.program?.description}" de la{' '}
+                    <MuiLink
+                      component={RouterLink}
+                      to={`/planificacion/estrategica/${project?.program?.objective?.strategicPlan?.year}`}
+                      underline="hover"
+                    >
                       planificación estratégica del año {project?.program?.objective?.strategicPlan?.year}
                     </MuiLink>.
                   </>
@@ -83,21 +78,21 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
               />
             ) : (
               <ListItemText
-                primary={
-                  <>
-                    * Este proyecto no está asignado en ningún programa de algún plan estratégico actualmente.
-                  </>
-                }
+                primary="* Este proyecto no está asignado en ningún programa de algún plan estratégico actualmente."
               />
             )}
           </ListItem>
 
-          <ListItem sx={{ display: 'list-item', py: 0 }}>
+          <ListItem className={styles.listItem}>
             <ListItemText
               primary={
                 <>
                   * Se eliminará también todo su{' '}
-                  <MuiLink component={RouterLink} to={`/planificacion/operativa/${project?.id}`} underline="hover">
+                  <MuiLink
+                    component={RouterLink}
+                    to={`/planificacion/operativa/${project?.id}`}
+                    underline="hover"
+                  >
                     plan operativo
                   </MuiLink>{' '}
                   asociado.
@@ -106,16 +101,19 @@ const DeleteProjectDialog = ({ open, onClose, project, onDeleted }) => {
             />
           </ListItem>
 
-          <ListItem sx={{ display: 'list-item', py: 0 }}>
+          <ListItem className={styles.listItem}>
             <ListItemText primary="* Se desasignarán del proyecto todos los responsables asignados al mismo." />
           </ListItem>
 
-          <ListItem sx={{ display: 'list-item', py: 0 }}>
-            <ListItemText primary="Esta operación es irreversible y no se podrá deshacer." sx={{color: 'red'}}/>
+          <ListItem className={styles.listItem}>
+            <ListItemText
+              primary="Esta operación es irreversible y no se podrá deshacer."
+              className={styles.irreversible}
+            />
           </ListItem>
         </List>
 
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
+        <Typography variant="subtitle2" className={styles.subtitle}>
           Por favor, escribe el nombre exacto del proyecto para confirmar:
         </Typography>
 

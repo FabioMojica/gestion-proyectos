@@ -1,0 +1,35 @@
+.dialogTitle {
+  color: var(--mui-palette-error-main);
+  font-weight: bold;
+}
+
+.dialogContent {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.projectName {
+  color: var(--mui-palette-error-main);
+  user-select: none;
+  font-weight: bold;
+  cursor: default;
+}
+
+.list {
+  margin-bottom: 16px; 
+  padding-left: 16px;  
+}
+
+.listItem {
+  display: list-item;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.irreversible {
+  color: red;
+}
+
+.subtitle {
+  margin-bottom: 8px;
+}
