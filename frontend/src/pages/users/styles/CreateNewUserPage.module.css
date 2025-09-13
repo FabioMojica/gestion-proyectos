@@ -1,0 +1,93 @@
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+}
+
+.title {
+  text-align: center;
+}
+
+.avatarWrapper {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.removeImageButton {
+  position: absolute;
+  bottom: 28px;       
+  left: 72px;        
+  background-color: white !important;
+  border: 1px solid #ccc;
+  border-radius: 50%;  
+  padding: 6px;         
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2); 
+  color: red !important;        
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.removeImageButton:hover {
+  background-color: var(--mui-error-main);
+  transform: scale(1.1);
+}
+
+.imageUploadContainer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+.nameFields {
+  display: flex;
+  gap: 16px;
+}
+
+.stateBox {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-left: 16px;
+  margin-top: 16px;
+  border: 1px solid #ccc;
+}
+
+.roleStateContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tooltipBox {
+  padding: 8px;
+  font-size: 0.9rem;
+}
+
+.tooltipItem {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.tooltipColorBox {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.actions {
+  position: fixed;     
+  top: 84px;           
+  right: 16px;          
+  display: flex;
+  gap: 16px;
+  z-index: 1000;       
+}
