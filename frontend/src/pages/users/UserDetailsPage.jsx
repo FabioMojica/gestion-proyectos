@@ -353,7 +353,7 @@ const UserDetailsPage = () => {
               setIsEditing(true);
             }}
           >
-            <EditIcon fontSize="medium" /> 
+            <EditIcon fontSize="medium" />
           </IconButton>
         </Tooltip>
       )}
@@ -372,7 +372,7 @@ const UserDetailsPage = () => {
 
           {canEditImage && isEditing && (
             <>
-             <IconButton
+              <IconButton
                 onClick={() => {
                   fileInputRef.current.value = null;
                   fileInputRef.current.click();
@@ -529,6 +529,7 @@ const UserDetailsPage = () => {
             </Tooltip>
           </div>
         )}
+        {authRole === 'admin' && canEditFields && (<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}> <TextField label="Rol" name="role" select value={editData.role} onChange={handleChange} fullWidth margin="normal" disabled={!canEditFields || !isEditing} SelectProps={{ renderValue: (selected) => { if (selected === 'admin') return 'Administrador'; if (selected === 'coordinator') return 'Coordinador de Proyecto'; return selected; }, }} > <MenuItem value="coordinator" sx={{ fontSize: '0.85rem' }}> Coordinador de Proyecto </MenuItem> <MenuItem value="admin" sx={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }} > Administrador <Tooltip title="Advertencia: Si vuelve al usuario administrador ya no podrá editar ninguno de sus campos nunca más" placement="right" > <InfoOutlined sx={{ color: 'red', fontSize: 18 }} /> </Tooltip> </MenuItem> </TextField> <TextField label="Estado" name="state" select value={editData.state} onChange={handleChange} fullWidth margin="normal" disabled={!canEditFields || !isEditing} sx={{ '& .MuiSelect-select': { color: stateColors[editData.state] || 'inherit', }, }} > {Object.entries(stateColors).map(([key, color]) => (<MenuItem key={key} value={key} sx={{ color }}> {key.charAt(0).toUpperCase() + key.slice(1)} </MenuItem>))} </TextField> <Box sx={{ width: 16, height: 16, borderRadius: '50%', flexShrink: 0, bgcolor: stateColors[editData.state] || 'transparent', ml: 2, mt: '16px', border: '1px solid #ccc', }} /> <Tooltip title={<Box sx={{ p: 1, fontSize: '0.9rem' }}> <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}> <Box sx={{ width: 12, height: 12, flexShrink: 0, bgcolor: stateColors.habilitado, borderRadius: '50%', mr: 1, }} /> Habilitado: Acceso a lectura y edición de proyectos asignados </Box> <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}> <Box sx={{ width: 12, height: 12, flexShrink: 0, bgcolor: stateColors.deshabilitado, borderRadius: '50%', mr: 1, }} /> Deshabilitado: Solo acceso a proyectos en modo lectura </Box> <Box sx={{ display: 'flex', alignItems: 'center' }}> <Box sx={{ width: 12, height: 12, flexShrink: 0, bgcolor: stateColors.eliminado, borderRadius: '50%', mr: 1, }} /> Eliminado: Solo el rol coordinador no tendrá acceso al sistema (continúa en la base de datos) </Box> </Box>} placement="right" > <InfoOutlined sx={{ ml: 1, mt: '16px', cursor: 'pointer', color: 'red' }} /> </Tooltip> </Box>)}
 
         {isEditing && (canEditFields || canEditImage) && (
           <div className={styles.saveCancelButtons}>

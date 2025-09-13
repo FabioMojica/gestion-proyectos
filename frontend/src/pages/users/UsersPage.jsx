@@ -226,14 +226,15 @@ const UsersPage = () => {
                                             )}
                                         </Box>
 
-                                        <Box
-                                            className={styles.userStateDot}
-                                            style={{
-                                                backgroundColor: stateColors[user.state] || 'grey',
-                                                boxShadow: `0 0 6px ${stateColors[user.state] || 'grey'}`,
-                                            }}
-                                            title={user.state.charAt(0).toUpperCase() + user.state.slice(1)}
-                                        />
+                                        <Tooltip title={user.state.charAt(0).toUpperCase() + user.state.slice(1)}>
+                                            <Box
+                                                className={styles.userStateDot}
+                                                style={{
+                                                    backgroundColor: stateColors[user.state] || 'grey',
+                                                    boxShadow: `0 0 6px ${stateColors[user.state] || 'grey'}`,
+                                                }}
+                                            />
+                                        </Tooltip>
                                     </Box>
                                 </CardContent>
                             </CardActionArea>
