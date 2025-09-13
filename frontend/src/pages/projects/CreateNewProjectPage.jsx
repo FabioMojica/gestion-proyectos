@@ -506,8 +506,6 @@ const CreateNewProjectPage = () => {
                     value={integrationsSelected}
                     onChange={setIntegrationsSelected}
                 />
-
-                
             </Box>
         </>
     );

@@ -1,0 +1,95 @@
+.container {
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  background: var(--mui-palette-background-paper);
+  color: inherit;
+}
+
+.cardSelected {
+  color: var(--mui-palette-text-primary);
+}
+
+.cardContent {
+  flex-grow: 1;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.cardHeaderText {
+  flex: 1;
+}
+
+.chipContainer {
+  margin-bottom: 8px;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btnPrimary {
+  background-color: #1976d2 !important;
+}
+
+.btnPrimary:hover {
+  background-color: #1565c0 !important;
+}
+
+.btnSelected {
+  background-color: #4caf50 !important;
+}
+
+.btnSelected:hover {
+  background-color: #388e3c !important;
+}
+
+.btnError {
+  background-color: #f44336 !important;
+}
+
+.btnError:hover {
+  background-color: #d32f2f !important;
+}
+
+.modalTitle {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modalTitleContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listItemButton {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}

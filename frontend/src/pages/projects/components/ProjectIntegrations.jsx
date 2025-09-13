@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import {
-  Box,
   Typography,
   Button,
   Card,
@@ -8,7 +7,6 @@ import {
   ListItem,
   ListItemText,
   CircularProgress,
-  TextField,
   Chip,
   Link,
   ListItemButton,
@@ -27,6 +25,7 @@ import TwitterIcon from '@mui/icons-material/Twitter';
 import LinkedIn from '@mui/icons-material/LinkedIn';
 import { getProjectsByPlatform } from '../../../api/apis';
 
+import styles from './styles/ProjectIntegrations.module.css';
 
 const platformColors = {
   facebook: '#1877F2',
@@ -45,20 +44,44 @@ const modalTitles = {
 };
 
 const integrations = [
-  { id: 'facebook', name: 'Facebook', description: 'Integra tu proyecto con una página de Facebook', icon: <FacebookIcon fontSize="large" sx={{ color: platformColors.facebook }} /> },
-  { id: 'instagram', name: 'Instagram', description: 'Integra tu proyecto con una página de Instagram', icon: <InstagramIcon fontSize="large" sx={{ color: platformColors.instagram }} /> },
-  { id: 'twitter', name: 'Twitter', description: 'Integra tu proyecto con una cuenta de Twitter', icon: <TwitterIcon fontSize="large" sx={{ color: platformColors.twitter }} /> },
-  { id: 'linkedin', name: 'LinkedIn', description: 'Integra tu proyecto con una cuenta de LinkedIn', icon: <LinkedIn fontSize="large" sx={{ color: platformColors.linkedin }} /> },
-  { id: 'github', name: 'Github', description: 'Conecta tu proyecto con un repositorio de GitHub', icon: <GitHubIcon fontSize="large" sx={{ color: platformColors.github }} /> },
+  {
+    id: 'facebook',
+    name: 'Facebook',
+    description: 'Integra tu proyecto con una página de Facebook',
+    icon: <FacebookIcon fontSize="large" style={{ color: platformColors.facebook }} />,
+  },
+  {
+    id: 'instagram',
+    name: 'Instagram',
+    description: 'Integra tu proyecto con una página de Instagram',
+    icon: <InstagramIcon fontSize="large" style={{ color: platformColors.instagram }} />,
+  },
+  {
+    id: 'twitter',
+    name: 'Twitter',
+    description: 'Integra tu proyecto con una cuenta de Twitter',
+    icon: <TwitterIcon fontSize="large" style={{ color: platformColors.twitter }} />,
+  },
+  {
+    id: 'linkedin',
+    name: 'LinkedIn',
+    description: 'Integra tu proyecto con una cuenta de LinkedIn',
+    icon: <LinkedIn fontSize="large" style={{ color: platformColors.linkedin }} />,
+  },
+  {
+    id: 'github',
+    name: 'Github',
+    description: 'Conecta tu proyecto con un repositorio de GitHub',
+    icon: <GitHubIcon fontSize="large" style={{ color: platformColors.github }} />,
+  },
 ];
 
 const ProjectIntegrations = ({ value = {}, onChange }) => {
   const [loading, setLoading] = useState({});
   const [error, setError] = useState({});
   const [projects, setProjects] = useState({});
-  const [expanded, setExpanded] = useState(null);
+  const [modalOpen, setModalOpen] = useState(null);
   const [searches, setSearches] = useState({});
-  const [modalOpen, setModalOpen] = useState(null); // integración activa para modal
 
   const fetchProjects = async (integrationId) => {
     setLoading((prev) => ({ ...prev, [integrationId]: true }));
@@ -89,7 +112,10 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
   };
 
   const handleSelectProject = (platformId, proj) => {
-    const newSelection = { ...value, [platformId]: { id: proj.id, name: proj.name, url: proj.url } };
+    const newSelection = {
+      ...value,
+      [platformId]: { id: proj.id, name: proj.name, url: proj.url },
+    };
     onChange?.(newSelection);
   };
 
@@ -105,140 +131,118 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
   };
 
   return (
-    <Box sx={{ mt: 0 }}>
-      <Box sx={{ mt: 0 }}>
-        <Typography variant="h6" gutterBottom>
-          🔌 Integraciones con APIs
-        </Typography>
+    <div className={styles.container}>
+      <Typography variant="h6" gutterBottom>
+        🔌 Integraciones con APIs
+      </Typography>
 
-        <Box
-          sx={{
-            display: 'grid',
-            gap: 2, // menos separación
-            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, // responsive
-            alignItems: 'stretch', // todas las cards con altura igual
-          }}
-        >
-          {integrations.map((integration) => {
-            const isLoading = loading[integration.id];
-            const isError = error[integration.id];
-            const selectedProject = value[integration.id];
+      <div className={styles.grid}>
+        {integrations.map((integration) => {
+          const isLoading = loading[integration.id];
+          const isError = error[integration.id];
+          const selectedProject = value[integration.id];
 
-            return (
-              <Card
-                key={integration.id}
-                sx={{
-                  p: 2,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  bgcolor: selectedProject
-                    ? alpha(platformColors[integration.id], 0.15)
-                    : 'background.paper',
-                  color: selectedProject ? 'text.primary' : 'inherit',
-                }}
-              >
-                {/* Contenido principal */}
-                <Box sx={{ flexGrow: 1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-                    <Box>{integration.icon}</Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant="subtitle1">{integration.name}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {integration.description}
-                      </Typography>
-                    </Box>
-                  </Box>
+          return (
+            <Card
+              key={integration.id}
+              className={`${styles.card} ${
+                selectedProject ? styles.cardSelected : ''
+              }`}
+              style={{
+                backgroundColor: selectedProject
+                  ? alpha(platformColors[integration.id], 0.15)
+                  : undefined,
+              }}
+            >
+              <div className={styles.cardContent}>
+                <div className={styles.cardHeader}>
+                  <div>{integration.icon}</div>
+                  <div className={styles.cardHeaderText}>
+                    <Typography variant="subtitle1">{integration.name}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {integration.description}
+                    </Typography>
+                  </div>
+                </div>
 
-                  {/* Chips si hay proyecto seleccionado */}
-                  {selectedProject && (
-                    <Box sx={{ mb: 1 }}>
-                      <Chip
-                        label={selectedProject.name}
-                        onDelete={() => handleDeselectProject(integration.id)}
-                        color="success"
-                      />
-                    </Box>
+                {selectedProject && (
+                  <div className={styles.chipContainer}>
+                    <Chip
+                      label={selectedProject.name}
+                      onDelete={() => handleDeselectProject(integration.id)}
+                      color="success"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.cardFooter}>
+                <Button
+                  variant="contained"
+                  className={
+                    isError
+                      ? styles.btnError
+                      : selectedProject
+                      ? styles.btnSelected
+                      : projects[integration.id]?.length
+                      ? styles.btnPrimary
+                      : styles.btnPrimary
+                  }
+                  disabled={isLoading}
+                  onClick={() => {
+                    if (isError) handleRetry(integration.id);
+                    else if (projects[integration.id]?.length)
+                      handleConnect(integration.id);
+                    else fetchProjects(integration.id);
+                  }}
+                >
+                  {isLoading ? (
+                    <CircularProgress size={20} />
+                  ) : isError ? (
+                    'Reintentar'
+                  ) : selectedProject ? (
+                    'Cambiar conexión'
+                  ) : projects[integration.id]?.length ? (
+                    'Conectar'
+                  ) : (
+                    'Cargar'
                   )}
-                </Box>
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
 
-                {/* Botón siempre abajo a la derecha */}
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <Button
-                    variant="contained"
-                    sx={{
-                      backgroundColor: isError
-                        ? '#f44336'
-                        : selectedProject
-                          ? '#4caf50'
-                          : projects[integration.id]?.length
-                            ? '#1976d2'
-                            : '#1976d2',
-                      '&:hover': {
-                        backgroundColor: isError
-                          ? '#d32f2f'
-                          : selectedProject
-                            ? '#388e3c'
-                            : '#1565c0',
-                      },
-                    }}
-                    disabled={isLoading}
-                    onClick={() => {
-                      if (isError) handleRetry(integration.id);
-                      else if (projects[integration.id]?.length) handleConnect(integration.id);
-                      else fetchProjects(integration.id);
-                    }}
-                  >
-                    {isLoading ? (
-                      <CircularProgress size={20} />
-                    ) : isError ? (
-                      'Reintentar'
-                    ) : selectedProject ? (
-                      'Cambiar conexión'
-                    ) : projects[integration.id]?.length ? (
-                      'Conectar'
-                    ) : (
-                      'Cargar'
-                    )}
-                  </Button>
-                </Box>
-              </Card>
-            );
-          })}
-        </Box>
-      </Box>
-
-
-      {/* Modal para mostrar datos cargados */}
+      {/* Modal */}
       <Dialog
         open={!!modalOpen}
         onClose={() => setModalOpen(null)}
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {modalOpen && integrations.find(i => i.id === modalOpen)?.icon}
+        <DialogTitle className={styles.modalTitle}>
+          <div className={styles.modalTitleContent}>
+            {modalOpen && integrations.find((i) => i.id === modalOpen)?.icon}
             <Typography variant="h6">
               {modalOpen ? modalTitles[modalOpen] : ''}
             </Typography>
-          </Box>
+          </div>
 
           <IconButton onClick={() => setModalOpen(null)}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>
 
-
         <DialogContent>
           <List>
             {filteredProjects(modalOpen || '').map((proj) => (
               <ListItem key={proj.id} disablePadding>
-                <ListItemButton
+                <ListItemButton className={styles.listItemButton}
                   onClick={() => {
                     handleSelectProject(modalOpen, proj);
-                    setModalOpen(null); // cerrar modal
+                    setModalOpen(null);
                   }}
-                  sx={{ flexDirection: 'column', alignItems: 'flex-start', gap: 1 }}
                 >
                   <ListItemText primary={proj.name} secondary={proj.id} />
                   <Link
@@ -247,6 +251,7 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
                     rel="noopener"
                     underline="hover"
                     variant="body2"
+                    onClick={(e) => e.stopPropagation()}
                   >
                     {proj.url}
                   </Link>
@@ -256,8 +261,7 @@ const ProjectIntegrations = ({ value = {}, onChange }) => {
           </List>
         </DialogContent>
       </Dialog>
-
-    </Box>
+    </div>
   );
 };
 
