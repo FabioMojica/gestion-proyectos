@@ -1,0 +1,35 @@
+.floatingButton {
+  position: fixed;
+  top: 92px;
+  right: 16px;
+  z-index: 1100;
+  background-color: white;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.2s ease-in-out;
+}
+ 
+.floatingButton:hover {
+  background-color: #f5f5f5;
+}
+
+.menuProjectTitle {
+  padding: 8px 16px;
+  font-weight: bold;
+  color: #666;
+}
+
+.expandIcon {
+  transition: transform 0.2s ease-in-out;
+  transform: rotate(0deg);
+}
+
+.expandIconOpen {
+  transition: transform 0.2s ease-in-out;
+  transform: rotate(180deg);
+}

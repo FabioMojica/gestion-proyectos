@@ -1,27 +1,16 @@
-// ReportContext.js
-import { createContext, useState, useContext } from 'react';
+import { createContext, useContext, useState } from "react";
 
 const ReportContext = createContext();
 
 export const ReportProvider = ({ children }) => {
-  const [reports, setReports] = useState([]); 
+  const [currentChart, setCurrentChart] = useState(null);
 
-  const addToReport = (reportId, item) => {
-    setReports(prev =>
-      prev.map(r =>
-        r.id === reportId ? { ...r, items: [...r.items, item] } : r
-      )
-    );
-  };
-
-  const createReport = (title) => {
-    const newReport = { id: Date.now(), title, items: [] };
-    setReports(prev => [...prev, newReport]);
-    return newReport.id;
+  const addChartToReport = (chartData) => {
+    setCurrentChart(chartData); 
   };
 
   return (
-    <ReportContext.Provider value={{ reports, addToReport, createReport }}>
+    <ReportContext.Provider value={{ currentChart, addChartToReport }}>
       {children}
     </ReportContext.Provider>
   );

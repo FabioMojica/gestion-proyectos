@@ -17,7 +17,7 @@ export const refreshTwitterToken = async (refreshToken) => {
 
     return resp.data.access_token; // Nuevo token válido
   } catch (err) {
-    console.error("Error refrescando token de Twitter:", err.response?.data || err.message);
+    //console.error("Error refrescando token de Twitter:", err.response?.data || err.message);
     throw err;
   }
 };

@@ -130,12 +130,10 @@ export const getGithubStats = async (req, res) => {
     let url = `https://api.github.com/repos/${GITHUB_ORG}/${projectName}/commits`;
     const params = new URLSearchParams();
 
-    // Si viene rama, la agregamos
     if (branch) {
       params.append("sha", branch);
     }
 
-    // Manejo del rango de tiempo usando date-fns
     if (range && range !== "all") {
       let since;
 

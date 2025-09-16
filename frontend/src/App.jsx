@@ -5,7 +5,7 @@ import { AuthProvider } from './contexts/AuthProvider';
 import { useAuth } from './contexts/AuthProvider';
 import StrategicPlanningDashboardPage from './pages/StrategicPlanning/StrategicPlanningDashboardPage';
 import OperationalPlanningDashboardPage from './pages/OperationalPlanning/OperationalPlanningDashboardPage';
-import { Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress, CssBaseline } from '@mui/material';
 import Header from './components/header/Header';
 
 import ProjectsPage from './pages/Projects/ProjectsPage';
@@ -18,14 +18,9 @@ import CreateNewUserPage from './pages/Users/CreateNewUserPage';
 
 import { ToastProvider } from './contexts/ToastContext';
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage.jsx';
-import ApisDashboardPage from './pages/APIs/ApisDashboardPage';
+import ApisDashboardPage from './pages/DashboardApis/ApisDashboardPage.jsx';
 
-import FacebookDashboard from './pages/APIs/components/FacebookDashboard';
-import InstagramDashboard from './pages/APIs/components/InstagramDashboard';
-import LinkedinDashboard from './pages/APIs/components/LinkedinDashboard';
-import DashboardPage from './pages/APIs/components/DashboardPage';
 import { ReportProvider } from './contexts/ReportContext';
-import GithubDashboard from './pages/APIs/components/gitHubComponents/githubDashboard';
 
 const PrivateRoute = ({ element, allowedRoles = [] }) => {
   const { isAuthenticated, loading, user } = useAuth();
@@ -77,13 +72,6 @@ function AppContent() {
         <Route path="/usuarios/nuevoUsuario" element={<PrivateRoute element={<CreateNewUserPage />} allowedRoles={['admin']}/>} />
         <Route path="/usuario/:email" element={<PrivateRoute element={<UserDetailsPage />} allowedRoles={['admin', 'coordinator']}/>} />
 
-        {/* Dashboards individuales */}
-        <Route path="/apis/dashboard/github/:id" element={<GithubDashboard platform="github" />} />
-        <Route path="/apis/dashboard/facebook/:id" element={<DashboardPage platform="facebook" />} />
-        <Route path="/apis/dashboard/instagram/:id" element={<DashboardPage platform="instagram" />} />
-        <Route path="/apis/dashboard/linkedin/:id" element={<DashboardPage platform="linkedin" />} />
-
-
         <Route path="/apis/dashboard/" element={<ApisDashboardPage />} />
 
         <Route path="*" element={<NotFoundPage />} />
@@ -99,6 +87,7 @@ function App() {
       <BrowserRouter>
         <AuthProvider>
           <ReportProvider>
+            <CssBaseline />
             <AppContent />
           </ReportProvider>
         </AuthProvider>
@@ -108,3 +97,4 @@ function App() {
 }
 
 export default App;
+
