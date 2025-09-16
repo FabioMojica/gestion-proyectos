@@ -74,6 +74,7 @@ const GithubDashboard = ({ integration, project }) => {
                 respBranches[0].name
             );
 
+            
             const mockData = await generateMockStats(100);
 
             //setStats(mockData);
