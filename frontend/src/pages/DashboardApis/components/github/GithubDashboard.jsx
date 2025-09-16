@@ -76,7 +76,8 @@ const GithubDashboard = ({ integration, project }) => {
 
             const mockData = await generateMockStats(100);
 
-            setStats(mockData);
+            //setStats(mockData);
+            setStats(respStats);
 
             console.log("Datos de la rama:", respStats);
 
